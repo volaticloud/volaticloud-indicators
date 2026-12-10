@@ -60,7 +60,7 @@ def bollinger(df: pd.DataFrame, p: dict) -> pd.DataFrame:
         kind="indicator",
         category="volatility",
         params=(
-            period("period", 20, 2, 200),
+            period("period", 20, 1, 200),
             factor("multiplier", 2.0, 0.1, 5.0, decimals=1),
             period("atr_period", 10, 1, 100),
             source(),

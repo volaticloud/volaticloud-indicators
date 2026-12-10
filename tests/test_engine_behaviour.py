@@ -28,3 +28,54 @@ def test_stoch_rsi_is_zero_when_rsi_has_no_range():
     out = vci.compute(df, "STOCH_RSI", {"period": 14, "k": 3, "d": 3})
     assert out["k"].iloc[104] == 0.0
     assert out["k"].iloc[105] == 0.0
+
+
+# The smallest accepted value follows the platform engine, Freqtrade 2026.11
+# (volaticloud#5081, train D review item 4): where its TA-Lib computes a value
+# of 1, the catalog accepts 1, so no strategy saved with 1 is refused. Where
+# TA-Lib refuses 1 on every engine, the minimum is 2: such a value never
+# computed anywhere.
+ACCEPTS_ONE_ON_PLATFORM_ENGINE = [
+    ("SMA", "period"),
+    ("EMA", "period"),
+    ("WMA", "period"),
+    ("DEMA", "period"),
+    ("TEMA", "period"),
+    ("KAMA", "period"),
+    ("KC", "period"),
+    ("MACD", "signal"),
+]
+REFUSES_ONE_ON_EVERY_ENGINE = [
+    ("MACD", "fast"),
+    ("MACD", "slow"),
+    ("ADX", "period"),
+    ("CCI", "period"),
+    ("WILLR", "period"),
+    ("BB", "period"),
+    ("MFI", "period"),
+]
+
+
+def _param(block: str, name: str) -> dict:
+    doc = __import__("json").loads(vci.export_catalog())
+    b = next(b for b in doc["blocks"] if b["id"] == block)
+    return next(p for p in b["params"] if p["name"] == name)
+
+
+@pytest.mark.parametrize("block,name", ACCEPTS_ONE_ON_PLATFORM_ENGINE)
+def test_minimum_is_one_where_the_platform_engine_accepts_one(block, name):
+    assert _param(block, name)["min"] == 1
+
+
+@pytest.mark.skipif(not TALIB_08, reason="the platform engine is Freqtrade 2026.11 (TA-Lib 0.8)")
+@pytest.mark.parametrize("block,name", ACCEPTS_ONE_ON_PLATFORM_ENGINE)
+def test_the_platform_engine_computes_one(block, name):
+    out = vci.compute(load_candles("btc_usdt_1h"), block, {name: 1})
+    assert len(out.columns) > 0
+
+
+@pytest.mark.parametrize("block,name", REFUSES_ONE_ON_EVERY_ENGINE)
+def test_minimum_is_two_where_no_engine_computes_one(block, name):
+    assert _param(block, name)["min"] == 2
+    with pytest.raises(Exception, match="Bad Parameter"):
+        vci.compute(load_candles("btc_usdt_1h"), block, {name: 1})

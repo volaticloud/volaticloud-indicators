@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1
+
+- The smallest accepted value follows the platform engine, Freqtrade 2026.11:
+  the moving averages (SMA, EMA, WMA, DEMA, TEMA, KAMA), KC's period and
+  MACD's signal accept 1 again, which 2026.11 computes. No strategy the
+  builder accepted before 0.2.0 is refused for them. MACD fast and slow, ADX,
+  CCI, WILLR, MFI and BB stay at 2: TA-Lib refuses 1 on every engine.
+
 ## 0.2.0
 
 - The remaining 26 original VolatiCloud indicators: SMA, EMA, WMA, DEMA, TEMA,

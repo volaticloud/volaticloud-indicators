@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "package_version": "0.2.0",
+  "package_version": "0.2.1",
   "blocks": [
     {
       "id": "SMA",
@@ -12,7 +12,7 @@
           "name": "period",
           "type": "int",
           "default": 20,
-          "min": 2,
+          "min": 1,
           "max": 500,
           "optimisable": true,
           "hyperopt": {
@@ -21,7 +21,7 @@
               40
             ],
             "safe_max": [
-              2,
+              1,
               500
             ]
           }
@@ -76,7 +76,7 @@
           "name": "period",
           "type": "int",
           "default": 20,
-          "min": 2,
+          "min": 1,
           "max": 500,
           "optimisable": true,
           "hyperopt": {
@@ -85,7 +85,7 @@
               40
             ],
             "safe_max": [
-              2,
+              1,
               500
             ]
           }
@@ -140,7 +140,7 @@
           "name": "period",
           "type": "int",
           "default": 20,
-          "min": 2,
+          "min": 1,
           "max": 500,
           "optimisable": true,
           "hyperopt": {
@@ -149,7 +149,7 @@
               40
             ],
             "safe_max": [
-              2,
+              1,
               500
             ]
           }
@@ -204,7 +204,7 @@
           "name": "period",
           "type": "int",
           "default": 20,
-          "min": 2,
+          "min": 1,
           "max": 500,
           "optimisable": true,
           "hyperopt": {
@@ -213,7 +213,7 @@
               40
             ],
             "safe_max": [
-              2,
+              1,
               500
             ]
           }
@@ -268,7 +268,7 @@
           "name": "period",
           "type": "int",
           "default": 20,
-          "min": 2,
+          "min": 1,
           "max": 500,
           "optimisable": true,
           "hyperopt": {
@@ -277,7 +277,7 @@
               40
             ],
             "safe_max": [
-              2,
+              1,
               500
             ]
           }
@@ -332,7 +332,7 @@
           "name": "period",
           "type": "int",
           "default": 10,
-          "min": 2,
+          "min": 1,
           "max": 500,
           "optimisable": true,
           "hyperopt": {
@@ -341,7 +341,7 @@
               20
             ],
             "safe_max": [
-              2,
+              1,
               500
             ]
           }
@@ -432,7 +432,7 @@
           "name": "signal",
           "type": "int",
           "default": 9,
-          "min": 2,
+          "min": 1,
           "max": 50,
           "optimisable": true,
           "hyperopt": {
@@ -441,7 +441,7 @@
               18
             ],
             "safe_max": [
-              2,
+              1,
               50
             ]
           }
@@ -1520,7 +1520,7 @@
           "name": "period",
           "type": "int",
           "default": 20,
-          "min": 2,
+          "min": 1,
           "max": 200,
           "optimisable": true,
           "hyperopt": {
@@ -1529,7 +1529,7 @@
               40
             ],
             "safe_max": [
-              2,
+              1,
               200
             ]
           }
