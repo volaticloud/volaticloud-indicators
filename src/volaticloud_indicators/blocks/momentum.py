@@ -4,16 +4,18 @@ import pandas as pd
 import talib.abstract as ta
 
 from ..registry import Entry, Output, block
+from ._order import ORDER
 from ._params import period
 
 
 @block(
     Entry(
         id="RSI",
+        order=ORDER["RSI"],
         kind="indicator",
         category="momentum",
         params=(period("period", 14, 2, 100),),
-        outputs=(Output("rsi", "", range=(0, 100), bands=(30, 70)),),
+        outputs=(Output("rsi", "", range=(0, 100), levels=(30, 70)),),
         source="TA-Lib RSI (Wilder, 1978)",
     )
 )
@@ -24,12 +26,13 @@ def rsi(df: pd.DataFrame, p: dict) -> pd.DataFrame:
 @block(
     Entry(
         id="STOCH",
+        order=ORDER["STOCH"],
         kind="indicator",
         category="momentum",
         params=(period("k", 14, 1, 100), period("d", 3, 1, 50), period("smooth", 3, 1, 50)),
         outputs=(
-            Output("k", "k", range=(0, 100), bands=(20, 80)),
-            Output("d", "d", range=(0, 100), bands=(20, 80)),
+            Output("k", "k", range=(0, 100), levels=(20, 80)),
+            Output("d", "d", range=(0, 100), levels=(20, 80)),
         ),
         source="TA-Lib STOCH, slow %K and %D with simple moving averages (Lane)",
     )
@@ -49,12 +52,13 @@ def stoch(df: pd.DataFrame, p: dict) -> pd.DataFrame:
 @block(
     Entry(
         id="STOCH_RSI",
+        order=ORDER["STOCH_RSI"],
         kind="indicator",
         category="momentum",
         params=(period("period", 14, 2, 100), period("k", 3, 1, 50), period("d", 3, 1, 50)),
         outputs=(
-            Output("k", "k", range=(0, 100), bands=(20, 80)),
-            Output("d", "d", range=(0, 100), bands=(20, 80)),
+            Output("k", "k", range=(0, 100), levels=(20, 80)),
+            Output("d", "d", range=(0, 100), levels=(20, 80)),
         ),
         source="TA-Lib STOCHRSI (Chande and Kroll)",
     )
@@ -78,6 +82,7 @@ def _single(block_id: str, fn, default: int, lo: int, hi: int, name: str, **outp
     @block(
         Entry(
             id=block_id,
+            order=ORDER[block_id],
             kind="indicator",
             category="momentum",
             params=(period("period", default, lo, hi),),
@@ -91,7 +96,7 @@ def _single(block_id: str, fn, default: int, lo: int, hi: int, name: str, **outp
     return compute
 
 
-cci = _single("CCI", ta.CCI, 20, 2, 200, "commodity channel index, Lambert", bands=(-100, 100))
-willr = _single("WILLR", ta.WILLR, 14, 2, 100, "Williams %R", range=(-100, 0), bands=(-80, -20))
-mom = _single("MOM", ta.MOM, 10, 1, 100, "momentum")
-roc = _single("ROC", ta.ROC, 10, 1, 100, "rate of change, percent")
+cci = _single("CCI", ta.CCI, 20, 2, 200, "commodity channel index, Lambert", levels=(-100, 100))
+willr = _single("WILLR", ta.WILLR, 14, 2, 100, "Williams %R", range=(-100, 0), levels=(-80, -20))
+mom = _single("MOM", ta.MOM, 10, 1, 100, "momentum", levels=(0,))
+roc = _single("ROC", ta.ROC, 10, 1, 100, "rate of change, percent", levels=(0,))

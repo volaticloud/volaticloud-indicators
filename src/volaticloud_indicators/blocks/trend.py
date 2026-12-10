@@ -9,6 +9,7 @@ import pandas as pd
 import talib.abstract as ta
 
 from ..registry import Entry, Output, block
+from ._order import ORDER
 from ._params import factor, period, source
 
 
@@ -16,10 +17,11 @@ def _moving_average(block_id: str, fn, default_period: int, name: str):
     @block(
         Entry(
             id=block_id,
+            order=ORDER[block_id],
             kind="indicator",
             category="trend",
-            params=(period("period", default_period, 1, 500), source()),
-            outputs=(Output(block_id.lower(), ""),),
+            params=(period("period", default_period, 2, 500), source()),
+            outputs=(Output(block_id.lower(), "", pane="price"),),
             source=f"TA-Lib {block_id} ({name})",
         )
     )
@@ -40,10 +42,15 @@ kama = _moving_average("KAMA", ta.KAMA, 10, "Kaufman adaptive moving average")
 @block(
     Entry(
         id="MACD",
+        order=ORDER["MACD"],
         kind="indicator",
         category="trend",
-        params=(period("fast", 12, 2, 100), period("slow", 26, 2, 200), period("signal", 9, 1, 50)),
-        outputs=(Output("macd", "macd"), Output("signal", "signal"), Output("histogram", "histogram")),
+        params=(period("fast", 12, 2, 100), period("slow", 26, 2, 200), period("signal", 9, 2, 50)),
+        outputs=(
+            Output("macd", "macd", levels=(0,)),
+            Output("signal", "signal"),
+            Output("histogram", "histogram", levels=(0,)),
+        ),
         source="TA-Lib MACD (Appel)",
     )
 )
@@ -58,11 +65,12 @@ def macd(df: pd.DataFrame, p: dict) -> pd.DataFrame:
 @block(
     Entry(
         id="ADX",
+        order=ORDER["ADX"],
         kind="indicator",
         category="trend",
         params=(period("period", 14, 2, 100),),
         outputs=(
-            Output("adx", "", range=(0, 100)),
+            Output("adx", "", range=(0, 100), levels=(25,)),
             Output("plus_di", "plus_di", range=(0, 100)),
             Output("minus_di", "minus_di", range=(0, 100)),
         ),
@@ -84,14 +92,15 @@ def adx(df: pd.DataFrame, p: dict) -> pd.DataFrame:
 @block(
     Entry(
         id="ICHIMOKU",
+        order=ORDER["ICHIMOKU"],
         kind="indicator",
         category="trend",
         params=(period("conv", 9, 1, 100), period("base", 26, 1, 200), period("span", 52, 1, 500)),
         outputs=(
-            Output("tenkan", "tenkan"),
-            Output("kijun", "kijun"),
-            Output("senkou_a", "senkou_a"),
-            Output("senkou_b", "senkou_b"),
+            Output("tenkan", "tenkan", pane="price"),
+            Output("kijun", "kijun", pane="price"),
+            Output("senkou_a", "senkou_a", pane="price"),
+            Output("senkou_b", "senkou_b", pane="price"),
         ),
         source="Ichimoku Kinko Hyo (Hosoda); spans shifted forward by the base period, so no look-ahead",
     )
@@ -111,10 +120,11 @@ def ichimoku(df: pd.DataFrame, p: dict) -> pd.DataFrame:
 @block(
     Entry(
         id="SAR",
+        order=ORDER["SAR"],
         kind="indicator",
         category="trend",
-        params=(factor("acceleration", 0.02, 0.001, 0.5), factor("maximum", 0.2, 0.01, 1.0)),
-        outputs=(Output("sar", ""),),
+        params=(factor("acceleration", 0.02, 0.001, 0.5, decimals=3), factor("maximum", 0.2, 0.01, 1.0, decimals=2)),
+        outputs=(Output("sar", "", pane="price"),),
         source="TA-Lib SAR (Wilder's parabolic stop and reverse)",
     )
 )
@@ -128,10 +138,11 @@ def sar(df: pd.DataFrame, p: dict) -> pd.DataFrame:
 @block(
     Entry(
         id="SUPERTREND",
+        order=ORDER["SUPERTREND"],
         kind="indicator",
         category="trend",
-        params=(period("period", 10, 1, 100), factor("multiplier", 3.0, 0.1, 10)),
-        outputs=(Output("upper", "upper"), Output("lower", "lower")),
+        params=(period("period", 10, 1, 100), factor("multiplier", 3.0, 0.1, 10, decimals=1)),
+        outputs=(Output("upper", "upper", pane="price"), Output("lower", "lower", pane="price")),
         source="ATR bands around the candle midpoint, without Supertrend's trailing logic or direction",
     )
 )
@@ -145,10 +156,11 @@ def supertrend(df: pd.DataFrame, p: dict) -> pd.DataFrame:
 @block(
     Entry(
         id="PIVOT",
+        order=ORDER["PIVOT"],
         kind="indicator",
         category="trend",
         params=(),
-        outputs=(Output("pivot", ""), Output("r1", "r1"), Output("s1", "s1")),
+        outputs=(Output("pivot", "", pane="price"), Output("r1", "r1", pane="price"), Output("s1", "s1", pane="price")),
         source="Floor-trader pivot of the previous candle",
     )
 )

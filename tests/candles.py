@@ -12,7 +12,7 @@ import pandas as pd
 DATA = Path(__file__).parent / "data"
 GOLDEN_ROOT = Path(__file__).parent / "golden"
 
-CANDLE_SETS = ("btc_usdt_1h", "edge")
+CANDLE_SETS = ("btc_usdt_1h", "edge", "zero_volume")
 
 
 def load_candles(name: str) -> pd.DataFrame:

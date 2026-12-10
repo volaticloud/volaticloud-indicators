@@ -9,6 +9,12 @@ on:
 permissions:
   contents: read
 
+# Everything CI runs is pinned: actions to a commit, tools to a version, engine
+# images to a digest. A result changes only when this file does.
+env:
+  RUFF_VERSION: "0.17.6"
+  PYTEST_VERSION: "9.2.0"
+
 jobs:
   test:
     name: Tests (Python ${{ matrix.python }})
@@ -18,11 +24,11 @@ jobs:
       matrix:
         python: ["3.11", "3.12", "3.13"]
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: ${{ matrix.python }}
-      - run: pip install -e ".[test]" ruff
+      - run: pip install -e . "pytest==${PYTEST_VERSION}" "ruff==${RUFF_VERSION}"
       - run: ruff check . && ruff format --check .
       # Golden values, the look-ahead property for every block, and the
       # catalog.json staleness check.
@@ -36,13 +42,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: ["2025.10", "2026.11"]
+        include:
+          - engine: "2025.10"
+            image: freqtradeorg/freqtrade:2025.10@sha256:cf1c9b17c4045703bcdc788e871d2cdb0e1240d789390e9f21db2a0a4846d70c
+          - engine: "2026.11"
+            image: freqtradeorg/freqtrade:2026.11@sha256:a12ed0f7fa242f963a55bd3e55bc261f225f9cad9ee6164965ab8d45e3060837
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
       # As the image's own user (ftuser): Freqtrade's dependencies live in its
       # user site, which is also where the derived runtime image installs us.
       - name: pytest in the engine image
         run: |
-          docker run --rm -v "$PWD:/src:ro" -w /tmp -e VCI_GOLDEN_ENGINE=${{ matrix.engine }} --entrypoint sh \
-            freqtradeorg/freqtrade:${{ matrix.engine }} -c \
-            'cp -r /src /tmp/pkg && cd /tmp/pkg && pip install --user -q --no-deps . && pip install --user -q pytest && python -m pytest -q -p no:cacheprovider'
+          docker run --rm -v "$PWD:/src:ro" -w /tmp -e VCI_GOLDEN_ENGINE=${{ matrix.engine }} -e PYTEST_VERSION --entrypoint sh \
+            ${{ matrix.image }} -c \
+            'cp -r /src /tmp/pkg && cd /tmp/pkg && pip install --user -q --no-deps . && pip install --user -q "pytest==${PYTEST_VERSION}" && python -m pytest -q -p no:cacheprovider'

@@ -40,28 +40,47 @@ def as_json(series):
     return [None if (v is None or math.isnan(v)) else float(v) for v in series.astype(float)]
 
 
+def case_key(candles, params):
+    return candles, json.dumps(params, sort_keys=True)
+
+
 def main(wanted):
+    """Capture every (candle set, snippet) case a golden file does not hold yet.
+
+    Cases already in a golden file are kept exactly as captured: a new candle
+    set or parameter set only appends, so it never changes a published value.
+    """
     snippets = json.loads((ROOT / "tools" / "legacy_snippets.json").read_text())
-    by_id = {}
+    out = ROOT / "tests" / "golden" / freqtrade.__version__
+    out.mkdir(parents=True, exist_ok=True)
+    docs = {}
     for s in snippets:
         if wanted and s["id"] not in wanted:
             continue
+        if s["id"] not in docs:
+            path = out / f"{s['id']}.json"
+            docs[s["id"]] = (
+                json.loads(path.read_text())
+                if path.exists()
+                else {
+                    "id": s["id"],
+                    "engine": freqtrade.__version__,
+                    "captured_from": "legacy generated code (tools/legacy_snippets.json)",
+                    "cases": [],
+                }
+            )
+        doc = docs[s["id"]]
+        have = {case_key(c["candles"], c["params"]) for c in doc["cases"]}
         for name in CANDLE_SETS:
+            if case_key(name, s["params"]) in have:
+                continue
             dataframe = load_candles(name)
             exec(s["code"], {"ta": ta, "qtpylib": qtpylib, "dataframe": dataframe})
             outputs = {key: as_json(dataframe[col]) for col, key in s["columns"].items()}
-            by_id.setdefault(s["id"], []).append({"candles": name, "params": s["params"], "outputs": outputs})
-    out = ROOT / "tests" / "golden" / freqtrade.__version__
-    out.mkdir(parents=True, exist_ok=True)
-    for block_id, cases in by_id.items():
-        doc = {
-            "id": block_id,
-            "engine": freqtrade.__version__,
-            "captured_from": "legacy generated code (tools/legacy_snippets.json)",
-            "cases": cases,
-        }
+            doc["cases"].append({"candles": name, "params": s["params"], "outputs": outputs})
+    for block_id, doc in docs.items():
         (out / f"{block_id}.json").write_text(json.dumps(doc) + "\n")
-        print(f"{freqtrade.__version__} {block_id}: {len(cases)} cases")
+        print(f"{freqtrade.__version__} {block_id}: {len(doc['cases'])} cases")
 
 
 if __name__ == "__main__":

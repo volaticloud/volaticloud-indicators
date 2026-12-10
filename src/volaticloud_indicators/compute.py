@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import math
+from collections.abc import Collection
+
 import pandas as pd
 
 from . import registry
@@ -13,9 +16,17 @@ def compute(dataframe: pd.DataFrame, block_id: str, params: dict | None = None) 
     volume). params are the block's parameters by name; a missing parameter
     takes its catalog default. Returns a dataframe aligned with the input,
     one column per catalog output key. The input is never modified.
+
+    compute() accepts every value the code VolatiCloud generated before this
+    package accepted, because saved strategies hold such values: an int
+    parameter truncates a fractional value, a value outside the catalog's
+    bounds is computed as given, and a column parameter (source) reads any
+    column of the dataframe. The bounds are for the editor and for the API,
+    which checks them when a strategy is saved. A value that is not a number
+    at all (NaN, infinity, text) raises ParameterError.
     """
     block = registry.get(block_id)
-    resolved = resolve_params(block.entry, params or {})
+    resolved = resolve_params(block.entry, params or {}, dataframe.columns)
     out = block.fn(dataframe, resolved)
     want = [o.key for o in block.entry.outputs]
     if list(out.columns) != want:
@@ -23,36 +34,28 @@ def compute(dataframe: pd.DataFrame, block_id: str, params: dict | None = None) 
     return out
 
 
-def resolve_params(entry: registry.Entry, params: dict) -> dict:
+def resolve_params(entry: registry.Entry, params: dict, columns: Collection[str] = ()) -> dict:
+    """The parameters a block's function is called with: defaults filled in,
+    numbers coerced to the parameter's type. columns are the dataframe's, which
+    a column parameter may name."""
     known = {p.name: p for p in entry.params}
     unknown = sorted(set(params) - set(known))
     if unknown:
         raise ParameterError(f"{entry.id}: unknown parameter(s) {unknown}; expected {sorted(known)}")
-    out = {}
-    for p in entry.params:
-        v = params.get(p.name, p.default)
-        out[p.name] = _coerce(entry.id, p, v)
-    return out
+    return {p.name: _coerce(entry.id, p, params.get(p.name, p.default), columns) for p in entry.params}
 
 
-def _coerce(block_id: str, p: registry.Param, v):
+def _coerce(block_id: str, p: registry.Param, v, columns: Collection[str]):
     where = f"{block_id}.{p.name}"
     if p.type == "select":
-        if v not in p.options:
-            raise ParameterError(f"{where}: {v!r} is not one of {list(p.options)}")
-        return v
+        if v in p.options or (p.column and isinstance(v, str) and v in columns):
+            return v
+        allowed = "one of the candle columns" if p.column else f"one of {list(p.options)}"
+        raise ParameterError(f"{where}: {v!r} is not {allowed}")
+    if not isinstance(v, (int, float)) and hasattr(v, "item"):
+        v = v.item()  # numpy scalars, as hyperopt hands them over
     if isinstance(v, bool) or not isinstance(v, (int, float)):
-        # numpy scalars (hyperopt) are numbers too
-        try:
-            v = v.item()
-        except AttributeError:
-            raise ParameterError(f"{where}: expected a number, got {v!r}") from None
-    if p.type == "int":
-        if float(v) != int(v):
-            raise ParameterError(f"{where}: expected a whole number, got {v!r}")
-        v = int(v)
-    else:
-        v = float(v)
-    if (p.min is not None and v < p.min) or (p.max is not None and v > p.max):
-        raise ParameterError(f"{where}: {v} is outside [{p.min}, {p.max}]")
-    return v
+        raise ParameterError(f"{where}: expected a number, got {v!r}")
+    if not math.isfinite(v):
+        raise ParameterError(f"{where}: expected a finite number, got {v!r}")
+    return int(v) if p.type == "int" else float(v)

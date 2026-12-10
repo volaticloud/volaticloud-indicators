@@ -11,6 +11,26 @@
 - The smallest accepted period is 2, not 1, where TA-Lib refuses 1: MACD fast
   and slow, ADX, CCI, WILLR, MFI and BB. A value of 1 never computed.
 - A legacy block must name its replacement.
+- VWAP carries its last value forward through a window with no volume, as
+  `qtpylib.rolling_vwap` did; it was NaN there.
+- `compute()` accepts every value the code VolatiCloud generated before this
+  package accepted: a fractional value for an int parameter is truncated, a
+  value outside the catalog's bounds is computed as given, and `source` reads
+  any column of the dataframe (`volume` included). A value that is not a finite
+  number raises `ParameterError`.
+- The smallest accepted period is also 2 for the moving averages, KC's period
+  and MACD's signal, which TA-Lib on Freqtrade 2025.10 refuses at 1. A stored 1
+  still computes where the engine accepts it.
+- Catalog schema 2: outputs carry `levels` (a list, replacing the `bands` pair)
+  and a `pane` hint; real-valued parameters carry `step` and `decimals`;
+  `source` parameters are marked `column`; blocks carry an explicit `order` and
+  the catalog lists them in it.
+- Golden values gain a candle set with 250 candles of zero volume, and more
+  parameter sets per block: source variants, a `volume` source, a fractional
+  period and values outside the bounds, all captured from the legacy code.
+- The look-ahead check no longer skips parameters an engine refuses: every
+  boundary it checks runs on every supported engine. A block that only shows
+  look-ahead in its NaN mask is caught (tested with a fixture).
 
 ### Differences between engines
 
