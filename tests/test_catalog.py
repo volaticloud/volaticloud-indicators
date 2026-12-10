@@ -41,3 +41,133 @@ def test_every_entry_is_well_formed():
                 assert p["default"] in p["options"], f"{b['id']}.{p['name']}"
         keys = [o["key"] for o in b["outputs"]]
         assert len(keys) == len(set(keys)), b["id"]
+
+
+# The shape the 1.0 contract settles on (PR #2 review, item 6). Expectations
+# are written out by hand from the indicators' definitions, not read back from
+# the code that produces the catalog.
+
+# Outputs drawn on the price chart; every other output gets its own pane.
+PRICE_PANE = {
+    ("SMA", "sma"),
+    ("EMA", "ema"),
+    ("WMA", "wma"),
+    ("DEMA", "dema"),
+    ("TEMA", "tema"),
+    ("KAMA", "kama"),
+    ("ICHIMOKU", "tenkan"),
+    ("ICHIMOKU", "kijun"),
+    ("ICHIMOKU", "senkou_a"),
+    ("ICHIMOKU", "senkou_b"),
+    ("SAR", "sar"),
+    ("SUPERTREND", "upper"),
+    ("SUPERTREND", "lower"),
+    ("PIVOT", "pivot"),
+    ("PIVOT", "r1"),
+    ("PIVOT", "s1"),
+    ("BB", "upper"),
+    ("BB", "middle"),
+    ("BB", "lower"),
+    ("KC", "upper"),
+    ("KC", "middle"),
+    ("KC", "lower"),
+    ("VWAP", "vwap"),
+}
+
+# The conventional levels an output is read against.
+LEVELS = {
+    ("RSI", "rsi"): [30, 70],
+    ("STOCH", "k"): [20, 80],
+    ("STOCH", "d"): [20, 80],
+    ("STOCH_RSI", "k"): [20, 80],
+    ("STOCH_RSI", "d"): [20, 80],
+    ("CCI", "cci"): [-100, 100],
+    ("WILLR", "willr"): [-80, -20],
+    ("MFI", "mfi"): [20, 80],
+    ("ADX", "adx"): [25],
+    ("MACD", "macd"): [0],
+    ("MACD", "histogram"): [0],
+    ("MOM", "mom"): [0],
+    ("ROC", "roc"): [0],
+    ("CMF", "cmf"): [0],
+}
+
+# The order the builder's palette has always listed the original blocks in.
+PALETTE = [
+    "SMA",
+    "EMA",
+    "WMA",
+    "DEMA",
+    "TEMA",
+    "KAMA",
+    "MACD",
+    "ADX",
+    "ICHIMOKU",
+    "SAR",
+    "SUPERTREND",
+    "PIVOT",
+    "RSI",
+    "STOCH",
+    "STOCH_RSI",
+    "CCI",
+    "WILLR",
+    "MOM",
+    "ROC",
+    "ATR",
+    "BB",
+    "KC",
+    "OBV",
+    "MFI",
+    "VWAP",
+    "CMF",
+    "AD",
+]
+
+
+def _doc():
+    return json.loads(vci.export_catalog())
+
+
+def test_schema_version_names_the_1_0_shape():
+    assert _doc()["schema_version"] == 2
+
+
+def test_every_output_says_which_pane_it_is_drawn_in():
+    for b in _doc()["blocks"]:
+        for o in b["outputs"]:
+            want = "price" if (b["id"], o["key"]) in PRICE_PANE else "own"
+            assert o["pane"] == want, f"{b['id']}.{o['key']}"
+
+
+def test_levels_are_a_list_and_replace_bands():
+    for b in _doc()["blocks"]:
+        for o in b["outputs"]:
+            assert "bands" not in o, f"{b['id']}.{o['key']} still has bands"
+            assert o["levels"] == LEVELS.get((b["id"], o["key"]), []), f"{b['id']}.{o['key']}"
+
+
+def test_float_parameters_carry_step_and_decimals():
+    for b in _doc()["blocks"]:
+        for p in b["params"]:
+            if p["type"] != "float":
+                assert "step" not in p and "decimals" not in p, f"{b['id']}.{p['name']}"
+                continue
+            assert isinstance(p["decimals"], int) and p["decimals"] >= 0, f"{b['id']}.{p['name']}"
+            assert p["step"] == 10 ** -p["decimals"], f"{b['id']}.{p['name']}"
+            for v in (p["default"], p["min"], p["max"]):
+                assert round(v, p["decimals"]) == v, f"{b['id']}.{p['name']}: {v} too precise"
+
+
+def test_source_parameters_are_column_parameters():
+    for b in _doc()["blocks"]:
+        for p in b["params"]:
+            assert p.get("column", False) == (p["name"] == "source"), f"{b['id']}.{p['name']}"
+
+
+def test_blocks_carry_an_explicit_order_and_are_exported_in_it():
+    blocks = _doc()["blocks"]
+    orders = [b["order"] for b in blocks]
+    assert all(isinstance(o, int) and o > 0 for o in orders)
+    assert len(orders) == len(set(orders)), "two blocks share an order"
+    assert orders == sorted(orders), "catalog.json is not in palette order"
+    assert [b["id"] for b in blocks] == PALETTE

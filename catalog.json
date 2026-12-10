@@ -1,9 +1,888 @@
 {
-  "schema_version": 1,
-  "package_version": "0.1.0",
+  "schema_version": 2,
+  "package_version": "0.2.0",
   "blocks": [
     {
+      "id": "SMA",
+      "order": 10,
+      "kind": "indicator",
+      "category": "trend",
+      "params": [
+        {
+          "name": "period",
+          "type": "int",
+          "default": 20,
+          "min": 2,
+          "max": 500,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              10,
+              40
+            ],
+            "safe_max": [
+              2,
+              500
+            ]
+          }
+        },
+        {
+          "name": "source",
+          "type": "select",
+          "default": "close",
+          "options": [
+            "open",
+            "high",
+            "low",
+            "close"
+          ],
+          "column": true,
+          "optimisable": false
+        }
+      ],
+      "outputs": [
+        {
+          "key": "sma",
+          "field": "",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "i18n": {
+        "name": "buildingBlocks.SMA.name",
+        "description": "buildingBlocks.SMA.description",
+        "params": {
+          "period": "buildingBlocks.SMA.params.period",
+          "source": "buildingBlocks.SMA.params.source"
+        },
+        "outputs": {
+          "sma": "buildingBlocks.SMA.outputs.sma"
+        }
+      },
+      "source": "TA-Lib SMA (simple moving average)"
+    },
+    {
+      "id": "EMA",
+      "order": 20,
+      "kind": "indicator",
+      "category": "trend",
+      "params": [
+        {
+          "name": "period",
+          "type": "int",
+          "default": 20,
+          "min": 2,
+          "max": 500,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              10,
+              40
+            ],
+            "safe_max": [
+              2,
+              500
+            ]
+          }
+        },
+        {
+          "name": "source",
+          "type": "select",
+          "default": "close",
+          "options": [
+            "open",
+            "high",
+            "low",
+            "close"
+          ],
+          "column": true,
+          "optimisable": false
+        }
+      ],
+      "outputs": [
+        {
+          "key": "ema",
+          "field": "",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "i18n": {
+        "name": "buildingBlocks.EMA.name",
+        "description": "buildingBlocks.EMA.description",
+        "params": {
+          "period": "buildingBlocks.EMA.params.period",
+          "source": "buildingBlocks.EMA.params.source"
+        },
+        "outputs": {
+          "ema": "buildingBlocks.EMA.outputs.ema"
+        }
+      },
+      "source": "TA-Lib EMA (exponential moving average)"
+    },
+    {
+      "id": "WMA",
+      "order": 30,
+      "kind": "indicator",
+      "category": "trend",
+      "params": [
+        {
+          "name": "period",
+          "type": "int",
+          "default": 20,
+          "min": 2,
+          "max": 500,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              10,
+              40
+            ],
+            "safe_max": [
+              2,
+              500
+            ]
+          }
+        },
+        {
+          "name": "source",
+          "type": "select",
+          "default": "close",
+          "options": [
+            "open",
+            "high",
+            "low",
+            "close"
+          ],
+          "column": true,
+          "optimisable": false
+        }
+      ],
+      "outputs": [
+        {
+          "key": "wma",
+          "field": "",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "i18n": {
+        "name": "buildingBlocks.WMA.name",
+        "description": "buildingBlocks.WMA.description",
+        "params": {
+          "period": "buildingBlocks.WMA.params.period",
+          "source": "buildingBlocks.WMA.params.source"
+        },
+        "outputs": {
+          "wma": "buildingBlocks.WMA.outputs.wma"
+        }
+      },
+      "source": "TA-Lib WMA (weighted moving average)"
+    },
+    {
+      "id": "DEMA",
+      "order": 40,
+      "kind": "indicator",
+      "category": "trend",
+      "params": [
+        {
+          "name": "period",
+          "type": "int",
+          "default": 20,
+          "min": 2,
+          "max": 500,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              10,
+              40
+            ],
+            "safe_max": [
+              2,
+              500
+            ]
+          }
+        },
+        {
+          "name": "source",
+          "type": "select",
+          "default": "close",
+          "options": [
+            "open",
+            "high",
+            "low",
+            "close"
+          ],
+          "column": true,
+          "optimisable": false
+        }
+      ],
+      "outputs": [
+        {
+          "key": "dema",
+          "field": "",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "i18n": {
+        "name": "buildingBlocks.DEMA.name",
+        "description": "buildingBlocks.DEMA.description",
+        "params": {
+          "period": "buildingBlocks.DEMA.params.period",
+          "source": "buildingBlocks.DEMA.params.source"
+        },
+        "outputs": {
+          "dema": "buildingBlocks.DEMA.outputs.dema"
+        }
+      },
+      "source": "TA-Lib DEMA (double exponential moving average)"
+    },
+    {
+      "id": "TEMA",
+      "order": 50,
+      "kind": "indicator",
+      "category": "trend",
+      "params": [
+        {
+          "name": "period",
+          "type": "int",
+          "default": 20,
+          "min": 2,
+          "max": 500,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              10,
+              40
+            ],
+            "safe_max": [
+              2,
+              500
+            ]
+          }
+        },
+        {
+          "name": "source",
+          "type": "select",
+          "default": "close",
+          "options": [
+            "open",
+            "high",
+            "low",
+            "close"
+          ],
+          "column": true,
+          "optimisable": false
+        }
+      ],
+      "outputs": [
+        {
+          "key": "tema",
+          "field": "",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "i18n": {
+        "name": "buildingBlocks.TEMA.name",
+        "description": "buildingBlocks.TEMA.description",
+        "params": {
+          "period": "buildingBlocks.TEMA.params.period",
+          "source": "buildingBlocks.TEMA.params.source"
+        },
+        "outputs": {
+          "tema": "buildingBlocks.TEMA.outputs.tema"
+        }
+      },
+      "source": "TA-Lib TEMA (triple exponential moving average)"
+    },
+    {
+      "id": "KAMA",
+      "order": 60,
+      "kind": "indicator",
+      "category": "trend",
+      "params": [
+        {
+          "name": "period",
+          "type": "int",
+          "default": 10,
+          "min": 2,
+          "max": 500,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              5,
+              20
+            ],
+            "safe_max": [
+              2,
+              500
+            ]
+          }
+        },
+        {
+          "name": "source",
+          "type": "select",
+          "default": "close",
+          "options": [
+            "open",
+            "high",
+            "low",
+            "close"
+          ],
+          "column": true,
+          "optimisable": false
+        }
+      ],
+      "outputs": [
+        {
+          "key": "kama",
+          "field": "",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "i18n": {
+        "name": "buildingBlocks.KAMA.name",
+        "description": "buildingBlocks.KAMA.description",
+        "params": {
+          "period": "buildingBlocks.KAMA.params.period",
+          "source": "buildingBlocks.KAMA.params.source"
+        },
+        "outputs": {
+          "kama": "buildingBlocks.KAMA.outputs.kama"
+        }
+      },
+      "source": "TA-Lib KAMA (Kaufman adaptive moving average)"
+    },
+    {
+      "id": "MACD",
+      "order": 70,
+      "kind": "indicator",
+      "category": "trend",
+      "params": [
+        {
+          "name": "fast",
+          "type": "int",
+          "default": 12,
+          "min": 2,
+          "max": 100,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              6,
+              24
+            ],
+            "safe_max": [
+              2,
+              100
+            ]
+          }
+        },
+        {
+          "name": "slow",
+          "type": "int",
+          "default": 26,
+          "min": 2,
+          "max": 200,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              13,
+              52
+            ],
+            "safe_max": [
+              2,
+              200
+            ]
+          }
+        },
+        {
+          "name": "signal",
+          "type": "int",
+          "default": 9,
+          "min": 2,
+          "max": 50,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              4,
+              18
+            ],
+            "safe_max": [
+              2,
+              50
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "macd",
+          "field": "macd",
+          "range": null,
+          "levels": [
+            0
+          ],
+          "pane": "own"
+        },
+        {
+          "key": "signal",
+          "field": "signal",
+          "range": null,
+          "levels": [],
+          "pane": "own"
+        },
+        {
+          "key": "histogram",
+          "field": "histogram",
+          "range": null,
+          "levels": [
+            0
+          ],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "i18n": {
+        "name": "buildingBlocks.MACD.name",
+        "description": "buildingBlocks.MACD.description",
+        "params": {
+          "fast": "buildingBlocks.MACD.params.fast",
+          "slow": "buildingBlocks.MACD.params.slow",
+          "signal": "buildingBlocks.MACD.params.signal"
+        },
+        "outputs": {
+          "macd": "buildingBlocks.MACD.outputs.macd",
+          "signal": "buildingBlocks.MACD.outputs.signal",
+          "histogram": "buildingBlocks.MACD.outputs.histogram"
+        }
+      },
+      "source": "TA-Lib MACD (Appel)"
+    },
+    {
+      "id": "ADX",
+      "order": 80,
+      "kind": "indicator",
+      "category": "trend",
+      "params": [
+        {
+          "name": "period",
+          "type": "int",
+          "default": 14,
+          "min": 2,
+          "max": 100,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              7,
+              28
+            ],
+            "safe_max": [
+              2,
+              100
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "adx",
+          "field": "",
+          "range": [
+            0,
+            100
+          ],
+          "levels": [
+            25
+          ],
+          "pane": "own"
+        },
+        {
+          "key": "plus_di",
+          "field": "plus_di",
+          "range": [
+            0,
+            100
+          ],
+          "levels": [],
+          "pane": "own"
+        },
+        {
+          "key": "minus_di",
+          "field": "minus_di",
+          "range": [
+            0,
+            100
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "i18n": {
+        "name": "buildingBlocks.ADX.name",
+        "description": "buildingBlocks.ADX.description",
+        "params": {
+          "period": "buildingBlocks.ADX.params.period"
+        },
+        "outputs": {
+          "adx": "buildingBlocks.ADX.outputs.adx",
+          "plus_di": "buildingBlocks.ADX.outputs.plus_di",
+          "minus_di": "buildingBlocks.ADX.outputs.minus_di"
+        }
+      },
+      "source": "TA-Lib ADX, PLUS_DI, MINUS_DI (Wilder)"
+    },
+    {
+      "id": "ICHIMOKU",
+      "order": 90,
+      "kind": "indicator",
+      "category": "trend",
+      "params": [
+        {
+          "name": "conv",
+          "type": "int",
+          "default": 9,
+          "min": 1,
+          "max": 100,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              4,
+              18
+            ],
+            "safe_max": [
+              1,
+              100
+            ]
+          }
+        },
+        {
+          "name": "base",
+          "type": "int",
+          "default": 26,
+          "min": 1,
+          "max": 200,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              13,
+              52
+            ],
+            "safe_max": [
+              1,
+              200
+            ]
+          }
+        },
+        {
+          "name": "span",
+          "type": "int",
+          "default": 52,
+          "min": 1,
+          "max": 500,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              26,
+              104
+            ],
+            "safe_max": [
+              1,
+              500
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "tenkan",
+          "field": "tenkan",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        },
+        {
+          "key": "kijun",
+          "field": "kijun",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        },
+        {
+          "key": "senkou_a",
+          "field": "senkou_a",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        },
+        {
+          "key": "senkou_b",
+          "field": "senkou_b",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "i18n": {
+        "name": "buildingBlocks.ICHIMOKU.name",
+        "description": "buildingBlocks.ICHIMOKU.description",
+        "params": {
+          "conv": "buildingBlocks.ICHIMOKU.params.conv",
+          "base": "buildingBlocks.ICHIMOKU.params.base",
+          "span": "buildingBlocks.ICHIMOKU.params.span"
+        },
+        "outputs": {
+          "tenkan": "buildingBlocks.ICHIMOKU.outputs.tenkan",
+          "kijun": "buildingBlocks.ICHIMOKU.outputs.kijun",
+          "senkou_a": "buildingBlocks.ICHIMOKU.outputs.senkou_a",
+          "senkou_b": "buildingBlocks.ICHIMOKU.outputs.senkou_b"
+        }
+      },
+      "source": "Ichimoku Kinko Hyo (Hosoda); spans shifted forward by the base period, so no look-ahead"
+    },
+    {
+      "id": "SAR",
+      "order": 100,
+      "kind": "indicator",
+      "category": "trend",
+      "params": [
+        {
+          "name": "acceleration",
+          "type": "float",
+          "default": 0.02,
+          "min": 0.001,
+          "max": 0.5,
+          "step": 0.001,
+          "decimals": 3,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              0.01,
+              0.04
+            ],
+            "safe_max": [
+              0.001,
+              0.5
+            ]
+          }
+        },
+        {
+          "name": "maximum",
+          "type": "float",
+          "default": 0.2,
+          "min": 0.01,
+          "max": 1.0,
+          "step": 0.01,
+          "decimals": 2,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              0.1,
+              0.4
+            ],
+            "safe_max": [
+              0.01,
+              1.0
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "sar",
+          "field": "",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "i18n": {
+        "name": "buildingBlocks.SAR.name",
+        "description": "buildingBlocks.SAR.description",
+        "params": {
+          "acceleration": "buildingBlocks.SAR.params.acceleration",
+          "maximum": "buildingBlocks.SAR.params.maximum"
+        },
+        "outputs": {
+          "sar": "buildingBlocks.SAR.outputs.sar"
+        }
+      },
+      "source": "TA-Lib SAR (Wilder's parabolic stop and reverse)"
+    },
+    {
+      "id": "SUPERTREND",
+      "order": 110,
+      "kind": "indicator",
+      "category": "trend",
+      "params": [
+        {
+          "name": "period",
+          "type": "int",
+          "default": 10,
+          "min": 1,
+          "max": 100,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              5,
+              20
+            ],
+            "safe_max": [
+              1,
+              100
+            ]
+          }
+        },
+        {
+          "name": "multiplier",
+          "type": "float",
+          "default": 3.0,
+          "min": 0.1,
+          "max": 10,
+          "step": 0.1,
+          "decimals": 1,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              1.5,
+              6.0
+            ],
+            "safe_max": [
+              0.1,
+              10
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "upper",
+          "field": "upper",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        },
+        {
+          "key": "lower",
+          "field": "lower",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "i18n": {
+        "name": "buildingBlocks.SUPERTREND.name",
+        "description": "buildingBlocks.SUPERTREND.description",
+        "params": {
+          "period": "buildingBlocks.SUPERTREND.params.period",
+          "multiplier": "buildingBlocks.SUPERTREND.params.multiplier"
+        },
+        "outputs": {
+          "upper": "buildingBlocks.SUPERTREND.outputs.upper",
+          "lower": "buildingBlocks.SUPERTREND.outputs.lower"
+        }
+      },
+      "source": "ATR bands around the candle midpoint, without Supertrend's trailing logic or direction"
+    },
+    {
+      "id": "PIVOT",
+      "order": 120,
+      "kind": "indicator",
+      "category": "trend",
+      "params": [],
+      "outputs": [
+        {
+          "key": "pivot",
+          "field": "",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        },
+        {
+          "key": "r1",
+          "field": "r1",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        },
+        {
+          "key": "s1",
+          "field": "s1",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "i18n": {
+        "name": "buildingBlocks.PIVOT.name",
+        "description": "buildingBlocks.PIVOT.description",
+        "params": {},
+        "outputs": {
+          "pivot": "buildingBlocks.PIVOT.outputs.pivot",
+          "r1": "buildingBlocks.PIVOT.outputs.r1",
+          "s1": "buildingBlocks.PIVOT.outputs.s1"
+        }
+      },
+      "source": "Floor-trader pivot of the previous candle"
+    },
+    {
       "id": "RSI",
+      "order": 130,
       "kind": "indicator",
       "category": "momentum",
       "params": [
@@ -34,10 +913,11 @@
             0,
             100
           ],
-          "bands": [
+          "levels": [
             30,
             70
-          ]
+          ],
+          "pane": "own"
         }
       ],
       "min_engine": "2025.10",
@@ -55,6 +935,898 @@
         }
       },
       "source": "TA-Lib RSI (Wilder, 1978)"
+    },
+    {
+      "id": "STOCH",
+      "order": 140,
+      "kind": "indicator",
+      "category": "momentum",
+      "params": [
+        {
+          "name": "k",
+          "type": "int",
+          "default": 14,
+          "min": 1,
+          "max": 100,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              7,
+              28
+            ],
+            "safe_max": [
+              1,
+              100
+            ]
+          }
+        },
+        {
+          "name": "d",
+          "type": "int",
+          "default": 3,
+          "min": 1,
+          "max": 50,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              1,
+              6
+            ],
+            "safe_max": [
+              1,
+              50
+            ]
+          }
+        },
+        {
+          "name": "smooth",
+          "type": "int",
+          "default": 3,
+          "min": 1,
+          "max": 50,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              1,
+              6
+            ],
+            "safe_max": [
+              1,
+              50
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "k",
+          "field": "k",
+          "range": [
+            0,
+            100
+          ],
+          "levels": [
+            20,
+            80
+          ],
+          "pane": "own"
+        },
+        {
+          "key": "d",
+          "field": "d",
+          "range": [
+            0,
+            100
+          ],
+          "levels": [
+            20,
+            80
+          ],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "i18n": {
+        "name": "buildingBlocks.STOCH.name",
+        "description": "buildingBlocks.STOCH.description",
+        "params": {
+          "k": "buildingBlocks.STOCH.params.k",
+          "d": "buildingBlocks.STOCH.params.d",
+          "smooth": "buildingBlocks.STOCH.params.smooth"
+        },
+        "outputs": {
+          "k": "buildingBlocks.STOCH.outputs.k",
+          "d": "buildingBlocks.STOCH.outputs.d"
+        }
+      },
+      "source": "TA-Lib STOCH, slow %K and %D with simple moving averages (Lane)"
+    },
+    {
+      "id": "STOCH_RSI",
+      "order": 150,
+      "kind": "indicator",
+      "category": "momentum",
+      "params": [
+        {
+          "name": "period",
+          "type": "int",
+          "default": 14,
+          "min": 2,
+          "max": 100,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              7,
+              28
+            ],
+            "safe_max": [
+              2,
+              100
+            ]
+          }
+        },
+        {
+          "name": "k",
+          "type": "int",
+          "default": 3,
+          "min": 1,
+          "max": 50,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              1,
+              6
+            ],
+            "safe_max": [
+              1,
+              50
+            ]
+          }
+        },
+        {
+          "name": "d",
+          "type": "int",
+          "default": 3,
+          "min": 1,
+          "max": 50,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              1,
+              6
+            ],
+            "safe_max": [
+              1,
+              50
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "k",
+          "field": "k",
+          "range": [
+            0,
+            100
+          ],
+          "levels": [
+            20,
+            80
+          ],
+          "pane": "own"
+        },
+        {
+          "key": "d",
+          "field": "d",
+          "range": [
+            0,
+            100
+          ],
+          "levels": [
+            20,
+            80
+          ],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "i18n": {
+        "name": "buildingBlocks.STOCH_RSI.name",
+        "description": "buildingBlocks.STOCH_RSI.description",
+        "params": {
+          "period": "buildingBlocks.STOCH_RSI.params.period",
+          "k": "buildingBlocks.STOCH_RSI.params.k",
+          "d": "buildingBlocks.STOCH_RSI.params.d"
+        },
+        "outputs": {
+          "k": "buildingBlocks.STOCH_RSI.outputs.k",
+          "d": "buildingBlocks.STOCH_RSI.outputs.d"
+        }
+      },
+      "source": "TA-Lib STOCHRSI (Chande and Kroll)"
+    },
+    {
+      "id": "CCI",
+      "order": 160,
+      "kind": "indicator",
+      "category": "momentum",
+      "params": [
+        {
+          "name": "period",
+          "type": "int",
+          "default": 20,
+          "min": 2,
+          "max": 200,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              10,
+              40
+            ],
+            "safe_max": [
+              2,
+              200
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "cci",
+          "field": "",
+          "range": null,
+          "levels": [
+            -100,
+            100
+          ],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "i18n": {
+        "name": "buildingBlocks.CCI.name",
+        "description": "buildingBlocks.CCI.description",
+        "params": {
+          "period": "buildingBlocks.CCI.params.period"
+        },
+        "outputs": {
+          "cci": "buildingBlocks.CCI.outputs.cci"
+        }
+      },
+      "source": "TA-Lib CCI (commodity channel index, Lambert)"
+    },
+    {
+      "id": "WILLR",
+      "order": 170,
+      "kind": "indicator",
+      "category": "momentum",
+      "params": [
+        {
+          "name": "period",
+          "type": "int",
+          "default": 14,
+          "min": 2,
+          "max": 100,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              7,
+              28
+            ],
+            "safe_max": [
+              2,
+              100
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "willr",
+          "field": "",
+          "range": [
+            -100,
+            0
+          ],
+          "levels": [
+            -80,
+            -20
+          ],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "i18n": {
+        "name": "buildingBlocks.WILLR.name",
+        "description": "buildingBlocks.WILLR.description",
+        "params": {
+          "period": "buildingBlocks.WILLR.params.period"
+        },
+        "outputs": {
+          "willr": "buildingBlocks.WILLR.outputs.willr"
+        }
+      },
+      "source": "TA-Lib WILLR (Williams %R)"
+    },
+    {
+      "id": "MOM",
+      "order": 180,
+      "kind": "indicator",
+      "category": "momentum",
+      "params": [
+        {
+          "name": "period",
+          "type": "int",
+          "default": 10,
+          "min": 1,
+          "max": 100,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              5,
+              20
+            ],
+            "safe_max": [
+              1,
+              100
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "mom",
+          "field": "",
+          "range": null,
+          "levels": [
+            0
+          ],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "i18n": {
+        "name": "buildingBlocks.MOM.name",
+        "description": "buildingBlocks.MOM.description",
+        "params": {
+          "period": "buildingBlocks.MOM.params.period"
+        },
+        "outputs": {
+          "mom": "buildingBlocks.MOM.outputs.mom"
+        }
+      },
+      "source": "TA-Lib MOM (momentum)"
+    },
+    {
+      "id": "ROC",
+      "order": 190,
+      "kind": "indicator",
+      "category": "momentum",
+      "params": [
+        {
+          "name": "period",
+          "type": "int",
+          "default": 10,
+          "min": 1,
+          "max": 100,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              5,
+              20
+            ],
+            "safe_max": [
+              1,
+              100
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "roc",
+          "field": "",
+          "range": null,
+          "levels": [
+            0
+          ],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "i18n": {
+        "name": "buildingBlocks.ROC.name",
+        "description": "buildingBlocks.ROC.description",
+        "params": {
+          "period": "buildingBlocks.ROC.params.period"
+        },
+        "outputs": {
+          "roc": "buildingBlocks.ROC.outputs.roc"
+        }
+      },
+      "source": "TA-Lib ROC (rate of change, percent)"
+    },
+    {
+      "id": "ATR",
+      "order": 200,
+      "kind": "indicator",
+      "category": "volatility",
+      "params": [
+        {
+          "name": "period",
+          "type": "int",
+          "default": 14,
+          "min": 1,
+          "max": 100,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              7,
+              28
+            ],
+            "safe_max": [
+              1,
+              100
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "atr",
+          "field": "",
+          "range": null,
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "i18n": {
+        "name": "buildingBlocks.ATR.name",
+        "description": "buildingBlocks.ATR.description",
+        "params": {
+          "period": "buildingBlocks.ATR.params.period"
+        },
+        "outputs": {
+          "atr": "buildingBlocks.ATR.outputs.atr"
+        }
+      },
+      "source": "TA-Lib ATR (Wilder's average true range)"
+    },
+    {
+      "id": "BB",
+      "order": 210,
+      "kind": "indicator",
+      "category": "volatility",
+      "params": [
+        {
+          "name": "period",
+          "type": "int",
+          "default": 20,
+          "min": 2,
+          "max": 200,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              10,
+              40
+            ],
+            "safe_max": [
+              2,
+              200
+            ]
+          }
+        },
+        {
+          "name": "std_dev",
+          "type": "float",
+          "default": 2.0,
+          "min": 0.1,
+          "max": 5.0,
+          "step": 0.1,
+          "decimals": 1,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              1.0,
+              4.0
+            ],
+            "safe_max": [
+              0.1,
+              5.0
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "upper",
+          "field": "upper",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        },
+        {
+          "key": "middle",
+          "field": "middle",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        },
+        {
+          "key": "lower",
+          "field": "lower",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        },
+        {
+          "key": "width",
+          "field": "width",
+          "range": null,
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "i18n": {
+        "name": "buildingBlocks.BB.name",
+        "description": "buildingBlocks.BB.description",
+        "params": {
+          "period": "buildingBlocks.BB.params.period",
+          "std_dev": "buildingBlocks.BB.params.std_dev"
+        },
+        "outputs": {
+          "upper": "buildingBlocks.BB.outputs.upper",
+          "middle": "buildingBlocks.BB.outputs.middle",
+          "lower": "buildingBlocks.BB.outputs.lower",
+          "width": "buildingBlocks.BB.outputs.width"
+        }
+      },
+      "source": "TA-Lib BBANDS over a simple moving average (Bollinger); width is (upper - lower) / middle"
+    },
+    {
+      "id": "KC",
+      "order": 220,
+      "kind": "indicator",
+      "category": "volatility",
+      "params": [
+        {
+          "name": "period",
+          "type": "int",
+          "default": 20,
+          "min": 2,
+          "max": 200,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              10,
+              40
+            ],
+            "safe_max": [
+              2,
+              200
+            ]
+          }
+        },
+        {
+          "name": "multiplier",
+          "type": "float",
+          "default": 2.0,
+          "min": 0.1,
+          "max": 5.0,
+          "step": 0.1,
+          "decimals": 1,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              1.0,
+              4.0
+            ],
+            "safe_max": [
+              0.1,
+              5.0
+            ]
+          }
+        },
+        {
+          "name": "atr_period",
+          "type": "int",
+          "default": 10,
+          "min": 1,
+          "max": 100,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              5,
+              20
+            ],
+            "safe_max": [
+              1,
+              100
+            ]
+          }
+        },
+        {
+          "name": "source",
+          "type": "select",
+          "default": "close",
+          "options": [
+            "open",
+            "high",
+            "low",
+            "close"
+          ],
+          "column": true,
+          "optimisable": false
+        }
+      ],
+      "outputs": [
+        {
+          "key": "upper",
+          "field": "upper",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        },
+        {
+          "key": "middle",
+          "field": "middle",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        },
+        {
+          "key": "lower",
+          "field": "lower",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "i18n": {
+        "name": "buildingBlocks.KC.name",
+        "description": "buildingBlocks.KC.description",
+        "params": {
+          "period": "buildingBlocks.KC.params.period",
+          "multiplier": "buildingBlocks.KC.params.multiplier",
+          "atr_period": "buildingBlocks.KC.params.atr_period",
+          "source": "buildingBlocks.KC.params.source"
+        },
+        "outputs": {
+          "upper": "buildingBlocks.KC.outputs.upper",
+          "middle": "buildingBlocks.KC.outputs.middle",
+          "lower": "buildingBlocks.KC.outputs.lower"
+        }
+      },
+      "source": "Keltner channels: an EMA of the source with TA-Lib ATR bands"
+    },
+    {
+      "id": "OBV",
+      "order": 230,
+      "kind": "indicator",
+      "category": "volume",
+      "params": [],
+      "outputs": [
+        {
+          "key": "obv",
+          "field": "",
+          "range": null,
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "i18n": {
+        "name": "buildingBlocks.OBV.name",
+        "description": "buildingBlocks.OBV.description",
+        "params": {},
+        "outputs": {
+          "obv": "buildingBlocks.OBV.outputs.obv"
+        }
+      },
+      "source": "TA-Lib OBV (Granville's on-balance volume)"
+    },
+    {
+      "id": "MFI",
+      "order": 240,
+      "kind": "indicator",
+      "category": "volume",
+      "params": [
+        {
+          "name": "period",
+          "type": "int",
+          "default": 14,
+          "min": 2,
+          "max": 100,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              7,
+              28
+            ],
+            "safe_max": [
+              2,
+              100
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "mfi",
+          "field": "",
+          "range": [
+            0,
+            100
+          ],
+          "levels": [
+            20,
+            80
+          ],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "i18n": {
+        "name": "buildingBlocks.MFI.name",
+        "description": "buildingBlocks.MFI.description",
+        "params": {
+          "period": "buildingBlocks.MFI.params.period"
+        },
+        "outputs": {
+          "mfi": "buildingBlocks.MFI.outputs.mfi"
+        }
+      },
+      "source": "TA-Lib MFI (money flow index)"
+    },
+    {
+      "id": "VWAP",
+      "order": 250,
+      "kind": "indicator",
+      "category": "volume",
+      "params": [],
+      "outputs": [
+        {
+          "key": "vwap",
+          "field": "",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "i18n": {
+        "name": "buildingBlocks.VWAP.name",
+        "description": "buildingBlocks.VWAP.description",
+        "params": {},
+        "outputs": {
+          "vwap": "buildingBlocks.VWAP.outputs.vwap"
+        }
+      },
+      "source": "Rolling volume-weighted average of the typical price (high + low + close) / 3 over 200 candles; not anchored to a session"
+    },
+    {
+      "id": "CMF",
+      "order": 260,
+      "kind": "indicator",
+      "category": "volume",
+      "params": [
+        {
+          "name": "period",
+          "type": "int",
+          "default": 20,
+          "min": 1,
+          "max": 100,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              10,
+              40
+            ],
+            "safe_max": [
+              1,
+              100
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "cmf",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [
+            0
+          ],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "i18n": {
+        "name": "buildingBlocks.CMF.name",
+        "description": "buildingBlocks.CMF.description",
+        "params": {
+          "period": "buildingBlocks.CMF.params.period"
+        },
+        "outputs": {
+          "cmf": "buildingBlocks.CMF.outputs.cmf"
+        }
+      },
+      "source": "Chaikin money flow: money-flow volume summed over the period, divided by volume summed"
+    },
+    {
+      "id": "AD",
+      "order": 270,
+      "kind": "indicator",
+      "category": "volume",
+      "params": [],
+      "outputs": [
+        {
+          "key": "ad",
+          "field": "",
+          "range": null,
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "i18n": {
+        "name": "buildingBlocks.AD.name",
+        "description": "buildingBlocks.AD.description",
+        "params": {},
+        "outputs": {
+          "ad": "buildingBlocks.AD.outputs.ad"
+        }
+      },
+      "source": "TA-Lib AD (Chaikin accumulation/distribution line)"
     }
   ]
 }

@@ -1,8 +1,8 @@
 # volaticloud-indicators
 
-Building blocks for [Freqtrade](https://www.freqtrade.io) strategies: indicators,
-candle patterns and market events. Every block is called the same way, and every
-block is tested for look-ahead.
+Building blocks for [Freqtrade](https://www.freqtrade.io) strategies. Today that
+is 27 technical indicators; candle patterns and market events are planned. Every
+block is called the same way, and every block is tested for look-ahead.
 
 ```python
 import volaticloud_indicators as vci
@@ -15,22 +15,44 @@ def populate_indicators(self, dataframe, metadata):
 
 `compute(dataframe, block_id, params)` returns a dataframe aligned with the
 candles, one column per output of the block. A parameter you leave out takes its
-default. An unknown block, an unknown parameter or a value outside the allowed
-range raises an error and computes nothing.
+default. An unknown block raises `UnknownBlockError`. Parameters are read as the
+code VolatiCloud generated before this package read them: a key the block does
+not know is ignored, and a value of the wrong kind (text for a number, null, a
+boolean, a list) takes the default. Only a number that is not finite (NaN,
+infinity), or a whole number too large for TA-Lib's C int, raises
+`ParameterError`.
+
+The catalog's bounds are what an editor offers. `compute()` itself runs any
+number it is given, as the code VolatiCloud generated before this package did:
+a fractional value for a whole-number parameter is truncated, and a value
+outside the bounds is computed as given (TA-Lib still refuses some, such as a
+period of 1 for RSI). A `source` parameter reads any column of the dataframe.
 
 This package is the maths behind [VolatiCloud](https://volaticloud.com)'s strategy
 builder. A strategy exported from VolatiCloud runs on plain Freqtrade once the
-package is installed (`pip install volaticloud-indicators`).
+package is installed. It is not on PyPI yet; install a release from GitHub:
+
+```sh
+pip install "volaticloud-indicators @ https://github.com/volaticloud/volaticloud-indicators/archive/refs/tags/v0.2.0.tar.gz"
+```
 
 ## Guarantees
 
 - **No look-ahead.** A block's value at candle *t* never depends on a candle after
-  *t*. The test suite checks this for every block with every parameter boundary:
-  computing on the full series and on each truncated prefix must give the same
-  values and the same NaN positions. A block that fails this check cannot ship.
+  *t*. The test suite checks this for every block at its defaults and at each
+  parameter's smallest allowed value: computing on the full series and on each
+  truncated prefix must give the same values and the same NaN positions. A
+  block that fails this check cannot ship. The smallest allowed values are the
+  ones every supported engine's TA-Lib accepts, so no case is skipped.
 - **Published outputs do not change.** Each block's outputs on fixed candles are
-  committed as golden values (`tests/golden/`). When a block turns out to be
-  wrong, the fix ships under a new id. The old id stays frozen and is marked
+  committed as golden values, per Freqtrade engine (`tests/golden/<engine>/`):
+  a block computes on the engine's pandas and TA-Lib, and those can change its
+  values. Between 2025.10 and 2026.11 that is float noise everywhere except
+  STOCH_RSI on candles with no range, where TA-Lib 0.8 answers differently
+  (by up to 100). The 2026.11 values are the published ones; see the
+  [changelog](CHANGELOG.md). `python tools/golden_drift.py 2025.10 2026.11` shows where two
+  engines differ. When a block turns out to be wrong, the fix ships under a new
+  id. The old id stays frozen and is marked
   `legacy`, so strategies that already use it keep computing exactly what they
   computed before.
 
@@ -39,11 +61,14 @@ package is installed (`pip install volaticloud-indicators`).
 `python -m volaticloud_indicators` prints `catalog.json`. It describes every
 block:
 
-- its id, kind (`indicator`, `pattern` or `market_event`) and category;
-- typed parameters with defaults, bounds, and hyperopt ranges for the ones you
-  can optimise;
-- outputs with their value range and conventional levels (for example RSI's
-  30/70);
+- its id, kind (`indicator`, `pattern` or `market_event`), category, and
+  `order`, its place in a palette;
+- typed parameters with defaults, bounds, hyperopt ranges for the ones you can
+  optimise, and `step`/`decimals` for real-valued ones; a `column` parameter
+  names a dataframe column;
+- outputs with their value range, the `levels` they are conventionally read
+  against (RSI's 30 and 70, ADX's 25, MACD's zero line), and the `pane` a
+  chart draws them in (`price` over the candles, or `own`);
 - the oldest Freqtrade release it runs on;
 - i18n keys for its texts;
 - for legacy blocks, the id of the replacement.
@@ -52,14 +77,17 @@ The committed `catalog.json` is checked against the export in CI.
 
 ## Compatibility
 
-Python 3.11+, pandas 2.2+, TA-Lib 0.6.5+. CI also runs the full suite inside the
-Freqtrade images VolatiCloud runs (`freqtradeorg/freqtrade:2025.10` and
-`:2026.11`).
+Python 3.11+, pandas 2.2+, TA-Lib 0.6.8+ (the oldest TA-Lib a supported
+Freqtrade image ships, 2025.10's). The published STOCH_RSI values on candles
+with no range need TA-Lib 0.8+, as Freqtrade 2026.11 has; every other value is
+the same on both. CI also runs the full suite inside the Freqtrade images
+VolatiCloud runs (`freqtradeorg/freqtrade:2025.10` and `:2026.11`, pinned by
+digest).
 
 ## Development
 
 ```sh
-pip install -e ".[test]" ruff
+pip install -e ".[test]" ruff==0.17.6
 pytest
 ruff check . && ruff format --check .
 ```

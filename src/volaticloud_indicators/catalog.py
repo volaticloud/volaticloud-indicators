@@ -8,15 +8,19 @@ from . import registry
 from ._version import __version__
 
 # Bumped when the shape of catalog.json changes, not when a block is added.
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 
 def _param(p: registry.Param) -> dict:
     d = {"name": p.name, "type": p.type, "default": p.default}
     if p.type == "select":
         d["options"] = list(p.options)
+        if p.column:
+            d["column"] = True
     else:
         d["min"], d["max"] = p.min, p.max
+    if p.type == "float":
+        d["step"], d["decimals"] = p.step, p.decimals
     d["optimisable"] = p.optimisable
     if p.optimisable:
         d["hyperopt"] = {"default": list(p.hyperopt_default), "safe_max": list(p.hyperopt_safe_max)}
@@ -28,13 +32,15 @@ def _output(o: registry.Output) -> dict:
         "key": o.key,
         "field": o.field,
         "range": list(o.range) if o.range else None,
-        "bands": list(o.bands) if o.bands else None,
+        "levels": list(o.levels),
+        "pane": o.pane,
     }
 
 
 def _entry(e: registry.Entry) -> dict:
     return {
         "id": e.id,
+        "order": e.order,
         "kind": e.kind,
         "category": e.category,
         "params": [_param(p) for p in e.params],

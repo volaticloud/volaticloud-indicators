@@ -16,6 +16,7 @@ import pandas as pd
 
 Kind = Literal["indicator", "pattern", "market_event"]
 ParamType = Literal["int", "float", "select"]
+Pane = Literal["price", "own"]
 
 # The oldest Freqtrade engine every block in this package runs on unless its
 # entry says otherwise.
@@ -32,11 +33,21 @@ class Param:
     min: float | None = None
     max: float | None = None
     options: tuple[str, ...] = ()
+    # A column parameter names a dataframe column. Its options are the ones
+    # the editor offers; compute() reads any column the candles have, as the
+    # generated code before this package did.
+    column: bool = False
     # optimisable parameters carry the hyperopt ranges a user starts from
     # (default) and may never widen past (safe_max).
     optimisable: bool = False
     hyperopt_default: tuple[float, float] | None = None
     hyperopt_safe_max: tuple[float, float] | None = None
+    # float parameters only: the editor's increment, 10 ** -decimals.
+    decimals: int | None = None
+
+    @property
+    def step(self) -> float | None:
+        return None if self.decimals is None else 10**-self.decimals
 
 
 @dataclass(frozen=True)
@@ -46,13 +57,17 @@ class Output:
     key is the column compute() returns. field is the suffix VolatiCloud's
     generated strategy appends to the indicator's id for this column ("" for
     the output the id names bare); it is a published contract of the builder.
-    range is the value range by construction, bands the conventional levels.
+    range is the value range by construction. levels are the conventional
+    values it is read against (RSI's 30 and 70, ADX's 25, MACD's zero line).
+    pane says where a chart draws it: "price" over the candles, because it is
+    on the price scale, or "own", a pane of its own.
     """
 
     key: str
     field: str
     range: tuple[float, float] | None = None
-    bands: tuple[float, float] | None = None
+    levels: tuple[float, ...] = ()
+    pane: Pane = "own"
 
 
 @dataclass(frozen=True)
@@ -62,6 +77,9 @@ class Entry:
     category: str
     params: tuple[Param, ...]
     outputs: tuple[Output, ...]
+    # The block's place in the builder's palette, lowest first; unique. Set
+    # explicitly so the palette never depends on the order modules import in.
+    order: int = 0
     min_engine: str = DEFAULT_MIN_ENGINE
     # legacy blocks are frozen: they keep computing exactly as published for
     # the strategies that use them, and pickers hide them in favour of
@@ -72,6 +90,12 @@ class Entry:
     # confirms it.
     confirmation_delay: int | None = None
     source: str = ""
+
+    def __post_init__(self):
+        if self.legacy and not self.replaced_by:
+            raise ValueError(f"legacy block {self.id} must name its replacement (replaced_by)")
+        if self.replaced_by and not self.legacy:
+            raise ValueError(f"block {self.id} names a replacement but is not legacy")
 
     def i18n(self) -> dict:
         base = f"buildingBlocks.{self.id}"
@@ -133,4 +157,5 @@ def get(block_id: str) -> Block:
 
 
 def all_blocks() -> list[Block]:
-    return list(_BLOCKS.values())
+    """Every registered block, in palette order."""
+    return sorted(_BLOCKS.values(), key=lambda b: b.entry.order)

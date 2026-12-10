@@ -6,7 +6,7 @@ dataframe["rsi"] = out["rsi"]
 """
 
 from . import blocks as _blocks  # noqa: F401  (registers every block)
-from . import registry
+from . import registry  # unstable: the registry's shape may change before 1.0
 from ._version import __version__
 from .catalog import catalog, export_catalog
 from .compute import compute
@@ -26,5 +26,4 @@ __all__ = [
     "catalog",
     "compute",
     "export_catalog",
-    "registry",
 ]

@@ -16,7 +16,7 @@ from .registry import Block
 
 def find_lookahead(block: Block, df: pd.DataFrame, params: dict, rtol: float = 1e-9) -> list[str]:
     """Return one message per (prefix, output) where the block saw the future."""
-    resolved = resolve_params(block.entry, params)
+    resolved = resolve_params(block.entry, params, df.columns)
     full = block.fn(df, resolved)
     violations = []
     for k in range(1, len(df) + 1):

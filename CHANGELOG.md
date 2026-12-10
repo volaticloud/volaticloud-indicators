@@ -1,0 +1,53 @@
+# Changelog
+
+## 0.2.0
+
+- The remaining 26 original VolatiCloud indicators: SMA, EMA, WMA, DEMA, TEMA,
+  KAMA, MACD, ADX, ICHIMOKU, SAR, SUPERTREND, PIVOT, STOCH, STOCH_RSI, CCI,
+  WILLR, MOM, ROC, ATR, BB, KC, OBV, MFI, VWAP, CMF and AD. Each one computes
+  what VolatiCloud's generated code computed for it, checked against golden
+  values captured from that code on Freqtrade 2025.10 and 2026.11.
+- Golden values are kept per engine in `tests/golden/<engine>/`.
+- The smallest accepted period is 2, not 1, where TA-Lib refuses 1: MACD fast
+  and slow, ADX, CCI, WILLR, MFI and BB. A value of 1 never computed.
+- A legacy block must name its replacement.
+- VWAP carries its last value forward through a window with no volume, as
+  `qtpylib.rolling_vwap` did; it was NaN there.
+- `compute()` accepts every value the code VolatiCloud generated before this
+  package accepted: a fractional value for an int parameter is truncated, a
+  value outside the catalog's bounds is computed as given, and `source` reads
+  any column of the dataframe (`volume` included), an unknown parameter key is
+  ignored, and a value of the wrong kind (text, null, a boolean, a list) takes
+  the default. Only a number that is not finite, or a whole number beyond
+  TA-Lib's C int, raises `ParameterError` (a huge one raised `OverflowError`).
+- The smallest accepted period is also 2 for the moving averages, KC's period
+  and MACD's signal, which TA-Lib on Freqtrade 2025.10 refuses at 1. A stored 1
+  still computes where the engine accepts it.
+- Catalog schema 2: outputs carry `levels` (a list, replacing the `bands` pair)
+  and a `pane` hint; real-valued parameters carry `step` and `decimals`;
+  `source` parameters are marked `column`; blocks carry an explicit `order` and
+  the catalog lists them in it.
+- Golden values gain a candle set with 250 candles of zero volume, and more
+  parameter sets per block: source variants, a `volume` source, a fractional
+  period and values outside the bounds, all captured from the legacy code.
+- The look-ahead check no longer skips parameters an engine refuses: every
+  boundary it checks runs on every supported engine. A block that only shows
+  look-ahead in its NaN mask is caught (tested with a fixture).
+
+### Differences between engines
+
+On Freqtrade 2026.11 every block computes the same values as on 2025.10, to
+float noise (at most 6e-6), with one exception:
+
+- **STOCH_RSI when RSI has no range.** When price is flat long enough that RSI
+  does not move over the last k candles, %K is 0 on 2026.11. On 2025.10, RSI
+  differed in its last bit on such stretches, and %K came out 0 or 100 from
+  that noise (%D followed). The 2026.11 value is the published one. A strategy
+  that compares STOCH_RSI against a level on flat markets can enter or exit on
+  different candles after the engine bump. `tools/golden_drift.py` lists the
+  candles.
+
+## 0.1.0
+
+- `compute(dataframe, block_id, params)`, the catalog export and the
+  look-ahead check, with RSI as the first block.

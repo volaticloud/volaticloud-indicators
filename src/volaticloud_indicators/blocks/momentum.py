@@ -1,20 +1,102 @@
+"""Momentum building blocks (see trend.py for how they are held to their contract)."""
+
 import pandas as pd
 import talib.abstract as ta
 
-from ..registry import Entry, Output, Param, block
+from ..registry import Entry, Output, block
+from ._order import ORDER
+from ._params import period
 
 
 @block(
     Entry(
         id="RSI",
+        order=ORDER["RSI"],
         kind="indicator",
         category="momentum",
-        params=(
-            Param("period", "int", 14, 2, 100, optimisable=True, hyperopt_default=(7, 28), hyperopt_safe_max=(2, 100)),
-        ),
-        outputs=(Output("rsi", "", range=(0, 100), bands=(30, 70)),),
+        params=(period("period", 14, 2, 100),),
+        outputs=(Output("rsi", "", range=(0, 100), levels=(30, 70)),),
         source="TA-Lib RSI (Wilder, 1978)",
     )
 )
 def rsi(df: pd.DataFrame, p: dict) -> pd.DataFrame:
     return pd.DataFrame({"rsi": ta.RSI(df, timeperiod=p["period"])}, index=df.index)
+
+
+@block(
+    Entry(
+        id="STOCH",
+        order=ORDER["STOCH"],
+        kind="indicator",
+        category="momentum",
+        params=(period("k", 14, 1, 100), period("d", 3, 1, 50), period("smooth", 3, 1, 50)),
+        outputs=(
+            Output("k", "k", range=(0, 100), levels=(20, 80)),
+            Output("d", "d", range=(0, 100), levels=(20, 80)),
+        ),
+        source="TA-Lib STOCH, slow %K and %D with simple moving averages (Lane)",
+    )
+)
+def stoch(df: pd.DataFrame, p: dict) -> pd.DataFrame:
+    s = ta.STOCH(
+        df,
+        fastk_period=p["k"],
+        slowk_period=p["smooth"],
+        slowk_matype=0,
+        slowd_period=p["d"],
+        slowd_matype=0,
+    )
+    return pd.DataFrame({"k": s["slowk"], "d": s["slowd"]}, index=df.index)
+
+
+@block(
+    Entry(
+        id="STOCH_RSI",
+        order=ORDER["STOCH_RSI"],
+        kind="indicator",
+        category="momentum",
+        params=(period("period", 14, 2, 100), period("k", 3, 1, 50), period("d", 3, 1, 50)),
+        outputs=(
+            Output("k", "k", range=(0, 100), levels=(20, 80)),
+            Output("d", "d", range=(0, 100), levels=(20, 80)),
+        ),
+        source="TA-Lib STOCHRSI (Chande and Kroll)",
+    )
+)
+def stoch_rsi(df: pd.DataFrame, p: dict) -> pd.DataFrame:
+    """Stochastic of RSI: where RSI sits in its range over the last k candles.
+
+    When RSI does not move over those k candles (price flat long enough), the
+    range is zero and %K is 0 on Freqtrade 2026.11 (TA-Lib 0.8). On 2025.10
+    (TA-Lib 0.6) RSI wobbled in its last bit on a flat stretch, so %K read
+    that noise and came out 0 or 100 seemingly at random. The 2026.11 value
+    is the published one; see CHANGELOG.md.
+    """
+    s = ta.STOCHRSI(df, timeperiod=p["period"], fastk_period=p["k"], fastd_period=p["d"], fastd_matype=0)
+    return pd.DataFrame({"k": s["fastk"], "d": s["fastd"]}, index=df.index)
+
+
+def _single(block_id: str, fn, default: int, lo: int, hi: int, name: str, **output):
+    key = block_id.lower()
+
+    @block(
+        Entry(
+            id=block_id,
+            order=ORDER[block_id],
+            kind="indicator",
+            category="momentum",
+            params=(period("period", default, lo, hi),),
+            outputs=(Output(key, "", **output),),
+            source=f"TA-Lib {block_id} ({name})",
+        )
+    )
+    def compute(df: pd.DataFrame, p: dict) -> pd.DataFrame:
+        return pd.DataFrame({key: fn(df, timeperiod=p["period"])}, index=df.index)
+
+    return compute
+
+
+cci = _single("CCI", ta.CCI, 20, 2, 200, "commodity channel index, Lambert", levels=(-100, 100))
+willr = _single("WILLR", ta.WILLR, 14, 2, 100, "Williams %R", range=(-100, 0), levels=(-80, -20))
+mom = _single("MOM", ta.MOM, 10, 1, 100, "momentum", levels=(0,))
+roc = _single("ROC", ta.ROC, 10, 1, 100, "rate of change, percent", levels=(0,))
