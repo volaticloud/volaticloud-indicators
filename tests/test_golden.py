@@ -18,10 +18,13 @@ from candles import CANDLE_SETS, GOLDEN_ROOT, golden_dir, golden_engines, load_c
 
 import volaticloud_indicators as vci
 
-# Tolerance for engine-to-engine float noise. TA-Lib's C core is
-# deterministic, so in practice values match bit for bit.
+# Tolerance for float noise between machines. The goldens were captured on
+# arm64 and CI runs amd64; TA-Lib's C core differs there in the last bits.
+# Values next to zero need the absolute bound: BB width on flat candles is a
+# square root of a variance that is almost zero, and differs by up to 6e-10
+# between the two architectures on Freqtrade 2025.10.
 RTOL = 1e-9
-ATOL = 1e-12
+ATOL = 1e-9
 
 
 def golden_cases():
