@@ -56,3 +56,33 @@ jobs:
           docker run --rm -v "$PWD:/src:ro" -w /tmp -e VCI_GOLDEN_ENGINE=${{ matrix.engine }} -e PYTEST_VERSION --entrypoint sh \
             ${{ matrix.image }} -c \
             'cp -r /src /tmp/pkg && cd /tmp/pkg && pip install --user -q --no-deps . && pip install --user -q "pytest==${PYTEST_VERSION}" && python -m pytest -q -p no:cacheprovider'
+
+  capture-goldens:
+    # Run by hand (Actions > CI > Run workflow): recaptures every golden file on
+    # CI's architecture (x86_64), inside each pinned engine image, and uploads
+    # tests/golden/<engine> as an artifact to commit. The tool refuses any value
+    # that moves more than machine noise, so this cannot change what a block
+    # computes; see tools/README.md.
+    if: github.event_name == 'workflow_dispatch'
+    name: Capture goldens in freqtrade ${{ matrix.engine }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - engine: "2025.10"
+            image: freqtradeorg/freqtrade:2025.10@sha256:cf1c9b17c4045703bcdc788e871d2cdb0e1240d789390e9f21db2a0a4846d70c
+          - engine: "2026.11"
+            image: freqtradeorg/freqtrade:2026.11@sha256:a12ed0f7fa242f963a55bd3e55bc261f225f9cad9ee6164965ab8d45e3060837
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - name: recapture in the engine image
+        run: |
+          mkdir -p out && chmod 777 out  # the image runs as ftuser
+          docker run --rm -v "$PWD:/src:ro" -v "$PWD/out:/out" -w /tmp --entrypoint sh ${{ matrix.image }} -c \
+            'cp -r /src /tmp/pkg && cd /tmp/pkg && python tools/capture_legacy_goldens.py --recapture && cp -r tests/golden/${{ matrix.engine }} /out/'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: goldens-${{ matrix.engine }}
+          path: out/${{ matrix.engine }}
+          if-no-files-found: error

@@ -14,9 +14,13 @@ def test_unknown_block_is_refused():
         vci.compute(load_candles("edge"), "NOPE", {})
 
 
-def test_unknown_parameter_is_refused():
-    with pytest.raises(vci.ParameterError, match="perod"):
-        vci.compute(load_candles("edge"), "RSI", {"perod": 14})
+# INVERTED (PR #2 verification, gap a). This test asserted that an unknown
+# parameter name is refused. The code VolatiCloud generated before the package
+# read only the names it knew and ignored any other key a saved strategy held,
+# so refusing one breaks a strategy that ran before.
+def test_unknown_parameter_is_ignored_as_before():
+    df = load_candles("btc_usdt_1h")
+    pd.testing.assert_frame_equal(vci.compute(df, "RSI", {"perod": 7}), vci.compute(df, "RSI", {}))
 
 
 # INVERTED (PR #2 review, item 3). This test asserted that compute() refuses a
@@ -49,16 +53,44 @@ def test_source_column_missing_from_the_candles_is_a_parameter_error():
         vci.compute(load_candles("btc_usdt_1h"), "SMA", {"source": "vwap_typo"})
 
 
-@pytest.mark.parametrize("bad", [float("nan"), float("inf"), float("-inf"), "14", None, True, [14]])
-def test_malformed_value_is_a_parameter_error(bad):
+# INVERTED (PR #2 verification, gap a). These cases asserted that a value that
+# is not a number (text, null, a boolean, a list) raises. The generated code
+# took the parameter's default for any of them (getIntParam, getFloatParam and
+# getStringParam fell back on a value of another type), so compute() does too.
+# Only a number that is not finite, or a whole number too large for TA-Lib, is
+# refused, below.
+@pytest.mark.parametrize("stored", ["14", None, True, [14], {"v": 14}])
+def test_a_non_number_takes_the_default_as_before(stored):
+    df = load_candles("btc_usdt_1h")
+    pd.testing.assert_frame_equal(vci.compute(df, "RSI", {"period": stored}), vci.compute(df, "RSI", {"period": 14}))
+
+
+@pytest.mark.parametrize("stored", ["2.5", None, False])
+def test_a_non_number_float_takes_the_default_as_before(stored):
+    df = load_candles("btc_usdt_1h")
+    pd.testing.assert_frame_equal(vci.compute(df, "BB", {"std_dev": stored}), vci.compute(df, "BB", {"std_dev": 2.0}))
+
+
+@pytest.mark.parametrize("stored", [None, 3, ["close"]])
+def test_a_non_text_source_takes_the_default_as_before(stored):
+    df = load_candles("btc_usdt_1h")
+    want = vci.compute(df, "SMA", {"source": "close"})
+    pd.testing.assert_frame_equal(vci.compute(df, "SMA", {"source": stored}), want)
+
+
+@pytest.mark.parametrize("bad", [float("nan"), float("inf"), float("-inf")])
+def test_a_non_finite_number_is_a_parameter_error(bad):
     with pytest.raises(vci.ParameterError, match="period"):
         vci.compute(load_candles("edge"), "RSI", {"period": bad})
-
-
-@pytest.mark.parametrize("bad", [float("nan"), float("inf"), "2.0", None])
-def test_malformed_float_value_is_a_parameter_error(bad):
     with pytest.raises(vci.ParameterError, match="std_dev"):
         vci.compute(load_candles("edge"), "BB", {"std_dev": bad})
+
+
+@pytest.mark.parametrize("huge", [1e30, -1e30, 2**31, 10**40])
+def test_a_whole_number_too_large_for_ta_lib_is_a_parameter_error(huge):
+    """TA-Lib takes a C int; a larger period raised OverflowError deep in it."""
+    with pytest.raises(vci.ParameterError, match="period"):
+        vci.compute(load_candles("edge"), "RSI", {"period": huge})
 
 
 def test_missing_parameters_take_their_catalog_defaults():

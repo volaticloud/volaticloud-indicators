@@ -14,17 +14,28 @@ import json
 
 import numpy as np
 import pytest
-from candles import CANDLE_SETS, GOLDEN_ROOT, golden_dir, golden_engines, load_candles
+from candles import CANDLE_SETS, CAPTURE_ARCH, GOLDEN_ROOT, golden_dir, golden_engines, load_candles, machine_arch
 
 import volaticloud_indicators as vci
 
-# Tolerance for float noise between machines. The goldens were captured on
-# arm64 and CI runs amd64; TA-Lib's C core differs there in the last bits.
-# Values next to zero need the absolute bound: BB width on flat candles is a
-# square root of a variance that is almost zero, and differs by up to 6e-10
-# between the two architectures on Freqtrade 2025.10.
+# The goldens are captured on CI's architecture (x86_64, by the capture-goldens
+# job in .github/workflows/ci.yml), and CI checks them at this precision.
 RTOL = 1e-9
 ATOL = 1e-9
+
+# LOCAL ONLY. On another architecture (an arm64 laptop) TA-Lib's C core and
+# numpy round differently in the last bits, and a long recursive indicator
+# carries that a little further: Bollinger Bands on Freqtrade 2025.10 differ by
+# up to 3.8e-7 on prices near 30000. This bound lets a developer run the suite
+# there; it never applies in CI, which runs on the capture architecture.
+OFF_ARCH_RTOL = 1e-7
+OFF_ARCH_ATOL = 1e-6
+
+
+def tolerance():
+    if machine_arch() == CAPTURE_ARCH:
+        return RTOL, ATOL
+    return OFF_ARCH_RTOL, OFF_ARCH_ATOL
 
 
 def golden_cases():
@@ -40,6 +51,7 @@ def as_array(values):
 
 @pytest.mark.parametrize(("block_id", "case"), list(golden_cases()))
 def test_compute_reproduces_golden_values(block_id, case):
+    rtol, atol = tolerance()
     df = load_candles(case["candles"])
     out = vci.compute(df, block_id, case["params"])
     assert sorted(out.columns) == sorted(case["outputs"]), "outputs differ from the golden"
@@ -48,7 +60,7 @@ def test_compute_reproduces_golden_values(block_id, case):
         got = out[key].to_numpy(dtype=float)
         assert len(got) == len(want)
         np.testing.assert_array_equal(np.isnan(got), np.isnan(want), err_msg=f"{block_id}.{key}: NaN mask")
-        np.testing.assert_allclose(got, want, rtol=RTOL, atol=ATOL, equal_nan=True, err_msg=f"{block_id}.{key}")
+        np.testing.assert_allclose(got, want, rtol=rtol, atol=atol, equal_nan=True, err_msg=f"{block_id}.{key}")
 
 
 @pytest.mark.parametrize("engine", golden_engines())
@@ -64,3 +76,12 @@ def test_every_golden_case_covers_every_candle_set(engine):
         doc = json.loads(path.read_text())
         assert doc["engine"] == engine, path
         assert {c["candles"] for c in doc["cases"]} == set(CANDLE_SETS), path.name
+
+
+@pytest.mark.parametrize("engine", golden_engines())
+def test_every_golden_was_captured_on_the_ci_architecture(engine):
+    """Values captured on another machine differ in the last bits, and CI checks
+    at 1e-9: capture with the capture-goldens job, not on a laptop."""
+    for path in (GOLDEN_ROOT / engine).glob("*.json"):
+        doc = json.loads(path.read_text())
+        assert doc.get("captured_on") == CAPTURE_ARCH, f"{path.name}: captured on {doc.get('captured_on')!r}"

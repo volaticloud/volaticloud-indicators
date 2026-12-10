@@ -19,3 +19,15 @@ runs each snippet inside the Freqtrade engine image and writes what it computed 
 `tests/golden/`. compute() then has to reproduce those values. The snippets are
 frozen: never regenerate them from a newer generator, because that generator
 calls this package and would only test the package against itself.
+
+Golden values are captured on CI's architecture, x86_64, and checked there at
+1e-9. Values captured on an arm64 laptop differ in the last bits (Bollinger
+Bands on Freqtrade 2025.10 by up to 3.8e-7), so never commit goldens captured
+locally: run the CI workflow by hand (`gh workflow run ci.yml --ref <branch>`),
+whose `capture-goldens` job runs `capture_legacy_goldens.py --recapture` in both
+pinned images, and commit the `goldens-<engine>` artifacts into
+`tests/golden/<engine>/`. `--recapture` recomputes the cases a file holds and
+refuses a value that moves more than machine noise (1e-7 relative plus 1e-6
+absolute), so it can only move goldens between machines, never change what a
+block computes. Each file records `captured_on`. Off x86_64 the golden test
+uses a looser local-only tolerance (`OFF_ARCH_*` in tests/test_golden.py).

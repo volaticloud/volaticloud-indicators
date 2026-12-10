@@ -5,6 +5,7 @@ so adding a set never changes an existing golden file.
 """
 
 import os
+import platform
 from pathlib import Path
 
 import pandas as pd
@@ -20,6 +21,19 @@ def load_candles(name: str) -> pd.DataFrame:
     df = pd.read_csv(DATA / f"{name}.csv")
     df["date"] = pd.to_datetime(df["date"], unit="ms", utc=True)
     return df
+
+
+# The architecture golden values are captured on: CI's runners. A value is
+# checked at full precision only there (see tests/test_golden.py).
+CAPTURE_ARCH = "x86_64"
+
+_ARCH_NAMES = {"x86_64": "x86_64", "amd64": "x86_64", "arm64": "arm64", "aarch64": "arm64"}
+
+
+def machine_arch() -> str:
+    """This machine's architecture, under one name whatever the OS calls it."""
+    m = platform.machine().lower()
+    return _ARCH_NAMES.get(m, m)
 
 
 def golden_engines() -> list[str]:

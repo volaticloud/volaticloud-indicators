@@ -15,8 +15,12 @@ def populate_indicators(self, dataframe, metadata):
 
 `compute(dataframe, block_id, params)` returns a dataframe aligned with the
 candles, one column per output of the block. A parameter you leave out takes its
-default. An unknown block or an unknown parameter raises an error, and so does a
-value that is not a number at all (NaN, infinity, text): `ParameterError`.
+default. An unknown block raises `UnknownBlockError`. Parameters are read as the
+code VolatiCloud generated before this package read them: a key the block does
+not know is ignored, and a value of the wrong kind (text for a number, null, a
+boolean, a list) takes the default. Only a number that is not finite (NaN,
+infinity), or a whole number too large for TA-Lib's C int, raises
+`ParameterError`.
 
 The catalog's bounds are what an editor offers. `compute()` itself runs any
 number it is given, as the code VolatiCloud generated before this package did:

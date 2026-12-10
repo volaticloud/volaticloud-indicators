@@ -16,8 +16,10 @@
 - `compute()` accepts every value the code VolatiCloud generated before this
   package accepted: a fractional value for an int parameter is truncated, a
   value outside the catalog's bounds is computed as given, and `source` reads
-  any column of the dataframe (`volume` included). A value that is not a finite
-  number raises `ParameterError`.
+  any column of the dataframe (`volume` included), an unknown parameter key is
+  ignored, and a value of the wrong kind (text, null, a boolean, a list) takes
+  the default. Only a number that is not finite, or a whole number beyond
+  TA-Lib's C int, raises `ParameterError` (a huge one raised `OverflowError`).
 - The smallest accepted period is also 2 for the moving averages, KC's period
   and MACD's signal, which TA-Lib on Freqtrade 2025.10 refuses at 1. A stored 1
   still computes where the engine accepts it.
