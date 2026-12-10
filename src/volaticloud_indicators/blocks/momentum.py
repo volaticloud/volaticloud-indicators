@@ -60,6 +60,14 @@ def stoch(df: pd.DataFrame, p: dict) -> pd.DataFrame:
     )
 )
 def stoch_rsi(df: pd.DataFrame, p: dict) -> pd.DataFrame:
+    """Stochastic of RSI: where RSI sits in its range over the last k candles.
+
+    When RSI does not move over those k candles (price flat long enough), the
+    range is zero and %K is 0 on Freqtrade 2026.11 (TA-Lib 0.8). On 2025.10
+    (TA-Lib 0.6) RSI wobbled in its last bit on a flat stretch, so %K read
+    that noise and came out 0 or 100 seemingly at random. The 2026.11 value
+    is the published one; see CHANGELOG.md.
+    """
     s = ta.STOCHRSI(df, timeperiod=p["period"], fastk_period=p["k"], fastd_period=p["d"], fastd_matype=0)
     return pd.DataFrame({"k": s["fastk"], "d": s["fastd"]}, index=df.index)
 
