@@ -20,7 +20,7 @@ def _moving_average(block_id: str, fn, default_period: int, name: str):
             order=ORDER[block_id],
             kind="indicator",
             category="trend",
-            params=(period("period", default_period, 2, 500), source()),
+            params=(period("period", default_period, 1, 500), source()),
             outputs=(Output(block_id.lower(), "", pane="price"),),
             source=f"TA-Lib {block_id} ({name})",
         )
@@ -45,7 +45,7 @@ kama = _moving_average("KAMA", ta.KAMA, 10, "Kaufman adaptive moving average")
         order=ORDER["MACD"],
         kind="indicator",
         category="trend",
-        params=(period("fast", 12, 2, 100), period("slow", 26, 2, 200), period("signal", 9, 2, 50)),
+        params=(period("fast", 12, 2, 100), period("slow", 26, 2, 200), period("signal", 9, 1, 50)),
         outputs=(
             Output("macd", "macd", levels=(0,)),
             Output("signal", "signal"),

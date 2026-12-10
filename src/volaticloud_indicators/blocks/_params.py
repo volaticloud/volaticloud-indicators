@@ -8,13 +8,14 @@ SOURCES = ("open", "high", "low", "close")
 def period(name: str, default: int, lo: int, hi: int) -> Param:
     """An optimisable whole-number parameter.
 
-    lo is the smallest value the calculation accepts on every engine the block
-    supports (measured in the Freqtrade images). The builder's reference
-    allowed 1 for TA-Lib periods that TA-Lib refuses below 2: MACD fast and
-    slow, ADX, CCI, WILLR, MFI and BB on every engine, and on 2025.10 also the
-    moving averages, KC's period and MACD's signal. Those bounds are 2 here.
-    compute() still runs a stored 1 as the generated code did, where the
-    engine accepts it.
+    lo is the smallest value the calculation accepts on the platform engine,
+    Freqtrade 2026.11 (measured in its image; tests/test_engine_behaviour.py).
+    The builder's reference allowed 1 for TA-Lib periods that TA-Lib refuses
+    below 2 on every engine: MACD fast and slow, ADX, CCI, WILLR, MFI and BB.
+    Those bounds are 2 here: a 1 never computed. The moving averages, KC's
+    period and MACD's signal keep 1, which 2026.11 computes (2025.10 refuses
+    it for all but MACD's signal). compute() runs a stored value as the
+    generated code did, where the engine accepts it.
 
     The default hyperopt range is half to double the default, kept inside the
     bounds; the safe maximum is the bounds themselves.

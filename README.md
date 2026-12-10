@@ -33,7 +33,7 @@ builder. A strategy exported from VolatiCloud runs on plain Freqtrade once the
 package is installed. It is not on PyPI yet; install a release from GitHub:
 
 ```sh
-pip install "volaticloud-indicators @ https://github.com/volaticloud/volaticloud-indicators/archive/refs/tags/v0.2.0.tar.gz"
+pip install "volaticloud-indicators @ https://github.com/volaticloud/volaticloud-indicators/archive/refs/tags/v0.2.1.tar.gz"
 ```
 
 ## Guarantees

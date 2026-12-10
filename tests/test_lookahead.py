@@ -6,19 +6,24 @@ block whose value at candle t moves when candles after t are added reads the
 future, and a backtest using it is an artefact.
 
 Each block is checked with its defaults and with the smallest allowed value of
-each numeric parameter. The smallest allowed values are the ones every
-supported engine's TA-Lib accepts (measured in the Freqtrade images; see
-blocks/_params.period), so no check is skipped: a calculation that an engine
-refuses fails here instead of passing unchecked.
+each numeric parameter. The smallest allowed values are the ones the platform
+engine's TA-Lib accepts (Freqtrade 2026.11; see blocks/_params.period), so no
+check is skipped there: a calculation it refuses fails here instead of passing
+unchecked. An older engine (2025.10) refuses a period of 1 for the moving
+averages, KC and MACD's signal; there the smallest value it computes, 2, is
+checked instead.
 """
 
 import pandas as pd
 import pytest
+import talib
 from candles import CANDLE_SETS, load_candles
 
 import volaticloud_indicators as vci
 from volaticloud_indicators.lookahead import find_lookahead
 from volaticloud_indicators.registry import Block
+
+TALIB_08 = tuple(int(x) for x in talib.__version__.split(".")[:2]) >= (0, 8)
 
 
 def param_sets(block):
@@ -29,13 +34,26 @@ def param_sets(block):
             yield {p.name: p.min if p.type == "float" else int(p.min)}
 
 
+def lookahead(block, df, params):
+    """find_lookahead at params. On an engine older than the platform's, a
+    period of 1 it refuses (on the full series or on a short prefix) is
+    checked at 2, the smallest value that engine computes."""
+    try:
+        return params, find_lookahead(block, df, params)
+    except Exception:
+        if TALIB_08 or 1 not in params.values():
+            raise
+        params = {k: (2 if v == 1 else v) for k, v in params.items()}
+        return params, find_lookahead(block, df, params)
+
+
 @pytest.mark.parametrize("candle_set", CANDLE_SETS)
 @pytest.mark.parametrize("block_id", vci.block_ids())
 def test_block_has_no_lookahead(block_id, candle_set):
     df = load_candles(candle_set).iloc[:300]
     block = vci.registry.get(block_id)
     for params in param_sets(block):
-        violations = find_lookahead(block, df, params)
+        params, violations = lookahead(block, df, params)
         assert not violations, f"{block_id} {params}: {violations[:3]}"
 
 
