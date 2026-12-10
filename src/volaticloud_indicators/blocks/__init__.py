@@ -1,3 +1,8 @@
-"""Every building block, grouped by category. Importing this registers them."""
+"""Every building block. Importing this registers them, in palette order."""
 
-from . import momentum  # noqa: F401
+from . import (
+    momentum,  # noqa: F401
+    trend,  # noqa: F401  (first: the palette lists trend first)
+    volatility,  # noqa: F401
+    volume,  # noqa: F401
+)

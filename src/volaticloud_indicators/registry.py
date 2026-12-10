@@ -73,6 +73,12 @@ class Entry:
     confirmation_delay: int | None = None
     source: str = ""
 
+    def __post_init__(self):
+        if self.legacy and not self.replaced_by:
+            raise ValueError(f"legacy block {self.id} must name its replacement (replaced_by)")
+        if self.replaced_by and not self.legacy:
+            raise ValueError(f"block {self.id} names a replacement but is not legacy")
+
     def i18n(self) -> dict:
         base = f"buildingBlocks.{self.id}"
         return {

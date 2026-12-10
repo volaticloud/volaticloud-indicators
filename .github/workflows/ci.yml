@@ -43,6 +43,6 @@ jobs:
       # user site, which is also where the derived runtime image installs us.
       - name: pytest in the engine image
         run: |
-          docker run --rm -v "$PWD:/src:ro" -w /tmp --entrypoint sh \
+          docker run --rm -v "$PWD:/src:ro" -w /tmp -e VCI_GOLDEN_ENGINE=${{ matrix.engine }} --entrypoint sh \
             freqtradeorg/freqtrade:${{ matrix.engine }} -c \
             'cp -r /src /tmp/pkg && cd /tmp/pkg && pip install --user -q --no-deps . && pip install --user -q pytest && python -m pytest -q -p no:cacheprovider'

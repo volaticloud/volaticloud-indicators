@@ -1,9 +1,15 @@
 """Capture golden values from the code VolatiCloud generated before this package.
 
-Run inside the Freqtrade engine image, from the repository root:
+Run inside each Freqtrade engine image, from the repository root:
 
     docker run --rm -v "$PWD:/src" -w /src --entrypoint python \
         freqtradeorg/freqtrade:2026.11 tools/capture_legacy_goldens.py [BLOCK_ID ...]
+
+Golden values belong to an engine: the same code can compute different values
+on another engine's pandas or TA-Lib (decision 9 of volaticloud#5081). They are
+written to tests/golden/<engine>/<ID>.json, where <engine> is the image's
+Freqtrade version, and a change between engines shows as a diff between those
+directories.
 
 tools/legacy_snippets.json holds, for every block that existed before the
 package, the exact populate_indicators code VolatiCloud's generator emitted for
@@ -21,6 +27,7 @@ import math
 import sys
 from pathlib import Path
 
+import freqtrade
 import talib.abstract as ta  # noqa: F401  (the generated code's `ta`)
 from technical import qtpylib  # noqa: F401  (the generated code's `qtpylib`)
 
@@ -44,10 +51,17 @@ def main(wanted):
             exec(s["code"], {"ta": ta, "qtpylib": qtpylib, "dataframe": dataframe})
             outputs = {key: as_json(dataframe[col]) for col, key in s["columns"].items()}
             by_id.setdefault(s["id"], []).append({"candles": name, "params": s["params"], "outputs": outputs})
+    out = ROOT / "tests" / "golden" / freqtrade.__version__
+    out.mkdir(parents=True, exist_ok=True)
     for block_id, cases in by_id.items():
-        doc = {"id": block_id, "captured_from": "legacy generated code (tools/legacy_snippets.json)", "cases": cases}
-        (ROOT / "tests" / "golden" / f"{block_id}.json").write_text(json.dumps(doc) + "\n")
-        print(f"{block_id}: {len(cases)} cases")
+        doc = {
+            "id": block_id,
+            "engine": freqtrade.__version__,
+            "captured_from": "legacy generated code (tools/legacy_snippets.json)",
+            "cases": cases,
+        }
+        (out / f"{block_id}.json").write_text(json.dumps(doc) + "\n")
+        print(f"{freqtrade.__version__} {block_id}: {len(cases)} cases")
 
 
 if __name__ == "__main__":

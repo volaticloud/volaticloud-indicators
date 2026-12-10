@@ -1,0 +1,158 @@
+"""Trend building blocks.
+
+Each block transcribes the code VolatiCloud generated for it before this
+package existed (tools/legacy_snippets.json); its golden values hold it to
+that code's output.
+"""
+
+import pandas as pd
+import talib.abstract as ta
+
+from ..registry import Entry, Output, block
+from ._params import factor, period, source
+
+
+def _moving_average(block_id: str, fn, default_period: int, name: str):
+    @block(
+        Entry(
+            id=block_id,
+            kind="indicator",
+            category="trend",
+            params=(period("period", default_period, 1, 500), source()),
+            outputs=(Output(block_id.lower(), ""),),
+            source=f"TA-Lib {block_id} ({name})",
+        )
+    )
+    def compute(df: pd.DataFrame, p: dict) -> pd.DataFrame:
+        return pd.DataFrame({block_id.lower(): fn(df[p["source"]], timeperiod=p["period"])}, index=df.index)
+
+    return compute
+
+
+sma = _moving_average("SMA", ta.SMA, 20, "simple moving average")
+ema = _moving_average("EMA", ta.EMA, 20, "exponential moving average")
+wma = _moving_average("WMA", ta.WMA, 20, "weighted moving average")
+dema = _moving_average("DEMA", ta.DEMA, 20, "double exponential moving average")
+tema = _moving_average("TEMA", ta.TEMA, 20, "triple exponential moving average")
+kama = _moving_average("KAMA", ta.KAMA, 10, "Kaufman adaptive moving average")
+
+
+@block(
+    Entry(
+        id="MACD",
+        kind="indicator",
+        category="trend",
+        params=(period("fast", 12, 2, 100), period("slow", 26, 2, 200), period("signal", 9, 1, 50)),
+        outputs=(Output("macd", "macd"), Output("signal", "signal"), Output("histogram", "histogram")),
+        source="TA-Lib MACD (Appel)",
+    )
+)
+def macd(df: pd.DataFrame, p: dict) -> pd.DataFrame:
+    m = ta.MACD(df, fastperiod=p["fast"], slowperiod=p["slow"], signalperiod=p["signal"])
+    return pd.DataFrame(
+        {"macd": m["macd"], "signal": m["macdsignal"], "histogram": m["macdhist"]},
+        index=df.index,
+    )
+
+
+@block(
+    Entry(
+        id="ADX",
+        kind="indicator",
+        category="trend",
+        params=(period("period", 14, 2, 100),),
+        outputs=(
+            Output("adx", "", range=(0, 100)),
+            Output("plus_di", "plus_di", range=(0, 100)),
+            Output("minus_di", "minus_di", range=(0, 100)),
+        ),
+        source="TA-Lib ADX, PLUS_DI, MINUS_DI (Wilder)",
+    )
+)
+def adx(df: pd.DataFrame, p: dict) -> pd.DataFrame:
+    n = p["period"]
+    return pd.DataFrame(
+        {
+            "adx": ta.ADX(df, timeperiod=n),
+            "plus_di": ta.PLUS_DI(df, timeperiod=n),
+            "minus_di": ta.MINUS_DI(df, timeperiod=n),
+        },
+        index=df.index,
+    )
+
+
+@block(
+    Entry(
+        id="ICHIMOKU",
+        kind="indicator",
+        category="trend",
+        params=(period("conv", 9, 1, 100), period("base", 26, 1, 200), period("span", 52, 1, 500)),
+        outputs=(
+            Output("tenkan", "tenkan"),
+            Output("kijun", "kijun"),
+            Output("senkou_a", "senkou_a"),
+            Output("senkou_b", "senkou_b"),
+        ),
+        source="Ichimoku Kinko Hyo (Hosoda); spans shifted forward by the base period, so no look-ahead",
+    )
+)
+def ichimoku(df: pd.DataFrame, p: dict) -> pd.DataFrame:
+    high, low = df["high"], df["low"]
+    tenkan = (high.rolling(p["conv"]).max() + low.rolling(p["conv"]).min()) / 2
+    kijun = (high.rolling(p["base"]).max() + low.rolling(p["base"]).min()) / 2
+    senkou_a = ((tenkan + kijun) / 2).shift(p["base"])
+    senkou_b = ((high.rolling(p["span"]).max() + low.rolling(p["span"]).min()) / 2).shift(p["base"])
+    return pd.DataFrame(
+        {"tenkan": tenkan, "kijun": kijun, "senkou_a": senkou_a, "senkou_b": senkou_b},
+        index=df.index,
+    )
+
+
+@block(
+    Entry(
+        id="SAR",
+        kind="indicator",
+        category="trend",
+        params=(factor("acceleration", 0.02, 0.001, 0.5), factor("maximum", 0.2, 0.01, 1.0)),
+        outputs=(Output("sar", ""),),
+        source="TA-Lib SAR (Wilder's parabolic stop and reverse)",
+    )
+)
+def sar(df: pd.DataFrame, p: dict) -> pd.DataFrame:
+    return pd.DataFrame(
+        {"sar": ta.SAR(df, acceleration=p["acceleration"], maximum=p["maximum"])},
+        index=df.index,
+    )
+
+
+@block(
+    Entry(
+        id="SUPERTREND",
+        kind="indicator",
+        category="trend",
+        params=(period("period", 10, 1, 100), factor("multiplier", 3.0, 0.1, 10)),
+        outputs=(Output("upper", "upper"), Output("lower", "lower")),
+        source="ATR bands around the candle midpoint, without Supertrend's trailing logic or direction",
+    )
+)
+def supertrend(df: pd.DataFrame, p: dict) -> pd.DataFrame:
+    atr = ta.ATR(df, timeperiod=p["period"])
+    hl2 = (df["high"] + df["low"]) / 2
+    m = p["multiplier"]
+    return pd.DataFrame({"upper": hl2 + (m * atr), "lower": hl2 - (m * atr)}, index=df.index)
+
+
+@block(
+    Entry(
+        id="PIVOT",
+        kind="indicator",
+        category="trend",
+        params=(),
+        outputs=(Output("pivot", ""), Output("r1", "r1"), Output("s1", "s1")),
+        source="Floor-trader pivot of the previous candle",
+    )
+)
+def pivot(df: pd.DataFrame, p: dict) -> pd.DataFrame:
+    prev_high, prev_low = df["high"].shift(1), df["low"].shift(1)
+    pp = (prev_high + prev_low + df["close"].shift(1)) / 3
+    return pd.DataFrame({"pivot": pp, "r1": 2 * pp - prev_low, "s1": 2 * pp - prev_high}, index=df.index)

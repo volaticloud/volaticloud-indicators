@@ -25,12 +25,18 @@ package is installed (`pip install volaticloud-indicators`).
 ## Guarantees
 
 - **No look-ahead.** A block's value at candle *t* never depends on a candle after
-  *t*. The test suite checks this for every block with every parameter boundary:
-  computing on the full series and on each truncated prefix must give the same
-  values and the same NaN positions. A block that fails this check cannot ship.
+  *t*. The test suite checks this for every block at its defaults and at each
+  parameter boundary the engine accepts: computing on the full series and on
+  each truncated prefix must give the same values and the same NaN positions. A
+  block that fails this check cannot ship.
 - **Published outputs do not change.** Each block's outputs on fixed candles are
-  committed as golden values (`tests/golden/`). When a block turns out to be
-  wrong, the fix ships under a new id. The old id stays frozen and is marked
+  committed as golden values, per Freqtrade engine (`tests/golden/<engine>/`):
+  a block computes on the engine's pandas and TA-Lib, and those can change its
+  values. Between 2025.10 and 2026.11 that is float noise everywhere except
+  STOCH_RSI on candles with no range, where TA-Lib 0.8 answers differently
+  (by up to 100). `python tools/golden_drift.py 2025.10 2026.11` shows where two
+  engines differ. When a block turns out to be wrong, the fix ships under a new
+  id. The old id stays frozen and is marked
   `legacy`, so strategies that already use it keep computing exactly what they
   computed before.
 

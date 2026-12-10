@@ -4,12 +4,13 @@ Each set is a public fixture: a golden case names the set it was computed on,
 so adding a set never changes an existing golden file.
 """
 
+import os
 from pathlib import Path
 
 import pandas as pd
 
 DATA = Path(__file__).parent / "data"
-GOLDEN = Path(__file__).parent / "golden"
+GOLDEN_ROOT = Path(__file__).parent / "golden"
 
 CANDLE_SETS = ("btc_usdt_1h", "edge")
 
@@ -19,3 +20,25 @@ def load_candles(name: str) -> pd.DataFrame:
     df = pd.read_csv(DATA / f"{name}.csv")
     df["date"] = pd.to_datetime(df["date"], unit="ms", utc=True)
     return df
+
+
+def golden_engines() -> list[str]:
+    """Every engine golden values were captured on, oldest first."""
+    dirs = [d.name for d in GOLDEN_ROOT.iterdir() if d.is_dir()]
+    return sorted(dirs, key=lambda v: tuple(int(x) for x in v.split(".")))
+
+
+def golden_dir() -> Path:
+    """The golden values to check against.
+
+    Inside an engine image CI sets VCI_GOLDEN_ENGINE to that image's version.
+    Anywhere else the newest engine's values apply: they are what the platform
+    pin computes.
+    """
+    engine = os.environ.get("VCI_GOLDEN_ENGINE") or golden_engines()[-1]
+    path = GOLDEN_ROOT / engine
+    if not path.is_dir():
+        raise FileNotFoundError(
+            f"no golden values for engine {engine}; capture them with tools/capture_legacy_goldens.py"
+        )
+    return path
