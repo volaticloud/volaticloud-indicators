@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "package_version": "0.1.0",
+  "blocks": [
+    {
+      "id": "RSI",
+      "kind": "indicator",
+      "category": "momentum",
+      "params": [
+        {
+          "name": "period",
+          "type": "int",
+          "default": 14,
+          "min": 2,
+          "max": 100,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              7,
+              28
+            ],
+            "safe_max": [
+              2,
+              100
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "rsi",
+          "field": "",
+          "range": [
+            0,
+            100
+          ],
+          "bands": [
+            30,
+            70
+          ]
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "i18n": {
+        "name": "buildingBlocks.RSI.name",
+        "description": "buildingBlocks.RSI.description",
+        "params": {
+          "period": "buildingBlocks.RSI.params.period"
+        },
+        "outputs": {
+          "rsi": "buildingBlocks.RSI.outputs.rsi"
+        }
+      },
+      "source": "TA-Lib RSI (Wilder, 1978)"
+    }
+  ]
+}

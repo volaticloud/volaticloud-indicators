@@ -1,0 +1,566 @@
+[
+  {
+    "id": "SMA",
+    "params": {
+      "period": 20,
+      "source": "close"
+    },
+    "code": "dataframe['x'] = ta.SMA(dataframe['close'], timeperiod=20)",
+    "columns": {
+      "x": "sma"
+    }
+  },
+  {
+    "id": "SMA",
+    "params": {
+      "period": 10,
+      "source": "high"
+    },
+    "code": "dataframe['x'] = ta.SMA(dataframe['high'], timeperiod=10)",
+    "columns": {
+      "x": "sma"
+    }
+  },
+  {
+    "id": "EMA",
+    "params": {
+      "period": 20,
+      "source": "close"
+    },
+    "code": "dataframe['x'] = ta.EMA(dataframe['close'], timeperiod=20)",
+    "columns": {
+      "x": "ema"
+    }
+  },
+  {
+    "id": "EMA",
+    "params": {
+      "period": 10,
+      "source": "high"
+    },
+    "code": "dataframe['x'] = ta.EMA(dataframe['high'], timeperiod=10)",
+    "columns": {
+      "x": "ema"
+    }
+  },
+  {
+    "id": "WMA",
+    "params": {
+      "period": 20,
+      "source": "close"
+    },
+    "code": "dataframe['x'] = ta.WMA(dataframe['close'], timeperiod=20)",
+    "columns": {
+      "x": "wma"
+    }
+  },
+  {
+    "id": "WMA",
+    "params": {
+      "period": 10,
+      "source": "high"
+    },
+    "code": "dataframe['x'] = ta.WMA(dataframe['high'], timeperiod=10)",
+    "columns": {
+      "x": "wma"
+    }
+  },
+  {
+    "id": "DEMA",
+    "params": {
+      "period": 20,
+      "source": "close"
+    },
+    "code": "dataframe['x'] = ta.DEMA(dataframe['close'], timeperiod=20)",
+    "columns": {
+      "x": "dema"
+    }
+  },
+  {
+    "id": "DEMA",
+    "params": {
+      "period": 10,
+      "source": "high"
+    },
+    "code": "dataframe['x'] = ta.DEMA(dataframe['high'], timeperiod=10)",
+    "columns": {
+      "x": "dema"
+    }
+  },
+  {
+    "id": "TEMA",
+    "params": {
+      "period": 20,
+      "source": "close"
+    },
+    "code": "dataframe['x'] = ta.TEMA(dataframe['close'], timeperiod=20)",
+    "columns": {
+      "x": "tema"
+    }
+  },
+  {
+    "id": "TEMA",
+    "params": {
+      "period": 10,
+      "source": "high"
+    },
+    "code": "dataframe['x'] = ta.TEMA(dataframe['high'], timeperiod=10)",
+    "columns": {
+      "x": "tema"
+    }
+  },
+  {
+    "id": "KAMA",
+    "params": {
+      "period": 10,
+      "source": "close"
+    },
+    "code": "dataframe['x'] = ta.KAMA(dataframe['close'], timeperiod=10)",
+    "columns": {
+      "x": "kama"
+    }
+  },
+  {
+    "id": "KAMA",
+    "params": {
+      "period": 5,
+      "source": "high"
+    },
+    "code": "dataframe['x'] = ta.KAMA(dataframe['high'], timeperiod=5)",
+    "columns": {
+      "x": "kama"
+    }
+  },
+  {
+    "id": "MACD",
+    "params": {
+      "fast": 12,
+      "signal": 9,
+      "slow": 26
+    },
+    "code": "macd = ta.MACD(dataframe, fastperiod=12, slowperiod=26, signalperiod=9)\ndataframe['x_macd'] = macd['macd']\ndataframe['x_signal'] = macd['macdsignal']\ndataframe['x_histogram'] = macd['macdhist']",
+    "columns": {
+      "x_histogram": "histogram",
+      "x_macd": "macd",
+      "x_signal": "signal"
+    }
+  },
+  {
+    "id": "MACD",
+    "params": {
+      "fast": 6,
+      "signal": 4,
+      "slow": 13
+    },
+    "code": "macd = ta.MACD(dataframe, fastperiod=6, slowperiod=13, signalperiod=4)\ndataframe['x_macd'] = macd['macd']\ndataframe['x_signal'] = macd['macdsignal']\ndataframe['x_histogram'] = macd['macdhist']",
+    "columns": {
+      "x_histogram": "histogram",
+      "x_macd": "macd",
+      "x_signal": "signal"
+    }
+  },
+  {
+    "id": "ADX",
+    "params": {
+      "period": 14
+    },
+    "code": "dataframe['x'] = ta.ADX(dataframe, timeperiod=14)\ndataframe['x_plus_di'] = ta.PLUS_DI(dataframe, timeperiod=14)\ndataframe['x_minus_di'] = ta.MINUS_DI(dataframe, timeperiod=14)",
+    "columns": {
+      "x": "adx",
+      "x_minus_di": "minus_di",
+      "x_plus_di": "plus_di"
+    }
+  },
+  {
+    "id": "ADX",
+    "params": {
+      "period": 7
+    },
+    "code": "dataframe['x'] = ta.ADX(dataframe, timeperiod=7)\ndataframe['x_plus_di'] = ta.PLUS_DI(dataframe, timeperiod=7)\ndataframe['x_minus_di'] = ta.MINUS_DI(dataframe, timeperiod=7)",
+    "columns": {
+      "x": "adx",
+      "x_minus_di": "minus_di",
+      "x_plus_di": "plus_di"
+    }
+  },
+  {
+    "id": "ICHIMOKU",
+    "params": {
+      "base": 26,
+      "conv": 9,
+      "span": 52
+    },
+    "code": "# Ichimoku Cloud\ndataframe['x_tenkan'] = (dataframe['high'].rolling(9).max() + dataframe['low'].rolling(9).min()) / 2\ndataframe['x_kijun'] = (dataframe['high'].rolling(26).max() + dataframe['low'].rolling(26).min()) / 2\ndataframe['x_senkou_a'] = ((dataframe['x_tenkan'] + dataframe['x_kijun']) / 2).shift(26)\ndataframe['x_senkou_b'] = ((dataframe['high'].rolling(52).max() + dataframe['low'].rolling(52).min()) / 2).shift(26)",
+    "columns": {
+      "x_kijun": "kijun",
+      "x_senkou_a": "senkou_a",
+      "x_senkou_b": "senkou_b",
+      "x_tenkan": "tenkan"
+    }
+  },
+  {
+    "id": "ICHIMOKU",
+    "params": {
+      "base": 13,
+      "conv": 4,
+      "span": 26
+    },
+    "code": "# Ichimoku Cloud\ndataframe['x_tenkan'] = (dataframe['high'].rolling(4).max() + dataframe['low'].rolling(4).min()) / 2\ndataframe['x_kijun'] = (dataframe['high'].rolling(13).max() + dataframe['low'].rolling(13).min()) / 2\ndataframe['x_senkou_a'] = ((dataframe['x_tenkan'] + dataframe['x_kijun']) / 2).shift(13)\ndataframe['x_senkou_b'] = ((dataframe['high'].rolling(26).max() + dataframe['low'].rolling(26).min()) / 2).shift(13)",
+    "columns": {
+      "x_kijun": "kijun",
+      "x_senkou_a": "senkou_a",
+      "x_senkou_b": "senkou_b",
+      "x_tenkan": "tenkan"
+    }
+  },
+  {
+    "id": "SAR",
+    "params": {
+      "acceleration": 0.02,
+      "maximum": 0.2
+    },
+    "code": "dataframe['x'] = ta.SAR(dataframe, acceleration=0.02, maximum=0.2)",
+    "columns": {
+      "x": "sar"
+    }
+  },
+  {
+    "id": "SAR",
+    "params": {
+      "acceleration": 0.03,
+      "maximum": 0.30000000000000004
+    },
+    "code": "dataframe['x'] = ta.SAR(dataframe, acceleration=0.03, maximum=0.30000000000000004)",
+    "columns": {
+      "x": "sar"
+    }
+  },
+  {
+    "id": "SUPERTREND",
+    "params": {
+      "multiplier": 3,
+      "period": 10
+    },
+    "code": "# Supertrend\nx_atr = ta.ATR(dataframe, timeperiod=10)\nx_hl2 = (dataframe['high'] + dataframe['low']) / 2\ndataframe['x_upper'] = x_hl2 + (3.0 * x_atr)\ndataframe['x_lower'] = x_hl2 - (3.0 * x_atr)",
+    "columns": {
+      "x_lower": "lower",
+      "x_upper": "upper"
+    }
+  },
+  {
+    "id": "SUPERTREND",
+    "params": {
+      "multiplier": 4.5,
+      "period": 5
+    },
+    "code": "# Supertrend\nx_atr = ta.ATR(dataframe, timeperiod=5)\nx_hl2 = (dataframe['high'] + dataframe['low']) / 2\ndataframe['x_upper'] = x_hl2 + (4.5 * x_atr)\ndataframe['x_lower'] = x_hl2 - (4.5 * x_atr)",
+    "columns": {
+      "x_lower": "lower",
+      "x_upper": "upper"
+    }
+  },
+  {
+    "id": "PIVOT",
+    "params": {},
+    "code": "# Pivot Points\ndataframe['x'] = (dataframe['high'].shift(1) + dataframe['low'].shift(1) + dataframe['close'].shift(1)) / 3\ndataframe['x_r1'] = 2 * dataframe['x'] - dataframe['low'].shift(1)\ndataframe['x_s1'] = 2 * dataframe['x'] - dataframe['high'].shift(1)",
+    "columns": {
+      "x": "pivot",
+      "x_r1": "r1",
+      "x_s1": "s1"
+    }
+  },
+  {
+    "id": "RSI",
+    "params": {
+      "period": 14
+    },
+    "code": "dataframe['x'] = ta.RSI(dataframe, timeperiod=14)",
+    "columns": {
+      "x": "rsi"
+    }
+  },
+  {
+    "id": "RSI",
+    "params": {
+      "period": 7
+    },
+    "code": "dataframe['x'] = ta.RSI(dataframe, timeperiod=7)",
+    "columns": {
+      "x": "rsi"
+    }
+  },
+  {
+    "id": "STOCH",
+    "params": {
+      "d": 3,
+      "k": 14,
+      "smooth": 3
+    },
+    "code": "stoch = ta.STOCH(dataframe, fastk_period=14, slowk_period=3, slowk_matype=0, slowd_period=3, slowd_matype=0)\ndataframe['x_k'] = stoch['slowk']\ndataframe['x_d'] = stoch['slowd']",
+    "columns": {
+      "x_d": "d",
+      "x_k": "k"
+    }
+  },
+  {
+    "id": "STOCH",
+    "params": {
+      "d": 1,
+      "k": 7,
+      "smooth": 1
+    },
+    "code": "stoch = ta.STOCH(dataframe, fastk_period=7, slowk_period=1, slowk_matype=0, slowd_period=1, slowd_matype=0)\ndataframe['x_k'] = stoch['slowk']\ndataframe['x_d'] = stoch['slowd']",
+    "columns": {
+      "x_d": "d",
+      "x_k": "k"
+    }
+  },
+  {
+    "id": "STOCH_RSI",
+    "params": {
+      "d": 3,
+      "k": 3,
+      "period": 14
+    },
+    "code": "stochrsi = ta.STOCHRSI(dataframe, timeperiod=14, fastk_period=3, fastd_period=3, fastd_matype=0)\ndataframe['x_k'] = stochrsi['fastk']\ndataframe['x_d'] = stochrsi['fastd']",
+    "columns": {
+      "x_d": "d",
+      "x_k": "k"
+    }
+  },
+  {
+    "id": "STOCH_RSI",
+    "params": {
+      "d": 1,
+      "k": 1,
+      "period": 7
+    },
+    "code": "stochrsi = ta.STOCHRSI(dataframe, timeperiod=7, fastk_period=1, fastd_period=1, fastd_matype=0)\ndataframe['x_k'] = stochrsi['fastk']\ndataframe['x_d'] = stochrsi['fastd']",
+    "columns": {
+      "x_d": "d",
+      "x_k": "k"
+    }
+  },
+  {
+    "id": "CCI",
+    "params": {
+      "period": 20
+    },
+    "code": "dataframe['x'] = ta.CCI(dataframe, timeperiod=20)",
+    "columns": {
+      "x": "cci"
+    }
+  },
+  {
+    "id": "CCI",
+    "params": {
+      "period": 10
+    },
+    "code": "dataframe['x'] = ta.CCI(dataframe, timeperiod=10)",
+    "columns": {
+      "x": "cci"
+    }
+  },
+  {
+    "id": "WILLR",
+    "params": {
+      "period": 14
+    },
+    "code": "dataframe['x'] = ta.WILLR(dataframe, timeperiod=14)",
+    "columns": {
+      "x": "willr"
+    }
+  },
+  {
+    "id": "WILLR",
+    "params": {
+      "period": 7
+    },
+    "code": "dataframe['x'] = ta.WILLR(dataframe, timeperiod=7)",
+    "columns": {
+      "x": "willr"
+    }
+  },
+  {
+    "id": "MOM",
+    "params": {
+      "period": 10
+    },
+    "code": "dataframe['x'] = ta.MOM(dataframe, timeperiod=10)",
+    "columns": {
+      "x": "mom"
+    }
+  },
+  {
+    "id": "MOM",
+    "params": {
+      "period": 5
+    },
+    "code": "dataframe['x'] = ta.MOM(dataframe, timeperiod=5)",
+    "columns": {
+      "x": "mom"
+    }
+  },
+  {
+    "id": "ROC",
+    "params": {
+      "period": 10
+    },
+    "code": "dataframe['x'] = ta.ROC(dataframe, timeperiod=10)",
+    "columns": {
+      "x": "roc"
+    }
+  },
+  {
+    "id": "ROC",
+    "params": {
+      "period": 5
+    },
+    "code": "dataframe['x'] = ta.ROC(dataframe, timeperiod=5)",
+    "columns": {
+      "x": "roc"
+    }
+  },
+  {
+    "id": "ATR",
+    "params": {
+      "period": 14
+    },
+    "code": "dataframe['x'] = ta.ATR(dataframe, timeperiod=14)",
+    "columns": {
+      "x": "atr"
+    }
+  },
+  {
+    "id": "ATR",
+    "params": {
+      "period": 7
+    },
+    "code": "dataframe['x'] = ta.ATR(dataframe, timeperiod=7)",
+    "columns": {
+      "x": "atr"
+    }
+  },
+  {
+    "id": "BB",
+    "params": {
+      "period": 20,
+      "std_dev": 2
+    },
+    "code": "bollinger = ta.BBANDS(dataframe, timeperiod=20, nbdevup=2.0, nbdevdn=2.0, matype=0)\ndataframe['x_upper'] = bollinger['upperband']\ndataframe['x_middle'] = bollinger['middleband']\ndataframe['x_lower'] = bollinger['lowerband']\ndataframe['x_width'] = (bollinger['upperband'] - bollinger['lowerband']) / bollinger['middleband']",
+    "columns": {
+      "x_lower": "lower",
+      "x_middle": "middle",
+      "x_upper": "upper",
+      "x_width": "width"
+    }
+  },
+  {
+    "id": "BB",
+    "params": {
+      "period": 10,
+      "std_dev": 3
+    },
+    "code": "bollinger = ta.BBANDS(dataframe, timeperiod=10, nbdevup=3.0, nbdevdn=3.0, matype=0)\ndataframe['x_upper'] = bollinger['upperband']\ndataframe['x_middle'] = bollinger['middleband']\ndataframe['x_lower'] = bollinger['lowerband']\ndataframe['x_width'] = (bollinger['upperband'] - bollinger['lowerband']) / bollinger['middleband']",
+    "columns": {
+      "x_lower": "lower",
+      "x_middle": "middle",
+      "x_upper": "upper",
+      "x_width": "width"
+    }
+  },
+  {
+    "id": "KC",
+    "params": {
+      "atr_period": 10,
+      "multiplier": 2,
+      "period": 20,
+      "source": "close"
+    },
+    "code": "x_mid = ta.EMA(dataframe['close'], timeperiod=20)\nx_atr = ta.ATR(dataframe, timeperiod=10)\ndataframe['x_middle'] = x_mid\ndataframe['x_upper'] = x_mid + (2.0 * x_atr)\ndataframe['x_lower'] = x_mid - (2.0 * x_atr)",
+    "columns": {
+      "x_lower": "lower",
+      "x_middle": "middle",
+      "x_upper": "upper"
+    }
+  },
+  {
+    "id": "KC",
+    "params": {
+      "atr_period": 5,
+      "multiplier": 3,
+      "period": 10,
+      "source": "high"
+    },
+    "code": "x_mid = ta.EMA(dataframe['high'], timeperiod=10)\nx_atr = ta.ATR(dataframe, timeperiod=5)\ndataframe['x_middle'] = x_mid\ndataframe['x_upper'] = x_mid + (3.0 * x_atr)\ndataframe['x_lower'] = x_mid - (3.0 * x_atr)",
+    "columns": {
+      "x_lower": "lower",
+      "x_middle": "middle",
+      "x_upper": "upper"
+    }
+  },
+  {
+    "id": "OBV",
+    "params": {},
+    "code": "dataframe['x'] = ta.OBV(dataframe)",
+    "columns": {
+      "x": "obv"
+    }
+  },
+  {
+    "id": "MFI",
+    "params": {
+      "period": 14
+    },
+    "code": "dataframe['x'] = ta.MFI(dataframe, timeperiod=14)",
+    "columns": {
+      "x": "mfi"
+    }
+  },
+  {
+    "id": "MFI",
+    "params": {
+      "period": 7
+    },
+    "code": "dataframe['x'] = ta.MFI(dataframe, timeperiod=7)",
+    "columns": {
+      "x": "mfi"
+    }
+  },
+  {
+    "id": "VWAP",
+    "params": {},
+    "code": "dataframe['x'] = qtpylib.rolling_vwap(dataframe)",
+    "columns": {
+      "x": "vwap"
+    }
+  },
+  {
+    "id": "CMF",
+    "params": {
+      "period": 20
+    },
+    "code": "# Chaikin Money Flow\nmfv = ((dataframe['close'] - dataframe['low']) - (dataframe['high'] - dataframe['close'])) / (dataframe['high'] - dataframe['low']) * dataframe['volume']\ndataframe['x'] = mfv.rolling(20).sum() / dataframe['volume'].rolling(20).sum()",
+    "columns": {
+      "x": "cmf"
+    }
+  },
+  {
+    "id": "CMF",
+    "params": {
+      "period": 10
+    },
+    "code": "# Chaikin Money Flow\nmfv = ((dataframe['close'] - dataframe['low']) - (dataframe['high'] - dataframe['close'])) / (dataframe['high'] - dataframe['low']) * dataframe['volume']\ndataframe['x'] = mfv.rolling(10).sum() / dataframe['volume'].rolling(10).sum()",
+    "columns": {
+      "x": "cmf"
+    }
+  },
+  {
+    "id": "AD",
+    "params": {},
+    "code": "dataframe['x'] = ta.AD(dataframe)",
+    "columns": {
+      "x": "ad"
+    }
+  }
+]

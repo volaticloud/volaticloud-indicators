@@ -1,0 +1,47 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "volaticloud-indicators"
+dynamic = ["version"]
+description = "Look-ahead-tested indicators, candle patterns and market events for Freqtrade strategies, behind one compute() call."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "VolatiCloud" }]
+keywords = ["freqtrade", "trading", "technical-analysis", "indicators", "ta-lib", "backtesting"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Financial and Insurance Industry",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = ["numpy>=1.26", "pandas>=2.2", "TA-Lib>=0.6.5"]
+
+[project.urls]
+Homepage = "https://github.com/volaticloud/volaticloud-indicators"
+Issues = "https://github.com/volaticloud/volaticloud-indicators/issues"
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[tool.hatch.version]
+path = "src/volaticloud_indicators/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/volaticloud_indicators"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[test]" ruff
+      - run: ruff check . && ruff format --check .
+      # Golden values, the look-ahead property for every block, and the
+      # catalog.json staleness check.
+      - run: pytest -q
+
+  engine:
+    # The same tests inside the Freqtrade engine images a strategy really runs
+    # in: their pandas, numpy and TA-Lib, not the ones pip picks here.
+    name: Tests in freqtrade ${{ matrix.engine }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: ["2025.10", "2026.11"]
+    steps:
+      - uses: actions/checkout@v6
+      # As the image's own user (ftuser): Freqtrade's dependencies live in its
+      # user site, which is also where the derived runtime image installs us.
+      - name: pytest in the engine image
+        run: |
+          docker run --rm -v "$PWD:/src:ro" -w /tmp --entrypoint sh \
+            freqtradeorg/freqtrade:${{ matrix.engine }} -c \
+            'cp -r /src /tmp/pkg && cd /tmp/pkg && pip install --user -q --no-deps . && pip install --user -q pytest && python -m pytest -q -p no:cacheprovider'
