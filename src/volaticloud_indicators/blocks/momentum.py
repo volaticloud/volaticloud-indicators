@@ -117,12 +117,17 @@ roc = _single("ROC", ta.ROC, 10, 1, 100, "rate of change, percent", levels=(0,))
         order=ORDER["ULTOSC"],
         kind="indicator",
         category="momentum",
-        params=(period("fast", 7, 1, 100), period("medium", 14, 1, 100), period("slow", 28, 1, 200)),
+        # 2 and up: at 1 TA-Lib reads a previous close the first candle does not
+        # have, and what it reads there differs between x86 and arm.
+        params=(period("fast", 7, 2, 100), period("medium", 14, 2, 100), period("slow", 28, 2, 200)),
         outputs=(Output("ultosc", "", range=(0, 100), levels=(30, 70)),),
         # The windows run side by side, after the one candle a true range
         # reads before it.
         lookback=Lookback(stages=(("fast", "medium", "slow"),), candles=1),
-        source="TA-Lib ULTOSC (Larry Williams' Ultimate Oscillator, 1985)",
+        source=(
+            "TA-Lib ULTOSC (Larry Williams' Ultimate Oscillator, 1985); TA-Lib sorts the three windows, "
+            "so the shortest is weighted 4 and the longest 1 whatever order they are given in"
+        ),
     )
 )
 def ultimate_oscillator(df: pd.DataFrame, p: dict) -> pd.DataFrame:
@@ -144,8 +149,9 @@ def ultimate_oscillator(df: pd.DataFrame, p: dict) -> pd.DataFrame:
         ),
         lookback=Lookback(stages=(("fast", "slow"), ("signal",))),
         source=(
-            "TA-Lib PPO over exponential averages and an EMA signal line (Appel's MACD as a percentage "
-            "of the slow average, as TradingView draws it)"
+            "TA-Lib PPO over exponential averages, with an EMA signal line and histogram: Appel's MACD "
+            "as a percentage of the slow average, as StockCharts defines it. TA-Lib takes the shorter "
+            "period as the fast one whatever order they are given in"
         ),
     )
 )
