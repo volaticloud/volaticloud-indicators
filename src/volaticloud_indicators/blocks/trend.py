@@ -8,15 +8,21 @@ that code's output.
 import numpy as np
 import pandas as pd
 import talib.abstract as ta
+from talib import MA_Type
 
-from ..registry import Entry, Lookback, Output, block
+from ..registry import Entry, Lookback, Output, Param, block
 from ._order import ORDER
 from ._params import factor, period, source
 
 
 def _moving_average(block_id: str, fn, default_period: int, name: str, chained: int = 1):
     """chained is how many of the period's windows run one after another
-    (DEMA smooths an EMA once more, TEMA twice)."""
+    (DEMA smooths an EMA once more, TEMA twice).
+
+    Each is legacy since 0.7.0 (decision 35 of VolatiCloud #5081): the Moving
+    Average family, MA, computes all six with a type, so pickers offer that
+    one block. These keep computing exactly as published for the strategies
+    that use them."""
 
     @block(
         Entry(
@@ -28,6 +34,8 @@ def _moving_average(block_id: str, fn, default_period: int, name: str, chained: 
             outputs=(Output(block_id.lower(), "", pane="price"),),
             lookback=Lookback(stages=(("period",),) * chained),
             source=f"TA-Lib {block_id} ({name})",
+            legacy=True,
+            replaced_by="MA",
         )
     )
     def compute(df: pd.DataFrame, p: dict) -> pd.DataFrame:
@@ -263,3 +271,109 @@ def pivot(df: pd.DataFrame, p: dict) -> pd.DataFrame:
     prev_high, prev_low = df["high"].shift(1), df["low"].shift(1)
     pp = (prev_high + prev_low + df["close"].shift(1)) / 3
     return pd.DataFrame({"pivot": pp, "r1": 2 * pp - prev_low, "s1": 2 * pp - prev_high}, index=df.index)
+
+
+# --- Wave 1 (VolatiCloud #5111) ------------------------------------------------------
+
+# TA-Lib's classic moving averages that share a period and a source, by the
+# option id a strategy stores. MAMA (matype 7) is not one: it has no period,
+# and its second line (FAMA) does not fit the family's one output; it is a
+# block of its own.
+MA_TYPES = {
+    "SMA": MA_Type.SMA,
+    "EMA": MA_Type.EMA,
+    "WMA": MA_Type.WMA,
+    "DEMA": MA_Type.DEMA,
+    "TEMA": MA_Type.TEMA,
+    "TRIMA": MA_Type.TRIMA,
+    "KAMA": MA_Type.KAMA,
+    "T3": MA_Type.T3,
+}
+
+# How many windows of the period each type chains: DEMA smooths an EMA once
+# more, TEMA twice, and Tillson's T3 is six EMAs deep.
+_MA_CHAINED = {"DEMA": 2, "TEMA": 3, "T3": 6}
+
+
+@block(
+    Entry(
+        id="MA",
+        order=ORDER["MA"],
+        kind="indicator",
+        category="trend",
+        params=(
+            # Period 1 is the price itself for every type, not an average.
+            period("period", 20, 2, 500),
+            Param("type", "select", "SMA", options=tuple(MA_TYPES), optimisable=True),
+            source(),
+        ),
+        outputs=(Output("ma", "", pane="price"),),
+        lookback=Lookback(
+            param="type",
+            options=tuple((t, Lookback(stages=(("period",),) * _MA_CHAINED.get(t, 1))) for t in MA_TYPES),
+        ),
+        source=(
+            "TA-Lib MA: simple, exponential, weighted, double and triple exponential (Mulloy), triangular, "
+            "Kaufman adaptive and T3 (Tillson; volume factor 0.7)"
+        ),
+    )
+)
+def moving_average(df: pd.DataFrame, p: dict) -> pd.DataFrame:
+    values = ta.MA(df[p["source"]], timeperiod=p["period"], matype=MA_TYPES[p["type"]])
+    return pd.DataFrame({"ma": values}, index=df.index)
+
+
+@block(
+    Entry(
+        id="AROON",
+        order=ORDER["AROON"],
+        kind="indicator",
+        category="trend",
+        params=(period("period", 14, 2, 200),),
+        outputs=(
+            Output("up", "up", range=(0, 100), levels=(30, 70)),
+            Output("down", "down", range=(0, 100), levels=(30, 70)),
+            Output("oscillator", "oscillator", range=(-100, 100), levels=(0,)),
+        ),
+        # TA-Lib reads period + 1 candles: the window and the one it is measured from.
+        lookback=Lookback(stages=(("period",),), candles=1),
+        source="TA-Lib AROON and AROONOSC (Chande, 1995)",
+    )
+)
+def aroon(df: pd.DataFrame, p: dict) -> pd.DataFrame:
+    a = ta.AROON(df, timeperiod=p["period"])
+    return pd.DataFrame(
+        {"up": a["aroonup"], "down": a["aroondown"], "oscillator": ta.AROONOSC(df, timeperiod=p["period"])},
+        index=df.index,
+    )
+
+
+@block(
+    Entry(
+        id="LINREG",
+        order=ORDER["LINREG"],
+        kind="indicator",
+        category="trend",
+        params=(period("period", 14, 2, 500), source()),
+        outputs=(
+            Output("line", "", pane="price"),
+            Output("slope", "slope", levels=(0,)),
+            Output("forecast", "forecast", pane="price"),
+        ),
+        lookback=Lookback(stages=(("period",),)),
+        source=(
+            "TA-Lib LINEARREG, LINEARREG_SLOPE and TSF: the least-squares line through the last period "
+            "values (the least squares moving average), its slope per candle, and its value one candle ahead"
+        ),
+    )
+)
+def linear_regression(df: pd.DataFrame, p: dict) -> pd.DataFrame:
+    x, n = df[p["source"]], p["period"]
+    return pd.DataFrame(
+        {
+            "line": ta.LINEARREG(x, timeperiod=n),
+            "slope": ta.LINEARREG_SLOPE(x, timeperiod=n),
+            "forecast": ta.TSF(x, timeperiod=n),
+        },
+        index=df.index,
+    )

@@ -61,6 +61,9 @@ PRICE_PANE = {
     ("DEMA", "dema"),
     ("TEMA", "tema"),
     ("KAMA", "kama"),
+    ("MA", "ma"),
+    ("LINREG", "line"),
+    ("LINREG", "forecast"),
     ("ICHIMOKU", "tenkan"),
     ("ICHIMOKU", "kijun"),
     ("ICHIMOKU", "senkou_a"),
@@ -106,6 +109,10 @@ LEVELS = {
     ("ROC", "roc"): [0],
     ("CMF", "cmf"): [0],
     ("SUPERTREND_TRAILING", "direction"): [0],
+    ("AROON", "up"): [30, 70],
+    ("AROON", "down"): [30, 70],
+    ("AROON", "oscillator"): [0],
+    ("LINREG", "slope"): [0],
 }
 
 # The order the builder's palette has always listed the original blocks in,
@@ -118,8 +125,11 @@ PALETTE = [
     "DEMA",
     "TEMA",
     "KAMA",
+    "MA",
+    "LINREG",
     "MACD",
     "ADX",
+    "AROON",
     "ICHIMOKU",
     "SAR",
     "SUPERTREND",
@@ -156,7 +166,8 @@ def _doc():
 
 
 def test_schema_version_names_the_1_0_shape():
-    assert _doc()["schema_version"] == 2
+    # 3: a lookback may choose by a select parameter (the Moving Average's type).
+    assert _doc()["schema_version"] == 3
 
 
 def test_every_output_says_which_pane_it_is_drawn_in():
@@ -223,7 +234,7 @@ def test_source_is_an_optimisable_categorical_parameter():
             seen += 1
             assert p["optimisable"] is True, b["id"]
             assert p["hyperopt"] == {"choices": ["open", "high", "low", "close"]}, b["id"]
-    assert seen == 7  # SMA, EMA, WMA, DEMA, TEMA, KAMA, KC
+    assert seen == 9  # SMA, EMA, WMA, DEMA, TEMA, KAMA, MA, LINREG, KC
 
 
 def test_a_categorical_hyperopt_offers_only_the_parameters_options():
@@ -265,6 +276,18 @@ def _period_samples(entry, count: int = 12):
     return samples if periods else samples[:1]
 
 
+def _choice_samples(entry):
+    """_period_samples, under each option of the select parameter a lookback
+    chooses by (the Moving Average's type): each is a calculation of its own."""
+    lb = entry.lookback
+    if lb is None or lb.param is None:
+        yield from _period_samples(entry)
+        return
+    for option, _ in lb.options:
+        for params in _period_samples(entry):
+            yield {**params, lb.param: option}
+
+
 @pytest.mark.parametrize("block_id", [b.entry.id for b in registry.all_blocks() if b.entry.kind == "indicator"])
 def test_a_declared_lookback_is_what_the_block_needs(block_id):
     """Before its declared lookback a block may still be warming up; from it
@@ -277,7 +300,7 @@ def test_a_declared_lookback_is_what_the_block_needs(block_id):
         assert entry.warmup is not None, f"{block_id} declares no history at all"
         return
     df = _random_walk()
-    for params in _period_samples(entry):
+    for params in _choice_samples(entry):
         need = entry.lookback.need(params)
         try:
             out = vci.compute(df, block_id, params)
@@ -288,7 +311,10 @@ def test_a_declared_lookback_is_what_the_block_needs(block_id):
         first = int(valid.argmax())
         # A stage may count a candle TA-Lib's window does not take, and an
         # older TA-Lib starts a one-candle signal a candle or two early.
-        slack = len(entry.lookback.stages) + 2
+        chosen = entry.lookback
+        if chosen.param is not None:
+            chosen = dict(chosen.options)[params[chosen.param]]
+        slack = len(chosen.stages) + 2
         assert need - first <= slack, f"{block_id} {params}: declares {need}, has values from candle {first}"
 
 

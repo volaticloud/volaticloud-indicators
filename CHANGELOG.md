@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.7.0
+
+Wave 1a: the Moving Average family and trend blocks (VolatiCloud #5111).
+
+- `MA`, one Moving Average with a `type` over TA-Lib's classic averages that
+  share a period and a source (SMA, EMA, WMA, DEMA, TEMA, TRIMA, KAMA, T3,
+  mapped to `talib.MA_Type` by name). The type is a categorical hyperopt
+  parameter. Period starts at 2: at 1 every type is the price itself. MAMA is
+  not a type: it has no period and two lines, and will be a block of its own.
+- SMA, EMA, WMA, DEMA, TEMA and KAMA are legacy, replaced by `MA` (decision
+  35 of VolatiCloud #5081: one Moving Average in pickers). They compute
+  exactly as before; their golden values are unchanged.
+- `AROON`: Aroon up, down and its oscillator in one block (Chande).
+- `LINREG`: the least-squares line (LSMA), its slope and its next-candle
+  forecast (TSF). TA-Lib's angle is left out: it is the slope's arctangent in
+  price units per candle, so its degrees mean different things on every pair.
+- A lookback may choose by a select parameter: `param` names it and
+  `options` holds one lookback per option, because T3 needs six windows of its
+  period and SMA one. catalog.json's
+  `schema_version` is now 3: a reader of 2 would size these blocks at 0.
+- All three run on every supported engine (TA-Lib 0.6.8 and up). Golden values
+  on both engines, captured on x86_64.
+- No existing block computes anything differently.
+
 ## 0.6.0
 
 Every block declares the history it needs (VolatiCloud #5081, train F review).

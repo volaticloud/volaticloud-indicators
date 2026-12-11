@@ -12,8 +12,12 @@ ORDER = {
     "DEMA": 40,
     "TEMA": 50,
     "KAMA": 60,
+    # Wave 1 (#5111): the Moving Average family after the averages it generalises.
+    "MA": 62,
+    "LINREG": 64,
     "MACD": 70,
     "ADX": 80,
+    "AROON": 85,
     "ICHIMOKU": 90,
     "SAR": 100,
     "SUPERTREND": 110,
