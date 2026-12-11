@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.11.0
+
+Wave 1d: every TA-Lib candle pattern (VolatiCloud #5114).
+
+- The 55 candle patterns TA-Lib has beyond the six already shipped, each one
+  Pattern block with one `signal` (+1 bullish, -1 bearish, 0 none), the
+  directions TA-Lib fires it in, and TA-Lib's own lookback. With them all 61
+  of TA-Lib's candle functions are Pattern blocks, once each.
+- Patterns compute at TA-Lib's defaults; a penetration is cited in `source`
+  (Abandoned Baby, Evening and Morning Doji Star 0.3; Dark Cloud Cover and
+  Mat Hold 0.5).
+- Hikkake marks the candle where the pattern forms and, again, the candle
+  that confirms it; both read as its direction.
+- Dragonfly, Gravestone and Long-Legged Doji and Rickshaw Man report only
+  "detected" (+1), as Doji does.
+- All run on every supported engine. Golden values on both engines, captured
+  on x86_64. No existing block computes anything differently.
+
 ## 0.10.0
 
 Wave 1c: volatility and volume blocks (VolatiCloud #5113).

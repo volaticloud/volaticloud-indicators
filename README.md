@@ -1,7 +1,7 @@
 # volaticloud-indicators
 
 Building blocks for [Freqtrade](https://www.freqtrade.io) strategies. Today that
-is 32 technical indicators and 6 candle patterns. Counted as distinct
+is 32 technical indicators and 61 candle patterns. Counted as distinct
 calculations, the indicators are 39: the Moving Average is one block with
 eight types. Nine more indicators are legacy (frozen; pickers offer their
 replacement): the three corrected in wave 0, and the six single averages the
