@@ -57,6 +57,9 @@ def _entry(e: registry.Entry) -> dict:
         "confirmation_delay": e.confirmation_delay,
         "directions": list(e.directions),
         "warmup": {"sessions": e.warmup.sessions, "param": e.warmup.param} if e.warmup else None,
+        "lookback": (
+            {"stages": [list(st) for st in e.lookback.stages], "candles": e.lookback.candles} if e.lookback else None
+        ),
         "i18n": e.i18n(),
         "source": e.source,
     }

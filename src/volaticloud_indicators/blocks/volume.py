@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import talib.abstract as ta
 
-from ..registry import Entry, Output, block
+from ..registry import Entry, Lookback, Output, block
 from ._order import ORDER
 from ._params import period
 
@@ -17,6 +17,7 @@ from ._params import period
         category="volume",
         params=(),
         outputs=(Output("obv", ""),),
+        lookback=Lookback(),
         source="TA-Lib OBV (Granville's on-balance volume)",
     )
 )
@@ -32,6 +33,7 @@ def obv(df: pd.DataFrame, p: dict) -> pd.DataFrame:
         category="volume",
         params=(period("period", 14, 2, 100),),
         outputs=(Output("mfi", "", range=(0, 100), levels=(20, 80)),),
+        lookback=Lookback(stages=(("period",),)),
         source="TA-Lib MFI (money flow index)",
     )
 )
@@ -51,6 +53,7 @@ VWAP_WINDOW = 200
         category="volume",
         params=(),
         outputs=(Output("vwap", "", pane="price"),),
+        lookback=Lookback(candles=VWAP_WINDOW - 1),
         source=(
             "Rolling volume-weighted average of the typical price (high + low + close) / 3 over "
             f"{VWAP_WINDOW} candles; not anchored to a session"
@@ -79,6 +82,7 @@ def vwap(df: pd.DataFrame, p: dict) -> pd.DataFrame:
         category="volume",
         params=(period("period", 20, 1, 100),),
         outputs=(Output("cmf", "", range=(-1, 1), levels=(0,)),),
+        lookback=Lookback(stages=(("period",),)),
         source="Chaikin money flow: money-flow volume summed over the period, divided by volume summed",
     )
 )
@@ -97,6 +101,7 @@ def cmf(df: pd.DataFrame, p: dict) -> pd.DataFrame:
         category="volume",
         params=(),
         outputs=(Output("ad", ""),),
+        lookback=Lookback(),
         source="TA-Lib AD (Chaikin accumulation/distribution line)",
     )
 )

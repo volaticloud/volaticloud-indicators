@@ -3,7 +3,7 @@
 import pandas as pd
 import talib.abstract as ta
 
-from ..registry import Entry, Output, block
+from ..registry import Entry, Lookback, Output, block
 from ._order import ORDER
 from ._params import period
 
@@ -16,6 +16,7 @@ from ._params import period
         category="momentum",
         params=(period("period", 14, 2, 100),),
         outputs=(Output("rsi", "", range=(0, 100), levels=(30, 70)),),
+        lookback=Lookback(stages=(("period",),)),
         source="TA-Lib RSI (Wilder, 1978)",
     )
 )
@@ -34,6 +35,7 @@ def rsi(df: pd.DataFrame, p: dict) -> pd.DataFrame:
             Output("k", "k", range=(0, 100), levels=(20, 80)),
             Output("d", "d", range=(0, 100), levels=(20, 80)),
         ),
+        lookback=Lookback(stages=(("k",), ("smooth",), ("d",))),
         source="TA-Lib STOCH, slow %K and %D with simple moving averages (Lane)",
     )
 )
@@ -60,6 +62,7 @@ def stoch(df: pd.DataFrame, p: dict) -> pd.DataFrame:
             Output("k", "k", range=(0, 100), levels=(20, 80)),
             Output("d", "d", range=(0, 100), levels=(20, 80)),
         ),
+        lookback=Lookback(stages=(("period",), ("k",), ("d",))),
         source="TA-Lib STOCHRSI (Chande and Kroll)",
     )
 )
@@ -87,6 +90,7 @@ def _single(block_id: str, fn, default: int, lo: int, hi: int, name: str, **outp
             category="momentum",
             params=(period("period", default, lo, hi),),
             outputs=(Output(key, "", **output),),
+            lookback=Lookback(stages=(("period",),)),
             source=f"TA-Lib {block_id} ({name})",
         )
     )

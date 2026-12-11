@@ -1,9 +1,15 @@
 """The catalog: every building block's typed contract, exported as catalog.json."""
 
 import json
+import random
 from pathlib import Path
 
+import numpy as np
+import pandas as pd
+import pytest
+
 import volaticloud_indicators as vci
+from volaticloud_indicators import registry
 
 ROOT = Path(__file__).parent.parent
 
@@ -226,3 +232,66 @@ def test_a_categorical_hyperopt_offers_only_the_parameters_options():
             if p["type"] == "select" and p["optimisable"]:
                 assert set(p["hyperopt"]["choices"]) <= set(p["options"]), f"{b['id']}.{p['name']}"
                 assert p["default"] in p["hyperopt"]["choices"], f"{b['id']}.{p['name']}"
+
+
+# Warm-up (VolatiCloud #5081 train F review): a host sizes a strategy's startup
+# candles from each block's declared need, so the declaration is measured
+# against what the block computes, never trusted.
+
+
+def _random_walk(n: int = 3000):
+    rng = np.random.default_rng(5081)
+    close = 100 * np.exp(np.cumsum(rng.normal(0, 0.01, n)))
+    open_ = np.r_[close[0], close[:-1]]
+    return pd.DataFrame(
+        {
+            "date": pd.date_range("2024-01-01", periods=n, freq="1h", tz="UTC"),
+            "open": open_,
+            "high": np.maximum(open_, close) * (1 + rng.uniform(0, 0.01, n)),
+            "low": np.minimum(open_, close) * (1 - rng.uniform(0, 0.01, n)),
+            "close": close,
+            "volume": rng.uniform(100, 1000, n),
+        }
+    )
+
+
+def _period_samples(entry, count: int = 12):
+    """The defaults, each period's bounds, and random values in between."""
+    periods = [p for p in entry.params if p.period]
+    rng = random.Random(f"{entry.id}-5081")
+    samples = [{p.name: int(p.default) for p in periods}]
+    samples += [{p.name: int(p.min) for p in periods}, {p.name: int(p.max) for p in periods}]
+    samples += [{p.name: rng.randint(int(p.min), int(p.max)) for p in periods} for _ in range(count)]
+    return samples if periods else samples[:1]
+
+
+@pytest.mark.parametrize("block_id", [b.entry.id for b in registry.all_blocks() if b.entry.kind == "indicator"])
+def test_a_declared_lookback_is_what_the_block_needs(block_id):
+    """Before its declared lookback a block may still be warming up; from it
+    on, every output has a value. The declaration is never short, and never
+    long by more than a candle a stage (TA-Lib's windows take n - 1) and two, so
+    Ichimoku's need is its widest window plus its shift, not the sum of its
+    three periods."""
+    entry = registry.get(block_id).entry
+    if entry.lookback is None:
+        assert entry.warmup is not None, f"{block_id} declares no history at all"
+        return
+    df = _random_walk()
+    for params in _period_samples(entry):
+        need = entry.lookback.need(params)
+        try:
+            out = vci.compute(df, block_id, params)
+        except Exception:  # noqa: BLE001 - an engine refuses some bounds (2025.10: period 1); nothing to warm up
+            continue
+        valid = out.notna().all(axis=1).to_numpy()
+        assert valid[need:].all(), f"{block_id} {params}: NaN after its declared {need} candles"
+        first = int(valid.argmax())
+        # A stage may count a candle TA-Lib's window does not take, and an
+        # older TA-Lib starts a one-candle signal a candle or two early.
+        slack = len(entry.lookback.stages) + 2
+        assert need - first <= slack, f"{block_id} {params}: declares {need}, has values from candle {first}"
+
+
+def test_a_block_declares_its_history_one_way():
+    for b in _doc()["blocks"]:
+        assert (b["warmup"] is None) != (b["lookback"] is None), b["id"]

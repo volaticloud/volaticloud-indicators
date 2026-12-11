@@ -15,7 +15,7 @@ from candles import load_candles
 
 import volaticloud_indicators as vci
 from volaticloud_indicators import registry
-from volaticloud_indicators.registry import Block, Entry, Output
+from volaticloud_indicators.registry import Block, Entry, Lookback, Output
 
 
 def _rolling_close(df: pd.DataFrame, p: dict) -> pd.DataFrame:
@@ -31,6 +31,7 @@ LEGACY_FIXTURE = Block(
         outputs=(Output("value", ""),),
         legacy=True,
         replaced_by="SMA",
+        lookback=Lookback(candles=3),
     ),
     fn=_rolling_close,
 )

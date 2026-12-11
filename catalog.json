@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "package_version": "0.5.0",
+  "package_version": "0.6.0",
   "blocks": [
     {
       "id": "SMA",
@@ -64,6 +64,14 @@
       "confirmation_delay": null,
       "directions": [],
       "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "period"
+          ]
+        ],
+        "candles": 0
+      },
       "i18n": {
         "name": "buildingBlocks.SMA.name",
         "description": "buildingBlocks.SMA.description",
@@ -139,6 +147,14 @@
       "confirmation_delay": null,
       "directions": [],
       "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "period"
+          ]
+        ],
+        "candles": 0
+      },
       "i18n": {
         "name": "buildingBlocks.EMA.name",
         "description": "buildingBlocks.EMA.description",
@@ -214,6 +230,14 @@
       "confirmation_delay": null,
       "directions": [],
       "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "period"
+          ]
+        ],
+        "candles": 0
+      },
       "i18n": {
         "name": "buildingBlocks.WMA.name",
         "description": "buildingBlocks.WMA.description",
@@ -289,6 +313,17 @@
       "confirmation_delay": null,
       "directions": [],
       "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "period"
+          ],
+          [
+            "period"
+          ]
+        ],
+        "candles": 0
+      },
       "i18n": {
         "name": "buildingBlocks.DEMA.name",
         "description": "buildingBlocks.DEMA.description",
@@ -364,6 +399,20 @@
       "confirmation_delay": null,
       "directions": [],
       "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "period"
+          ],
+          [
+            "period"
+          ],
+          [
+            "period"
+          ]
+        ],
+        "candles": 0
+      },
       "i18n": {
         "name": "buildingBlocks.TEMA.name",
         "description": "buildingBlocks.TEMA.description",
@@ -439,6 +488,14 @@
       "confirmation_delay": null,
       "directions": [],
       "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "period"
+          ]
+        ],
+        "candles": 0
+      },
       "i18n": {
         "name": "buildingBlocks.KAMA.name",
         "description": "buildingBlocks.KAMA.description",
@@ -549,6 +606,18 @@
       "confirmation_delay": null,
       "directions": [],
       "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "fast",
+            "slow"
+          ],
+          [
+            "signal"
+          ]
+        ],
+        "candles": 0
+      },
       "i18n": {
         "name": "buildingBlocks.MACD.name",
         "description": "buildingBlocks.MACD.description",
@@ -631,6 +700,17 @@
       "confirmation_delay": null,
       "directions": [],
       "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "period"
+          ],
+          [
+            "period"
+          ]
+        ],
+        "candles": 0
+      },
       "i18n": {
         "name": "buildingBlocks.ADX.name",
         "description": "buildingBlocks.ADX.description",
@@ -745,6 +825,19 @@
       "confirmation_delay": null,
       "directions": [],
       "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "conv",
+            "base",
+            "span"
+          ],
+          [
+            "base"
+          ]
+        ],
+        "candles": 0
+      },
       "i18n": {
         "name": "buildingBlocks.ICHIMOKU.name",
         "description": "buildingBlocks.ICHIMOKU.description",
@@ -824,6 +917,10 @@
       "confirmation_delay": null,
       "directions": [],
       "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 1
+      },
       "i18n": {
         "name": "buildingBlocks.SAR.name",
         "description": "buildingBlocks.SAR.description",
@@ -905,6 +1002,14 @@
       "confirmation_delay": null,
       "directions": [],
       "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "period"
+          ]
+        ],
+        "candles": 0
+      },
       "i18n": {
         "name": "buildingBlocks.SUPERTREND.name",
         "description": "buildingBlocks.SUPERTREND.description",
@@ -992,6 +1097,14 @@
       "confirmation_delay": null,
       "directions": [],
       "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "period"
+          ]
+        ],
+        "candles": 0
+      },
       "i18n": {
         "name": "buildingBlocks.SUPERTREND_TRAILING.name",
         "description": "buildingBlocks.SUPERTREND_TRAILING.description",
@@ -1041,6 +1154,10 @@
       "confirmation_delay": null,
       "directions": [],
       "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 1
+      },
       "i18n": {
         "name": "buildingBlocks.PIVOT.name",
         "description": "buildingBlocks.PIVOT.description",
@@ -1131,6 +1248,7 @@
         "sessions": 2,
         "param": "anchor"
       },
+      "lookback": null,
       "i18n": {
         "name": "buildingBlocks.PIVOT_SESSION.name",
         "description": "buildingBlocks.PIVOT_SESSION.description",
@@ -1196,6 +1314,14 @@
       "confirmation_delay": null,
       "directions": [],
       "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "period"
+          ]
+        ],
+        "candles": 0
+      },
       "i18n": {
         "name": "buildingBlocks.RSI.name",
         "description": "buildingBlocks.RSI.description",
@@ -1306,6 +1432,20 @@
       "confirmation_delay": null,
       "directions": [],
       "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "k"
+          ],
+          [
+            "smooth"
+          ],
+          [
+            "d"
+          ]
+        ],
+        "candles": 0
+      },
       "i18n": {
         "name": "buildingBlocks.STOCH.name",
         "description": "buildingBlocks.STOCH.description",
@@ -1419,6 +1559,20 @@
       "confirmation_delay": null,
       "directions": [],
       "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "period"
+          ],
+          [
+            "k"
+          ],
+          [
+            "d"
+          ]
+        ],
+        "candles": 0
+      },
       "i18n": {
         "name": "buildingBlocks.STOCH_RSI.name",
         "description": "buildingBlocks.STOCH_RSI.description",
@@ -1478,6 +1632,14 @@
       "confirmation_delay": null,
       "directions": [],
       "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "period"
+          ]
+        ],
+        "candles": 0
+      },
       "i18n": {
         "name": "buildingBlocks.CCI.name",
         "description": "buildingBlocks.CCI.description",
@@ -1537,6 +1699,14 @@
       "confirmation_delay": null,
       "directions": [],
       "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "period"
+          ]
+        ],
+        "candles": 0
+      },
       "i18n": {
         "name": "buildingBlocks.WILLR.name",
         "description": "buildingBlocks.WILLR.description",
@@ -1592,6 +1762,14 @@
       "confirmation_delay": null,
       "directions": [],
       "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "period"
+          ]
+        ],
+        "candles": 0
+      },
       "i18n": {
         "name": "buildingBlocks.MOM.name",
         "description": "buildingBlocks.MOM.description",
@@ -1647,6 +1825,14 @@
       "confirmation_delay": null,
       "directions": [],
       "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "period"
+          ]
+        ],
+        "candles": 0
+      },
       "i18n": {
         "name": "buildingBlocks.ROC.name",
         "description": "buildingBlocks.ROC.description",
@@ -1700,6 +1886,14 @@
       "confirmation_delay": null,
       "directions": [],
       "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "period"
+          ]
+        ],
+        "candles": 0
+      },
       "i18n": {
         "name": "buildingBlocks.ATR.name",
         "description": "buildingBlocks.ATR.description",
@@ -1794,6 +1988,14 @@
       "confirmation_delay": null,
       "directions": [],
       "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "period"
+          ]
+        ],
+        "candles": 0
+      },
       "i18n": {
         "name": "buildingBlocks.BB.name",
         "description": "buildingBlocks.BB.description",
@@ -1925,6 +2127,15 @@
       "confirmation_delay": null,
       "directions": [],
       "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "period",
+            "atr_period"
+          ]
+        ],
+        "candles": 0
+      },
       "i18n": {
         "name": "buildingBlocks.KC.name",
         "description": "buildingBlocks.KC.description",
@@ -1963,6 +2174,10 @@
       "confirmation_delay": null,
       "directions": [],
       "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 0
+      },
       "i18n": {
         "name": "buildingBlocks.OBV.name",
         "description": "buildingBlocks.OBV.description",
@@ -2020,6 +2235,14 @@
       "confirmation_delay": null,
       "directions": [],
       "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "period"
+          ]
+        ],
+        "candles": 0
+      },
       "i18n": {
         "name": "buildingBlocks.MFI.name",
         "description": "buildingBlocks.MFI.description",
@@ -2053,6 +2276,10 @@
       "confirmation_delay": null,
       "directions": [],
       "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 199
+      },
       "i18n": {
         "name": "buildingBlocks.VWAP.name",
         "description": "buildingBlocks.VWAP.description",
@@ -2099,6 +2326,7 @@
         "sessions": 1,
         "param": "anchor"
       },
+      "lookback": null,
       "i18n": {
         "name": "buildingBlocks.VWAP_SESSION.name",
         "description": "buildingBlocks.VWAP_SESSION.description",
@@ -2157,6 +2385,14 @@
       "confirmation_delay": null,
       "directions": [],
       "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "period"
+          ]
+        ],
+        "candles": 0
+      },
       "i18n": {
         "name": "buildingBlocks.CMF.name",
         "description": "buildingBlocks.CMF.description",
@@ -2190,6 +2426,10 @@
       "confirmation_delay": null,
       "directions": [],
       "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 0
+      },
       "i18n": {
         "name": "buildingBlocks.AD.name",
         "description": "buildingBlocks.AD.description",
@@ -2227,6 +2467,10 @@
         "bearish"
       ],
       "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 2
+      },
       "i18n": {
         "name": "buildingBlocks.CDL_ENGULFING.name",
         "description": "buildingBlocks.CDL_ENGULFING.description",
@@ -2263,6 +2507,10 @@
         "bullish"
       ],
       "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 11
+      },
       "i18n": {
         "name": "buildingBlocks.CDL_HAMMER.name",
         "description": "buildingBlocks.CDL_HAMMER.description",
@@ -2299,6 +2547,10 @@
         "bearish"
       ],
       "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 11
+      },
       "i18n": {
         "name": "buildingBlocks.CDL_SHOOTING_STAR.name",
         "description": "buildingBlocks.CDL_SHOOTING_STAR.description",
@@ -2335,6 +2587,10 @@
         "bullish"
       ],
       "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 12
+      },
       "i18n": {
         "name": "buildingBlocks.CDL_MORNING_STAR.name",
         "description": "buildingBlocks.CDL_MORNING_STAR.description",
@@ -2371,6 +2627,10 @@
         "bearish"
       ],
       "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 12
+      },
       "i18n": {
         "name": "buildingBlocks.CDL_EVENING_STAR.name",
         "description": "buildingBlocks.CDL_EVENING_STAR.description",
@@ -2405,6 +2665,10 @@
       "confirmation_delay": null,
       "directions": [],
       "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 10
+      },
       "i18n": {
         "name": "buildingBlocks.CDL_DOJI.name",
         "description": "buildingBlocks.CDL_DOJI.description",
