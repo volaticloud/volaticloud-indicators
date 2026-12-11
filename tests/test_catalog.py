@@ -90,6 +90,8 @@ PRICE_PANE = {
     ("KC", "lower"),
     ("VWAP", "vwap"),
     ("VWAP_SESSION", "vwap"),
+    ("DIVERGENCE", "low"),
+    ("DIVERGENCE", "high"),
 }
 
 # The conventional levels an output is read against.
@@ -173,6 +175,7 @@ PALETTE = [
     "CDL_MORNING_STAR",
     "CDL_EVENING_STAR",
     "CDL_DOJI",
+    "DIVERGENCE",
 ]
 
 

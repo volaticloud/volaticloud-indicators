@@ -95,7 +95,7 @@ def _indicators():
     return [
         b.entry.id
         for b in registry.all_blocks()
-        if b.entry.kind == "indicator"
+        if b.entry.kind != "pattern"
         and b.entry.lookback
         and (PLATFORM_TALIB or b.entry.convergence is not None or b.entry.cumulative)
     ]
@@ -134,7 +134,10 @@ def test_a_block_converges_within_its_declared_convergence(block_id):
 # heavy-tailed first-passage times. Each declares twice the worst seen over 200
 # seeds with dense starts, far over its typical settle, so it is not held to
 # tightness.
-FIXED_WORST_CASE = {"SAR", "SUPERTREND_TRAILING"}
+# DIVERGENCE compares a swing with the one before it, up to max_gap candles
+# back: the history must hold that one, though in market data it is usually
+# much closer.
+FIXED_WORST_CASE = {"SAR", "SUPERTREND_TRAILING", "DIVERGENCE"}
 # A floor a declaration carries for histories these frames do not have: ADX at
 # a short period reads DX at 0 or 100 for long runs on a very calm history (191
 # candles measured at period 2 on the review's 0.05% walk). Tightness is judged

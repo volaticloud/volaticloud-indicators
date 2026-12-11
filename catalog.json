@@ -4638,6 +4638,248 @@
         }
       },
       "source": "TA-Lib CDLDOJI (Nison)"
+    },
+    {
+      "id": "DIVERGENCE",
+      "order": 400,
+      "kind": "market_event",
+      "category": "structure",
+      "params": [
+        {
+          "name": "oscillator",
+          "type": "select",
+          "default": "RSI",
+          "options": [
+            "RSI",
+            "MFI",
+            "CCI",
+            "MOM",
+            "ROC",
+            "WILLR",
+            "CMO"
+          ],
+          "optimisable": true,
+          "hyperopt": {
+            "choices": [
+              "RSI",
+              "MFI",
+              "CCI",
+              "MOM",
+              "ROC",
+              "WILLR",
+              "CMO"
+            ]
+          }
+        },
+        {
+          "name": "osc_period",
+          "type": "int",
+          "default": 14,
+          "min": 2,
+          "max": 100,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              7,
+              28
+            ],
+            "safe_max": [
+              2,
+              100
+            ]
+          }
+        },
+        {
+          "name": "form",
+          "type": "select",
+          "default": "regular",
+          "options": [
+            "regular",
+            "hidden"
+          ],
+          "optimisable": true,
+          "hyperopt": {
+            "choices": [
+              "regular",
+              "hidden"
+            ]
+          }
+        },
+        {
+          "name": "left",
+          "type": "int",
+          "default": 5,
+          "min": 1,
+          "max": 50,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              2,
+              10
+            ],
+            "safe_max": [
+              1,
+              50
+            ]
+          }
+        },
+        {
+          "name": "right",
+          "type": "int",
+          "default": 5,
+          "min": 1,
+          "max": 50,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              2,
+              10
+            ],
+            "safe_max": [
+              1,
+              50
+            ]
+          }
+        },
+        {
+          "name": "max_gap",
+          "type": "int",
+          "default": 60,
+          "min": 5,
+          "max": 500,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              30,
+              120
+            ],
+            "safe_max": [
+              5,
+              500
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own",
+          "role": "signal"
+        },
+        {
+          "key": "low",
+          "field": "low",
+          "range": null,
+          "levels": [],
+          "pane": "price",
+          "role": "level"
+        },
+        {
+          "key": "high",
+          "field": "high",
+          "range": null,
+          "levels": [],
+          "pane": "price",
+          "role": "level"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": {
+        "candles": 0,
+        "param": "right"
+      },
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "osc_period"
+          ],
+          [
+            "left"
+          ],
+          [
+            "right"
+          ]
+        ],
+        "scales": [
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ],
+        "candles": 0
+      },
+      "convergence": {
+        "stages": [
+          [
+            "osc_period"
+          ],
+          [
+            "left"
+          ],
+          [
+            "max_gap"
+          ],
+          [
+            "right"
+          ]
+        ],
+        "scales": [
+          [
+            3
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ],
+        "candles": 0
+      },
+      "cumulative": false,
+      "i18n": {
+        "name": "buildingBlocks.DIVERGENCE.name",
+        "description": "buildingBlocks.DIVERGENCE.description",
+        "params": {
+          "oscillator": "buildingBlocks.DIVERGENCE.params.oscillator",
+          "osc_period": "buildingBlocks.DIVERGENCE.params.osc_period",
+          "form": "buildingBlocks.DIVERGENCE.params.form",
+          "left": "buildingBlocks.DIVERGENCE.params.left",
+          "right": "buildingBlocks.DIVERGENCE.params.right",
+          "max_gap": "buildingBlocks.DIVERGENCE.params.max_gap"
+        },
+        "outputs": {
+          "signal": "buildingBlocks.DIVERGENCE.outputs.signal",
+          "low": "buildingBlocks.DIVERGENCE.outputs.low",
+          "high": "buildingBlocks.DIVERGENCE.outputs.high"
+        }
+      },
+      "source": "Regular and hidden divergence (Murphy 1999, ch. 10; Brown 1999) between consecutive confirmed swing lows or highs (Williams fractals of left and right candles) and TA-Lib's RSI, MFI, CCI, MOM, ROC, WILLR or CMO"
     }
   ]
 }
