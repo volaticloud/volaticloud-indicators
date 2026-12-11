@@ -2249,7 +2249,7 @@
           "name": "fast",
           "type": "int",
           "default": 7,
-          "min": 1,
+          "min": 2,
           "max": 100,
           "period": true,
           "optimisable": true,
@@ -2259,7 +2259,7 @@
               14
             ],
             "safe_max": [
-              1,
+              2,
               100
             ]
           }
@@ -2268,7 +2268,7 @@
           "name": "medium",
           "type": "int",
           "default": 14,
-          "min": 1,
+          "min": 2,
           "max": 100,
           "period": true,
           "optimisable": true,
@@ -2278,7 +2278,7 @@
               28
             ],
             "safe_max": [
-              1,
+              2,
               100
             ]
           }
@@ -2287,7 +2287,7 @@
           "name": "slow",
           "type": "int",
           "default": 28,
-          "min": 1,
+          "min": 2,
           "max": 200,
           "period": true,
           "optimisable": true,
@@ -2297,7 +2297,7 @@
               56
             ],
             "safe_max": [
-              1,
+              2,
               200
             ]
           }
@@ -2346,7 +2346,7 @@
           "ultosc": "buildingBlocks.ULTOSC.outputs.ultosc"
         }
       },
-      "source": "TA-Lib ULTOSC (Larry Williams' Ultimate Oscillator, 1985)"
+      "source": "TA-Lib ULTOSC (Larry Williams' Ultimate Oscillator, 1985); TA-Lib sorts the three windows, so the shortest is weighted 4 and the longest 1 whatever order they are given in"
     },
     {
       "id": "PPO",
@@ -2471,7 +2471,7 @@
           "histogram": "buildingBlocks.PPO.outputs.histogram"
         }
       },
-      "source": "TA-Lib PPO over exponential averages and an EMA signal line (Appel's MACD as a percentage of the slow average, as TradingView draws it)"
+      "source": "TA-Lib PPO over exponential averages, with an EMA signal line and histogram: Appel's MACD as a percentage of the slow average, as StockCharts defines it. TA-Lib takes the shorter period as the fast one whatever order they are given in"
     },
     {
       "id": "CMO",

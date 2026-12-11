@@ -82,7 +82,7 @@ def test_the_ultimate_oscillator_entry():
 
 @pytest.mark.parametrize(("fast", "slow", "signal"), [(12, 26, 9), (5, 35, 5)])
 def test_the_percentage_price_oscillator_is_the_ema_gap_in_percent(fast, slow, signal):
-    """Appel's oscillator as a percentage, as TradingView draws it: the gap
+    """Appel's oscillator as a percentage, as StockCharts defines it: the gap
     between a fast and a slow EMA as a percent of the slow one, an EMA of it
     as the signal line, and their difference as the histogram."""
     df = _frame()
@@ -165,3 +165,32 @@ def test_wave_1b_blocks_are_momentum_and_run_on_the_floor_engine(block_id):
     b = _entry(block_id)
     assert b["category"] == "momentum" and b["kind"] == "indicator"
     assert b["source"] and b["min_engine"] == "2025.10"
+
+
+def test_cmo_by_hand():
+    """Closes 10, 11, 10.5, 12, 12 and a window of 3 changes, worked by hand.
+    Candle 3: changes +1, -0.5, +1.5, so gains 2.5 and losses 0.5, and CMO is
+    100 * (2.5 - 0.5) / 3.0. Candle 4: changes -0.5, +1.5, 0, so gains 1.5 and
+    losses 0.5, and CMO is 100 * 1.0 / 2.0 = 50."""
+    df = _frame(5)
+    df["close"] = [10.0, 11.0, 10.5, 12.0, 12.0]
+    got = vci.compute(df, "CMO", {"period": 3})["cmo"].to_numpy()
+    assert np.isnan(got[:3]).all()
+    assert got[3] == pytest.approx(100 * 2.0 / 3.0)
+    assert got[4] == pytest.approx(50.0)
+
+
+@pytest.mark.parametrize(
+    ("block_id", "given", "sorted_"),
+    [
+        ("ULTOSC", {"fast": 28, "medium": 14, "slow": 7}, {"fast": 7, "medium": 14, "slow": 28}),
+        ("PPO", {"fast": 30, "slow": 10}, {"fast": 10, "slow": 30}),
+    ],
+)
+def test_windows_given_out_of_order_compute_as_ordered(block_id, given, sorted_):
+    """TA-Lib orders the windows itself; the source says so, and a strategy
+    that stores them out of order computes the ordered block."""
+    df = _frame()
+    a = vci.compute(df, block_id, given)
+    b = vci.compute(df, block_id, sorted_)
+    pd.testing.assert_frame_equal(a, b)
