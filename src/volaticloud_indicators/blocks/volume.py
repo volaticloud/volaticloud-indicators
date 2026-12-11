@@ -123,9 +123,13 @@ def ad(df: pd.DataFrame, p: dict) -> pd.DataFrame:
         lookback=Lookback(stages=(("fast", "slow"),)),
         source=(
             "TA-Lib ADOSC (Chaikin oscillator): the fast minus the slow EMA of the accumulation/"
-            "distribution line, each seeded with the line's first value"
+            "distribution line, each seeded with the line's first value. The shorter period is the fast "
+            "one whatever order they are given in: TA-Lib subtracts as given, so a swap would flip the sign"
         ),
     )
 )
 def chaikin_oscillator(df: pd.DataFrame, p: dict) -> pd.DataFrame:
-    return pd.DataFrame({"adosc": ta.ADOSC(df, fastperiod=p["fast"], slowperiod=p["slow"])}, index=df.index)
+    # Hyperopt samples fast and slow from overlapping ranges; ordered here so
+    # a sample with fast > slow never computes the oscillator upside down.
+    fast, slow = sorted((p["fast"], p["slow"]))
+    return pd.DataFrame({"adosc": ta.ADOSC(df, fastperiod=fast, slowperiod=slow)}, index=df.index)

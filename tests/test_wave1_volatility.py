@@ -117,11 +117,17 @@ def test_zscore_is_the_distance_from_the_mean_in_standard_deviations(n):
     np.testing.assert_allclose(got, want, rtol=1e-6, atol=1e-9, equal_nan=True)
 
 
-def test_zscore_reads_zero_where_the_window_is_flat():
+@pytest.mark.parametrize("price", [0.1, 0.3, 123.456, 3862.76, 94424.26])
+@pytest.mark.parametrize("n", [3, 7, 20])
+def test_a_flat_window_reads_zero(price, n):
+    """The mean of n equal values is often an ulp off the value (0.1 * 3 / 3
+    is not 0.1), so a deviation computed from it reads 1e-12 and a z-score
+    +-1. A flat window reads exactly 0 for both."""
     df = _frame(60)
-    df.loc[30:, "close"] = 100.0
-    got = vci.compute(df, "ZSCORE", {"period": 5})["zscore"]
-    assert (got.iloc[35:] == 0).all()
+    df.loc[30:, "close"] = price
+    flat = slice(30 + n - 1, None)
+    assert (vci.compute(df, "STDDEV", {"period": n})["stddev"].iloc[flat] == 0).all()
+    assert (vci.compute(df, "ZSCORE", {"period": n})["zscore"].iloc[flat] == 0).all()
 
 
 # --- the entries -------------------------------------------------------------------
@@ -141,3 +147,12 @@ def test_wave_1c_entries(block_id, category, outputs):
     assert b["kind"] == "indicator" and b["category"] == category
     assert [(o["key"], o["field"], o["range"], o["levels"]) for o in b["outputs"]] == outputs
     assert b["source"] and b["min_engine"] == "2025.10"
+
+
+def test_the_chaikin_oscillator_takes_the_shorter_period_as_the_fast_one():
+    """TA-Lib subtracts the averages as given, so slow < fast would flip the
+    sign; hyperopt samples them from overlapping ranges."""
+    df = _frame()
+    a = vci.compute(df, "ADOSC", {"fast": 10, "slow": 3})
+    b = vci.compute(df, "ADOSC", {"fast": 3, "slow": 10})
+    pd.testing.assert_frame_equal(a, b)
