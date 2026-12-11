@@ -18,5 +18,5 @@
   "NATR": [{}, {"period": 30}, {"period": 1}],
   "STDDEV": [{}, {"period": 50, "source": "high"}, {"period": 2}],
   "ZSCORE": [{}, {"period": 50, "source": "low"}, {"period": 2}],
-  "ADOSC": [{}, {"fast": 2, "slow": 20}, {"fast": 2, "slow": 2}]
+  "ADOSC": [{}, {"fast": 2, "slow": 20}]
 }

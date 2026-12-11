@@ -2717,7 +2717,7 @@
             "period"
           ]
         ],
-        "candles": 1
+        "candles": 0
       },
       "i18n": {
         "name": "buildingBlocks.NATR.name",
@@ -3516,7 +3516,7 @@
           "adosc": "buildingBlocks.ADOSC.outputs.adosc"
         }
       },
-      "source": "TA-Lib ADOSC (Chaikin oscillator): the fast minus the slow EMA of the accumulation/distribution line, each seeded with the line's first value"
+      "source": "TA-Lib ADOSC (Chaikin oscillator): the fast minus the slow EMA of the accumulation/distribution line, each seeded with the line's first value. The shorter period is the fast one whatever order they are given in: TA-Lib subtracts as given, so a swap would flip the sign"
     },
     {
       "id": "CDL_ENGULFING",

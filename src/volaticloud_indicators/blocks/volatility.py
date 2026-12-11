@@ -95,8 +95,7 @@ def keltner(df: pd.DataFrame, p: dict) -> pd.DataFrame:
         category="volatility",
         params=(period("period", 14, 1, 100),),
         outputs=(Output("natr", ""),),
-        # Wilder's average reads the candle before its first true range.
-        lookback=Lookback(stages=(("period",),), candles=1),
+        lookback=Lookback(stages=(("period",),)),
         source="TA-Lib NATR: Wilder's average true range as a percent of the close",
     )
 )
@@ -132,8 +131,10 @@ def _rolling_mean_std(x: pd.Series, n: int) -> tuple[np.ndarray, np.ndarray]:
     Running sums (TA-Lib's STDDEV) and online updates (pandas' rolling std)
     both lose digits where the values are large and close together, BTC near
     94,000 two cents apart, and lose different digits on x86 and arm. A
-    window holding a missing value has none; a flat window reads exactly 0.
-    Rows are taken in chunks so memory stays at about _CHUNK * n values."""
+    window holding a missing value has none. A flat window (every value the
+    same) reads exactly 0: its mean, a sum divided, can sit an ulp off the
+    value, and the deviation from it would read 1e-12 and a z-score +-1.
+    Rows are taken in chunks so memory stays at a few _CHUNK * n values."""
     v = x.to_numpy(dtype=float)
     mean = np.full(len(v), np.nan)
     std = np.full(len(v), np.nan)
@@ -143,13 +144,15 @@ def _rolling_mean_std(x: pd.Series, n: int) -> tuple[np.ndarray, np.ndarray]:
             w = windows[start : start + _CHUNK]
             m = w.mean(axis=1, keepdims=True)
             dev = w - m
+            flat = w.max(axis=1) == w.min(axis=1)
             at = slice(start + n - 1, start + n - 1 + len(w))
-            mean[at] = m[:, 0]
-            std[at] = np.sqrt((dev * dev).mean(axis=1))
+            mean[at] = np.where(flat, w[:, 0], m[:, 0])
+            std[at] = np.where(flat, 0.0, np.sqrt((dev * dev).mean(axis=1)))
     return mean, std
 
 
-# Rows per chunk of _rolling_mean_std: 2048 windows of 500 values is 8 MB.
+# Rows per chunk of _rolling_mean_std: 2048 windows of 500 values is 8 MB
+# per temporary (the deviations and their squares), about 16 MB at the peak.
 _CHUNK = 2048
 
 
@@ -169,8 +172,9 @@ _CHUNK = 2048
     )
 )
 def zscore(df: pd.DataFrame, p: dict) -> pd.DataFrame:
-    x = df[p["source"]].to_numpy(dtype=float)
-    mean, std = _rolling_mean_std(df[p["source"]], p["period"])
+    source = df[p["source"]]
+    x = source.to_numpy(dtype=float)
+    mean, std = _rolling_mean_std(source, p["period"])
     # A flat window reads 0: the source sits on its mean.
     with np.errstate(divide="ignore", invalid="ignore"):
         z = np.where(std == 0, 0.0, (x - mean) / std)
