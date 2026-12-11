@@ -56,3 +56,28 @@ def convergence_samples(entry):
                 if option != q.default:
                     yield {**defaults, q.name: option}
                     yield {**slowest, q.name: option}
+
+
+def mid_grid(entry, count=30, seed=0):
+    """count random samples inside the grid (#16 review, final round): a
+    declaration fitted at the corners may be short between them, where two
+    stages' periods meet unevenly. An int is drawn log-uniformly (a period's
+    effect is relative), a float uniformly; the declarations' chooser, if
+    any, takes each option in turn. Seeded, so a failure reproduces."""
+    import random
+
+    rng = random.Random(f"{entry.id}-{seed}")
+    numeric = [p for p in entry.params if p.type in ("int", "float") and p.min is not None and p.max is not None]
+    chooser = next((lb.param for lb in (entry.lookback, entry.convergence) if lb and lb.param), None)
+    options = next(p for p in entry.params if p.name == chooser).options if chooser else (None,)
+    for i in range(count):
+        params = {}
+        for p in numeric:
+            if p.type == "int":
+                lo, hi = max(int(p.min), 1), int(p.max)
+                params[p.name] = max(int(p.min), min(hi, round(lo * (hi / lo) ** rng.random())))
+            else:
+                params[p.name] = float(p.min) + (float(p.max) - float(p.min)) * rng.random()
+        if chooser:
+            params[chooser] = options[i % len(options)]
+        yield params

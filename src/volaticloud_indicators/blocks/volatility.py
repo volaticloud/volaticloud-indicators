@@ -18,7 +18,7 @@ from ._params import factor, period, source
         params=(period("period", 14, 1, 100),),
         outputs=(Output("atr", ""),),
         lookback=Lookback(stages=(("period",),)),
-        convergence=Lookback(stages=(("period",),), scales=((16,),)),
+        convergence=Lookback(stages=(("period",),), scales=((17,),)),
         source="TA-Lib ATR (Wilder's average true range)",
     )
 )
@@ -98,8 +98,9 @@ def keltner(df: pd.DataFrame, p: dict) -> pd.DataFrame:
         params=(period("period", 14, 1, 100),),
         outputs=(Output("natr", ""),),
         lookback=Lookback(stages=(("period",),)),
-        # Wilder's ATR over the close: it settles as the ATR does (measured).
-        convergence=Lookback(stages=(("period",),), scales=((16,),)),
+        # Wilder's ATR over the close: it settles as the ATR does, a little
+        # later where the close moves (measured), so with its own headroom.
+        convergence=Lookback(stages=(("period",),), scales=((18,),)),
         source=(
             "TA-Lib NATR: Wilder's average true range as a percent of the close. At period 1 the "
             "average is the true range itself, 100 * TRANGE / close: TA-Lib's NATR returns the raw "

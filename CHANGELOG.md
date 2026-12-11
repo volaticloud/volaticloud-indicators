@@ -29,26 +29,29 @@ schema-3 reader: `confirmation_delay` was a number and is an object.
 - `convergence`: for a recursive block, the candles after which its value no
   longer depends on where the loaded history starts, within 1e-6 of the
   output's size and exactly for a direction. Same shape as `lookback`, whose
-  stages gain `scales` (an EMA of n settles after up to 10n). MA declares one
+  stages gain `scales` (an EMA of n settles after up to 11n). MA declares one
   per type. `cumulative` marks OBV and A/D: their level never converges.
 - `warmup.measure_convergence` measures it, with a noise floor per output
   (1e-9 of the price scale on the price pane, of the output's own size on
   its own), and compares a level from the first event after the rest has
   converged. The tests hold every declaration at every numeric parameter's
   minimum, default and maximum jointly, on ten frames (BTC/USDT 1h and random
-  walks calm to wild, flat and trending): never short, and at most twice the
-  need plus 100. KAMA, whose settling is concave in its period, declares the
-  safe line, 11n + 100.
-- Measured declarations: EMA 10n, DEMA 12n, TEMA 13n, T3 15n; RSI 15n; ATR
-  and NATR 16n; ADX 19n; STOCH_RSI 16 RSI periods; MACD and PPO 11 x the
-  slower average + 8 x the signal (a slow signal settles on its own); TRIX
-  11n; KC 10 x its period and 16 x its ATR period; the Supertrend bands 16n;
-  ADOSC 9 x the slower average.
+  walks calm to wild, flat and trending), and at 30 random mid-grid settings
+  per block on twenty more walks: never short, and at most twice the need
+  plus 100. KAMA, whose settling is concave in its period, declares the safe
+  line, 16n + 120.
+- Measured declarations, each about 20% over the worst measured across the
+  tests and a 60-walk stress: EMA 11n, DEMA 12n, TEMA 14n, T3 15n; RSI 17n;
+  ATR 17n, NATR 18n; ADX 21n + 200; STOCH_RSI 22 RSI periods; MACD and PPO
+  13 x the slower average + 10 x the signal, PPO's signal 8 (a slow signal
+  settles on its own); TRIX 15n; KC 10 x its period and 16 x its ATR
+  period; the Supertrend bands 18n; ADOSC 11 x the slower average.
 - No formula bounds SAR (it settles at a reversal) or the trailing
   Supertrend (its line holds until it flips, rarely at a wide multiplier):
-  each declares an empirical worst case over its parameters, SAR 1000
-  candles (865 measured) and Supertrend 8n + 800 (730 measured at period 10,
-  multiplier 10).
+  each settle time is a heavy-tailed first-passage time, so each declares a
+  **percentile, not a bound**, twice the worst seen over 200 seeds with dense
+  starts: SAR 3400 candles (1696 worst) and Supertrend 16n + 2400 (1276 worst
+  at period 10, 1907 at period 100). A rarer history can settle later.
 - `lookback` keeps meaning the first value: a host must load it, and loads the
   convergence where the exchange has that much history.
 - No block computes anything differently.

@@ -95,19 +95,22 @@ block:
   no longer depends on where the loaded history starts, within 1e-6 of the
   output's typical size (`warmup.TOLERANCE`), and exactly for an output of
   whole numbers (a direction). An EMA has a value after its period but
-  settles only after up to 10 periods, Wilder's RSI and ATR after up to 16;
+  settles only after up to 11 periods, Wilder's RSI and ATR after up to 17;
   a live bot with short history and a backtest with long history disagree
   until then. Same shape as `lookback`, whose stages may carry `scales`, a
-  multiplier per period (EMA: 10). `null` for a block that has converged at
+  multiplier per period (EMA: 11). `null` for a block that has converged at
   its lookback (a window: SMA, Bollinger Bands). A host must load the
   `lookback`, and loads the convergence where the exchange has that much
   history. `warmup.measure_convergence` measures it. The tests hold every
   declaration to it at every numeric parameter's minimum, default and maximum
   jointly, on ten frames (BTC/USDT and random walks calm to wild, flat and
-  trending): never short, and never more than twice the need plus 100. SAR
-  and the trailing Supertrend settle at a reversal, which no formula bounds:
-  they declare an empirical worst case (SAR 1000 candles, Supertrend 8 periods
-  plus 800). `cumulative` marks a running total (OBV, A/D): its level depends
+  trending), and at 30 random mid-grid settings on twenty more walks: never
+  short, and never more than twice the need plus 100. A formula declares
+  about 20% over the worst measured. SAR and the trailing Supertrend settle at
+  a reversal, a heavy-tailed first-passage time no formula bounds: their
+  declaration is a **percentile, not a bound**, twice the worst seen over 200
+  seeds with dense starts (SAR 3400 candles, Supertrend 16 periods plus 2400),
+  and a rarer history can settle later. `cumulative` marks a running total (OBV, A/D): its level depends
   on the first candle loaded whatever the history, and only its changes
   converge;
 - for patterns and market events, the `directions` their one `signal` output

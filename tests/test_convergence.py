@@ -16,7 +16,7 @@ import pandas as pd
 import pytest
 import talib
 from candles import load_candles
-from samples import convergence_samples
+from samples import convergence_samples, mid_grid
 
 import volaticloud_indicators as vci
 from volaticloud_indicators import registry
@@ -63,6 +63,20 @@ FRAMES = {
 }
 
 
+# Twenty more walks (#16 review, final round), each measured with random
+# mid-grid parameters: corners bound the parameter space but not every point
+# in it, and one frame per sample keeps the run short. Seeds, volatility and
+# drift vary together; starts are dense enough to catch a late settle.
+MID_FRAMES = [
+    (
+        _random_walk(9000, 600 + i, (0.002, 0.005, 0.01, 0.03)[i % 4], (0.0, 0.0003, -0.0003, 0.0, 0.0)[i % 5]),
+        (7, 111, 333, 777, 1500),
+    )
+    for i in range(20)
+]
+MID_SAMPLES = 30
+
+
 # Convergence is measured on the platform engine, Freqtrade 2026.11 (TA-Lib
 # 0.8), for every block: one that declares none must have converged at its
 # lookback. On TA-Lib 0.6 (2025.10) only the recursive blocks, those that
@@ -89,7 +103,9 @@ def _indicators():
 
 @functools.cache
 def measured(block_id):
-    """(params, frame, measured convergence, declared) at every corner on every frame."""
+    """(params, frame, measured convergence, declared) at every corner on
+    every frame, and at MID_SAMPLES random mid-grid settings, each on one of
+    MID_FRAMES."""
     block = registry.get(block_id)
     entry = block.entry
     rows = []
@@ -98,6 +114,10 @@ def measured(block_id):
         for name, (df, starts) in FRAMES.items():
             got = measure_convergence(block, df, params, starts, diff=entry.cumulative)
             rows.append((params, name, got, declared))
+    for i, params in enumerate(filter(_computable, mid_grid(entry, MID_SAMPLES))):
+        df, starts = MID_FRAMES[i % len(MID_FRAMES)]
+        got = measure_convergence(block, df, params, starts, diff=entry.cumulative)
+        rows.append((params, f"mid-{i % len(MID_FRAMES)}", got, entry.converged_need(params)))
     return rows
 
 
@@ -109,12 +129,17 @@ def test_a_block_converges_within_its_declared_convergence(block_id):
         assert got <= declared, f"{block_id} {params} on {name}: converges at {got}, declares {declared}"
 
 
-# Convergence no formula bounds, declared as an empirical worst case: SAR
-# settles at a trend reversal (about 30 candles at its defaults, up to 865 at
-# its slowest settings), and the trailing Supertrend holds its line until it
-# flips, which a wide multiplier does rarely. Each declares its worst case for
-# every setting, so it is not held to tightness.
+# Convergence no formula bounds, declared as a percentile, not a bound: SAR
+# settles at a trend reversal and the trailing Supertrend when its line flips,
+# heavy-tailed first-passage times. Each declares twice the worst seen over 200
+# seeds with dense starts, far over its typical settle, so it is not held to
+# tightness.
 FIXED_WORST_CASE = {"SAR", "SUPERTREND_TRAILING"}
+# A floor a declaration carries for histories these frames do not have: ADX at
+# a short period reads DX at 0 or 100 for long runs on a very calm history (191
+# candles measured at period 2 on the review's 0.05% walk). Tightness is judged
+# without it.
+FLOOR = {"ADX": 200}
 # KAMA's settling grows ever more slowly with its period (measured: about 15
 # periods at 20, under 4 at 500), so no linear declaration is both safe at 20
 # and tight at 500: it declares the safe line.
@@ -127,7 +152,10 @@ def test_a_declared_convergence_is_not_wasteful(block_id):
     is at most twice the measured need, plus 100 candles."""
     entry = registry.get(block_id).entry
     worst = {}
-    for params, _, got, declared in measured(block_id):
+    for params, name, got, declared in measured(block_id):
+        if name.startswith("mid-"):
+            # Measured on one frame each, so no worst case to judge waste by.
+            continue
         key = tuple(sorted(params.items()))
         worst[key] = (params, max(got, worst.get(key, (None, 0, 0))[1]), declared)
     for params, got, declared in worst.values():
@@ -137,7 +165,9 @@ def test_a_declared_convergence_is_not_wasteful(block_id):
             continue
         if CONCAVE in (block_id, params.get("type")):
             continue
-        assert declared <= 2 * got + 100, f"{block_id} {params}: declares {declared}, converges at {got}"
+        assert declared - FLOOR.get(block_id, 0) <= 2 * got + 100, (
+            f"{block_id} {params}: declares {declared}, converges at {got}"
+        )
 
 
 def test_a_cumulative_block_converges_only_in_its_changes():
