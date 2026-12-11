@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.5.0
+
+Candle Patterns and the contract every Pattern and Market event keeps
+(VolatiCloud #5104).
+
+- Six candle Patterns from TA-Lib's candlestick recognition, each one output,
+  `signal`: +1 on the candle that completes a bullish form, -1 a bearish one,
+  0 elsewhere. `CDL_ENGULFING` (bullish and bearish), `CDL_HAMMER` and
+  `CDL_MORNING_STAR` (bullish), `CDL_SHOOTING_STAR` and `CDL_EVENING_STAR`
+  (bearish), and `CDL_DOJI`, which has no direction and reads +1 where it is
+  detected.
+- The catalog carries each entry's `directions` (empty for an indicator).
+- The registry holds each kind to its contract: a Pattern is one bare
+  `signal` output with range (-1, 1); a Market event declares its
+  `confirmation_delay` and has a `signal`, its other outputs being the levels
+  a condition may compare prices with; an indicator has neither directions
+  nor a delay.
+- The candle sets never complete a morning or evening star, so their
+  look-ahead is also proven on a hand-built frame where every pattern fires.
+
 ## 0.4.0
 
 Wave 0: the three original blocks that computed the wrong thing get corrections

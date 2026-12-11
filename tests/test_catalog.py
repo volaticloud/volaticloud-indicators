@@ -103,7 +103,8 @@ LEVELS = {
 }
 
 # The order the builder's palette has always listed the original blocks in,
-# each wave 0 correction right after the legacy block it replaces.
+# each wave 0 correction right after the legacy block it replaces, then the
+# candle Patterns.
 PALETTE = [
     "SMA",
     "EMA",
@@ -135,6 +136,12 @@ PALETTE = [
     "VWAP_SESSION",
     "CMF",
     "AD",
+    "CDL_ENGULFING",
+    "CDL_HAMMER",
+    "CDL_SHOOTING_STAR",
+    "CDL_MORNING_STAR",
+    "CDL_EVENING_STAR",
+    "CDL_DOJI",
 ]
 
 

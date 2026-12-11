@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "package_version": "0.4.0",
+  "package_version": "0.5.0",
   "blocks": [
     {
       "id": "SMA",
@@ -62,6 +62,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "directions": [],
       "warmup": null,
       "i18n": {
         "name": "buildingBlocks.SMA.name",
@@ -136,6 +137,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "directions": [],
       "warmup": null,
       "i18n": {
         "name": "buildingBlocks.EMA.name",
@@ -210,6 +212,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "directions": [],
       "warmup": null,
       "i18n": {
         "name": "buildingBlocks.WMA.name",
@@ -284,6 +287,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "directions": [],
       "warmup": null,
       "i18n": {
         "name": "buildingBlocks.DEMA.name",
@@ -358,6 +362,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "directions": [],
       "warmup": null,
       "i18n": {
         "name": "buildingBlocks.TEMA.name",
@@ -432,6 +437,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "directions": [],
       "warmup": null,
       "i18n": {
         "name": "buildingBlocks.KAMA.name",
@@ -541,6 +547,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "directions": [],
       "warmup": null,
       "i18n": {
         "name": "buildingBlocks.MACD.name",
@@ -622,6 +629,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "directions": [],
       "warmup": null,
       "i18n": {
         "name": "buildingBlocks.ADX.name",
@@ -735,6 +743,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "directions": [],
       "warmup": null,
       "i18n": {
         "name": "buildingBlocks.ICHIMOKU.name",
@@ -813,6 +822,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "directions": [],
       "warmup": null,
       "i18n": {
         "name": "buildingBlocks.SAR.name",
@@ -893,6 +903,7 @@
       "legacy": true,
       "replaced_by": "SUPERTREND_TRAILING",
       "confirmation_delay": null,
+      "directions": [],
       "warmup": null,
       "i18n": {
         "name": "buildingBlocks.SUPERTREND.name",
@@ -979,6 +990,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "directions": [],
       "warmup": null,
       "i18n": {
         "name": "buildingBlocks.SUPERTREND_TRAILING.name",
@@ -1027,6 +1039,7 @@
       "legacy": true,
       "replaced_by": "PIVOT_SESSION",
       "confirmation_delay": null,
+      "directions": [],
       "warmup": null,
       "i18n": {
         "name": "buildingBlocks.PIVOT.name",
@@ -1113,6 +1126,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "directions": [],
       "warmup": {
         "sessions": 2,
         "param": "anchor"
@@ -1180,6 +1194,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "directions": [],
       "warmup": null,
       "i18n": {
         "name": "buildingBlocks.RSI.name",
@@ -1289,6 +1304,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "directions": [],
       "warmup": null,
       "i18n": {
         "name": "buildingBlocks.STOCH.name",
@@ -1401,6 +1417,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "directions": [],
       "warmup": null,
       "i18n": {
         "name": "buildingBlocks.STOCH_RSI.name",
@@ -1459,6 +1476,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "directions": [],
       "warmup": null,
       "i18n": {
         "name": "buildingBlocks.CCI.name",
@@ -1517,6 +1535,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "directions": [],
       "warmup": null,
       "i18n": {
         "name": "buildingBlocks.WILLR.name",
@@ -1571,6 +1590,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "directions": [],
       "warmup": null,
       "i18n": {
         "name": "buildingBlocks.MOM.name",
@@ -1625,6 +1645,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "directions": [],
       "warmup": null,
       "i18n": {
         "name": "buildingBlocks.ROC.name",
@@ -1677,6 +1698,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "directions": [],
       "warmup": null,
       "i18n": {
         "name": "buildingBlocks.ATR.name",
@@ -1770,6 +1792,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "directions": [],
       "warmup": null,
       "i18n": {
         "name": "buildingBlocks.BB.name",
@@ -1900,6 +1923,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "directions": [],
       "warmup": null,
       "i18n": {
         "name": "buildingBlocks.KC.name",
@@ -1937,6 +1961,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "directions": [],
       "warmup": null,
       "i18n": {
         "name": "buildingBlocks.OBV.name",
@@ -1993,6 +2018,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "directions": [],
       "warmup": null,
       "i18n": {
         "name": "buildingBlocks.MFI.name",
@@ -2025,6 +2051,7 @@
       "legacy": true,
       "replaced_by": "VWAP_SESSION",
       "confirmation_delay": null,
+      "directions": [],
       "warmup": null,
       "i18n": {
         "name": "buildingBlocks.VWAP.name",
@@ -2067,6 +2094,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "directions": [],
       "warmup": {
         "sessions": 1,
         "param": "anchor"
@@ -2127,6 +2155,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "directions": [],
       "warmup": null,
       "i18n": {
         "name": "buildingBlocks.CMF.name",
@@ -2159,6 +2188,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "directions": [],
       "warmup": null,
       "i18n": {
         "name": "buildingBlocks.AD.name",
@@ -2169,6 +2199,221 @@
         }
       },
       "source": "TA-Lib AD (Chaikin accumulation/distribution line)"
+    },
+    {
+      "id": "CDL_ENGULFING",
+      "order": 300,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
+      "warmup": null,
+      "i18n": {
+        "name": "buildingBlocks.CDL_ENGULFING.name",
+        "description": "buildingBlocks.CDL_ENGULFING.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_ENGULFING.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLENGULFING (Nison)"
+    },
+    {
+      "id": "CDL_HAMMER",
+      "order": 310,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish"
+      ],
+      "warmup": null,
+      "i18n": {
+        "name": "buildingBlocks.CDL_HAMMER.name",
+        "description": "buildingBlocks.CDL_HAMMER.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_HAMMER.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLHAMMER (Nison)"
+    },
+    {
+      "id": "CDL_SHOOTING_STAR",
+      "order": 320,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bearish"
+      ],
+      "warmup": null,
+      "i18n": {
+        "name": "buildingBlocks.CDL_SHOOTING_STAR.name",
+        "description": "buildingBlocks.CDL_SHOOTING_STAR.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_SHOOTING_STAR.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLSHOOTINGSTAR (Nison)"
+    },
+    {
+      "id": "CDL_MORNING_STAR",
+      "order": 330,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish"
+      ],
+      "warmup": null,
+      "i18n": {
+        "name": "buildingBlocks.CDL_MORNING_STAR.name",
+        "description": "buildingBlocks.CDL_MORNING_STAR.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_MORNING_STAR.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLMORNINGSTAR, penetration 0.3 (Nison)"
+    },
+    {
+      "id": "CDL_EVENING_STAR",
+      "order": 340,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bearish"
+      ],
+      "warmup": null,
+      "i18n": {
+        "name": "buildingBlocks.CDL_EVENING_STAR.name",
+        "description": "buildingBlocks.CDL_EVENING_STAR.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_EVENING_STAR.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLEVENINGSTAR, penetration 0.3 (Nison)"
+    },
+    {
+      "id": "CDL_DOJI",
+      "order": 350,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [],
+      "warmup": null,
+      "i18n": {
+        "name": "buildingBlocks.CDL_DOJI.name",
+        "description": "buildingBlocks.CDL_DOJI.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_DOJI.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLDOJI (Nison)"
     }
   ]
 }

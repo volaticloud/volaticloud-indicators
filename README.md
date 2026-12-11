@@ -2,7 +2,7 @@
 
 Building blocks for [Freqtrade](https://www.freqtrade.io) strategies. Today that
 is 30 technical indicators, 3 of them legacy (frozen, each replaced by a
-correction); candle patterns and market events are planned. Every block is
+correction), and 6 candle patterns; market events are planned. Every block is
 called the same way, and every block is tested for look-ahead.
 
 ```python
@@ -75,7 +75,15 @@ block:
 - for legacy blocks, the id of the replacement;
 - for session-anchored blocks, their `warmup`: how many whole sessions of the
   length their anchor parameter chooses (a UTC day, a week from Monday, or a
-  month, counted as 31 days) must be loaded before their first value.
+  month, counted as 31 days) must be loaded before their first value;
+- for patterns and market events, the `directions` their one `signal` output
+  fires in. `signal` is +1 on a candle where a bullish form completes, -1
+  where a bearish one does, and 0 elsewhere; a pattern with no direction
+  (Doji) reads +1 where it is detected. A pattern is detected, never compared
+  as a number;
+- for market events, their `confirmation_delay`, the candles between the
+  event and the candle that confirms it (and on which `signal` fires), and
+  their referenceable levels: every output other than `signal`.
 
 The committed `catalog.json` is checked against the export in CI.
 

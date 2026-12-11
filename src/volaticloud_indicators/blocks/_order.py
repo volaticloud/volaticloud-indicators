@@ -36,4 +36,11 @@ ORDER = {
     "VWAP_SESSION": 255,
     "CMF": 260,
     "AD": 270,
+    # Candle Patterns (#5104 in the monorepo).
+    "CDL_ENGULFING": 300,
+    "CDL_HAMMER": 310,
+    "CDL_SHOOTING_STAR": 320,
+    "CDL_MORNING_STAR": 330,
+    "CDL_EVENING_STAR": 340,
+    "CDL_DOJI": 350,
 }

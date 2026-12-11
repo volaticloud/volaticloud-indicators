@@ -1,5 +1,11 @@
 {
   "SUPERTREND_TRAILING": [{}, {"period": 7, "multiplier": 2.0}, {"period": 1, "multiplier": 0.5}],
   "VWAP_SESSION": [{}, {"anchor": "week"}, {"anchor": "month"}],
-  "PIVOT_SESSION": [{}, {"anchor": "week"}, {"anchor": "month"}]
+  "PIVOT_SESSION": [{}, {"anchor": "week"}, {"anchor": "month"}],
+  "CDL_ENGULFING": [{}],
+  "CDL_HAMMER": [{}],
+  "CDL_SHOOTING_STAR": [{}],
+  "CDL_MORNING_STAR": [{}],
+  "CDL_EVENING_STAR": [{}],
+  "CDL_DOJI": [{}]
 }

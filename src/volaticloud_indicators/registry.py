@@ -17,6 +17,11 @@ import pandas as pd
 Kind = Literal["indicator", "pattern", "market_event"]
 ParamType = Literal["int", "float", "select"]
 Pane = Literal["price", "own"]
+Direction = Literal["bullish", "bearish"]
+DIRECTIONS = ("bullish", "bearish")
+# The output of a Pattern or Market event that says where it fired: +1 a
+# bullish form, -1 a bearish one, 0 none (+1 alone for one with no direction).
+SIGNAL = "signal"
 
 # The oldest Freqtrade engine every block in this package runs on unless its
 # entry says otherwise.
@@ -105,12 +110,16 @@ class Entry:
     # Market events only: candles between the event and the candle that
     # confirms it.
     confirmation_delay: int | None = None
+    # Patterns and Market events only: the directions their signal fires in;
+    # none for one that only says "detected" (Doji).
+    directions: tuple[Direction, ...] = ()
     # Session-anchored blocks only: their warm-up in sessions, which a period
     # parameter cannot express.
     warmup: SessionWarmup | None = None
     source: str = ""
 
     def __post_init__(self):
+        self._check_kind()
         if self.legacy and not self.replaced_by:
             raise ValueError(f"legacy block {self.id} must name its replacement (replaced_by)")
         if self.replaced_by and not self.legacy:
@@ -121,6 +130,40 @@ class Entry:
                 raise ValueError(f"block {self.id}: warmup.param must be a day/week/month select parameter")
             if self.warmup.sessions < 1:
                 raise ValueError(f"block {self.id}: warmup.sessions must be at least 1")
+
+    def _check_kind(self):
+        """Each kind's contract: what a condition may do with the block depends
+        on it (a Pattern is detected, never compared as a number)."""
+        if len(set(self.directions)) != len(self.directions) or not set(self.directions) <= set(DIRECTIONS):
+            raise ValueError(f"block {self.id}: directions must be distinct, from {DIRECTIONS}")
+        keys = [o.key for o in self.outputs]
+        if self.kind == "indicator":
+            if self.directions:
+                raise ValueError(f"indicator {self.id} cannot have directions")
+            if self.confirmation_delay is not None:
+                raise ValueError(f"indicator {self.id} cannot have a confirmation_delay")
+            return
+        if self.kind == "pattern":
+            if keys != [SIGNAL]:
+                raise ValueError(f"pattern {self.id} must have one output, {SIGNAL}")
+            if self.confirmation_delay is not None:
+                raise ValueError(f"pattern {self.id} cannot have a confirmation_delay")
+        if self.kind == "market_event":
+            if self.confirmation_delay is None or self.confirmation_delay < 0:
+                raise ValueError(f"market event {self.id} must declare its confirmation_delay (>= 0)")
+            if SIGNAL not in keys:
+                raise ValueError(f"market event {self.id} must have a {SIGNAL} output")
+        signal = next(o for o in self.outputs if o.key == SIGNAL)
+        if signal.range != (-1, 1) or signal.levels or signal.field != "":
+            raise ValueError(f"block {self.id}: {SIGNAL} must be the bare output with range (-1, 1) and no levels")
+
+    def levels(self) -> tuple[Output, ...]:
+        """A Market event's referenceable levels: the outputs other than its
+        signal, which a condition may compare prices with. None for the other
+        kinds."""
+        if self.kind != "market_event":
+            return ()
+        return tuple(o for o in self.outputs if o.key != SIGNAL)
 
     def i18n(self) -> dict:
         base = f"buildingBlocks.{self.id}"
