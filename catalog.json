@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "package_version": "0.9.0",
+  "package_version": "0.10.0",
   "blocks": [
     {
       "id": "SMA",
@@ -2812,7 +2812,7 @@
           "stddev": "buildingBlocks.STDDEV.outputs.stddev"
         }
       },
-      "source": "TA-Lib STDDEV: the population standard deviation of the source over the period"
+      "source": "The population standard deviation of the source over the period, by Welford's online algorithm (pandas rolling). Not TA-Lib's STDDEV: its running sums cancel at crypto prices, 5% off on a near-flat window of BTC near 94,000"
     },
     {
       "id": "ZSCORE",
@@ -2898,7 +2898,7 @@
           "zscore": "buildingBlocks.ZSCORE.outputs.zscore"
         }
       },
-      "source": "Z-score: the source's distance from its simple average over the period, in population standard deviations (TA-Lib SMA and STDDEV); 0 where the window is flat"
+      "source": "Z-score: the source's distance from its simple average over the period, in population standard deviations, the deviation as STDDEV computes it; 0 where the window is flat"
     },
     {
       "id": "BB",
