@@ -113,9 +113,18 @@ class Lookback:
 
     stages: tuple[tuple[str, ...], ...] = ()
     candles: int = 0
+    # A block whose calculation a select parameter chooses (the Moving
+    # Average's type) needs the history of the calculation chosen: param names
+    # that parameter, and options holds one Lookback per option, in its
+    # order. Such a lookback has no stages or candles of its own.
+    param: str | None = None
+    options: tuple[tuple[str, Lookback], ...] = ()
 
     def need(self, params: dict) -> int:
-        """The candles needed with params (each period parameter's value)."""
+        """The candles needed with params (each period parameter's value, and
+        the chosen option of param)."""
+        if self.param is not None:
+            return dict(self.options)[params[self.param]].need(params)
         return sum(max(int(params[name]) for name in stage) for stage in self.stages) + self.candles
 
 
@@ -171,11 +180,30 @@ class Entry:
             raise ValueError(f"block {self.id}: declare exactly one of warmup and lookback")
         if self.lookback is None:
             return
+        lb = self.lookback
+        if lb.param is None:
+            if lb.options:
+                raise ValueError(f"block {self.id}: lookback options need the select parameter that chooses them")
+            self._check_stages(lb)
+            return
+        if lb.stages or lb.candles:
+            raise ValueError(f"block {self.id}: a lookback has stages or options, not both")
+        chooser = next((p for p in self.params if p.name == lb.param), None)
+        if chooser is None or chooser.type != "select" or chooser.column:
+            raise ValueError(f"block {self.id}: lookback.param must name a select parameter, got {lb.param}")
+        if [name for name, _ in lb.options] != list(chooser.options):
+            raise ValueError(f"block {self.id}: a lookback by {lb.param} declares every option, in its order")
+        for _, option in lb.options:
+            if option.param is not None:
+                raise ValueError(f"block {self.id}: a lookback option cannot choose again")
+            self._check_stages(option)
+
+    def _check_stages(self, lb: Lookback):
         periods = {p.name for p in self.params if p.period}
-        for stage in self.lookback.stages:
+        for stage in lb.stages:
             if not stage or not set(stage) <= periods:
                 raise ValueError(f"block {self.id}: a lookback stage names period parameters, got {stage}")
-        if self.lookback.candles < 0:
+        if lb.candles < 0:
             raise ValueError(f"block {self.id}: lookback.candles must not be negative")
 
     def _check_kind(self):

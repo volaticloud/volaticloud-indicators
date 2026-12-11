@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 import talib.abstract as ta
 
-from ..registry import Entry, Lookback, Output, block
+from ..registry import Entry, Lookback, Output, Param, block
 from ._order import ORDER
 from ._params import factor, period, source
 
@@ -263,3 +263,104 @@ def pivot(df: pd.DataFrame, p: dict) -> pd.DataFrame:
     prev_high, prev_low = df["high"].shift(1), df["low"].shift(1)
     pp = (prev_high + prev_low + df["close"].shift(1)) / 3
     return pd.DataFrame({"pivot": pp, "r1": 2 * pp - prev_low, "s1": 2 * pp - prev_high}, index=df.index)
+
+
+# --- Wave 1 (VolatiCloud #5111) ------------------------------------------------------
+
+# TA-Lib's classic moving-average types, in its MA_Type order (matype 0-8), on
+# every engine. The id is the option a strategy stores.
+MA_TYPES = ("SMA", "EMA", "WMA", "DEMA", "TEMA", "TRIMA", "KAMA", "MAMA", "T3")
+
+# How many windows of the period each type chains (DEMA smooths an EMA once
+# more, TEMA twice, Tillson's T3 is six EMAs deep). MAMA has no period: it
+# adapts, and needs a fixed 32 candles before its first value.
+_MA_STAGES = {"DEMA": 2, "TEMA": 3, "T3": 6, "MAMA": 0}
+
+
+def _ma_lookback(ma_type: str) -> Lookback:
+    if ma_type == "MAMA":
+        return Lookback(candles=32)
+    return Lookback(stages=(("period",),) * _MA_STAGES.get(ma_type, 1))
+
+
+@block(
+    Entry(
+        id="MA",
+        order=ORDER["MA"],
+        kind="indicator",
+        category="trend",
+        params=(
+            # Period 1 is the price itself for every type, not an average.
+            period("period", 20, 2, 500),
+            Param("type", "select", "SMA", options=MA_TYPES, optimisable=True),
+            source(),
+        ),
+        outputs=(Output("ma", "", pane="price"),),
+        lookback=Lookback(param="type", options=tuple((t, _ma_lookback(t)) for t in MA_TYPES)),
+        source=(
+            "TA-Lib MA: simple, exponential, weighted, double and triple exponential (Mulloy), triangular, "
+            "Kaufman adaptive, MESA adaptive (Ehlers; fast limit 0.5, slow limit 0.05, no period) and "
+            "T3 (Tillson; volume factor 0.7)"
+        ),
+    )
+)
+def moving_average(df: pd.DataFrame, p: dict) -> pd.DataFrame:
+    matype = MA_TYPES.index(p["type"])
+    values = ta.MA(df[p["source"]], timeperiod=p["period"], matype=matype)
+    return pd.DataFrame({"ma": values}, index=df.index)
+
+
+@block(
+    Entry(
+        id="AROON",
+        order=ORDER["AROON"],
+        kind="indicator",
+        category="trend",
+        params=(period("period", 14, 2, 200),),
+        outputs=(
+            Output("up", "up", range=(0, 100), levels=(30, 70)),
+            Output("down", "down", range=(0, 100), levels=(30, 70)),
+            Output("oscillator", "oscillator", range=(-100, 100), levels=(0,)),
+        ),
+        # TA-Lib reads period + 1 candles: the window and the one it is measured from.
+        lookback=Lookback(stages=(("period",),), candles=1),
+        source="TA-Lib AROON and AROONOSC (Chande, 1995)",
+    )
+)
+def aroon(df: pd.DataFrame, p: dict) -> pd.DataFrame:
+    a = ta.AROON(df, timeperiod=p["period"])
+    return pd.DataFrame(
+        {"up": a["aroonup"], "down": a["aroondown"], "oscillator": ta.AROONOSC(df, timeperiod=p["period"])},
+        index=df.index,
+    )
+
+
+@block(
+    Entry(
+        id="LINREG",
+        order=ORDER["LINREG"],
+        kind="indicator",
+        category="trend",
+        params=(period("period", 14, 2, 500), source()),
+        outputs=(
+            Output("line", "", pane="price"),
+            Output("slope", "slope", levels=(0,)),
+            Output("forecast", "forecast", pane="price"),
+        ),
+        lookback=Lookback(stages=(("period",),)),
+        source=(
+            "TA-Lib LINEARREG, LINEARREG_SLOPE and TSF: the least-squares line through the last period "
+            "values (the least squares moving average), its slope per candle, and its value one candle ahead"
+        ),
+    )
+)
+def linear_regression(df: pd.DataFrame, p: dict) -> pd.DataFrame:
+    x, n = df[p["source"]], p["period"]
+    return pd.DataFrame(
+        {
+            "line": ta.LINEARREG(x, timeperiod=n),
+            "slope": ta.LINEARREG_SLOPE(x, timeperiod=n),
+            "forecast": ta.TSF(x, timeperiod=n),
+        },
+        index=df.index,
+    )

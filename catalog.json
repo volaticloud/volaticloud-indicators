@@ -1,6 +1,6 @@
 {
-  "schema_version": 2,
-  "package_version": "0.6.0",
+  "schema_version": 3,
+  "package_version": "0.7.0",
   "blocks": [
     {
       "id": "SMA",
@@ -510,6 +510,312 @@
       "source": "TA-Lib KAMA (Kaufman adaptive moving average)"
     },
     {
+      "id": "MA",
+      "order": 62,
+      "kind": "indicator",
+      "category": "trend",
+      "params": [
+        {
+          "name": "period",
+          "type": "int",
+          "default": 20,
+          "min": 2,
+          "max": 500,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              10,
+              40
+            ],
+            "safe_max": [
+              2,
+              500
+            ]
+          }
+        },
+        {
+          "name": "type",
+          "type": "select",
+          "default": "SMA",
+          "options": [
+            "SMA",
+            "EMA",
+            "WMA",
+            "DEMA",
+            "TEMA",
+            "TRIMA",
+            "KAMA",
+            "MAMA",
+            "T3"
+          ],
+          "optimisable": true,
+          "hyperopt": {
+            "choices": [
+              "SMA",
+              "EMA",
+              "WMA",
+              "DEMA",
+              "TEMA",
+              "TRIMA",
+              "KAMA",
+              "MAMA",
+              "T3"
+            ]
+          }
+        },
+        {
+          "name": "source",
+          "type": "select",
+          "default": "close",
+          "options": [
+            "open",
+            "high",
+            "low",
+            "close"
+          ],
+          "column": true,
+          "optimisable": true,
+          "hyperopt": {
+            "choices": [
+              "open",
+              "high",
+              "low",
+              "close"
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "ma",
+          "field": "",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 0,
+        "param": "type",
+        "options": {
+          "SMA": {
+            "stages": [
+              [
+                "period"
+              ]
+            ],
+            "candles": 0
+          },
+          "EMA": {
+            "stages": [
+              [
+                "period"
+              ]
+            ],
+            "candles": 0
+          },
+          "WMA": {
+            "stages": [
+              [
+                "period"
+              ]
+            ],
+            "candles": 0
+          },
+          "DEMA": {
+            "stages": [
+              [
+                "period"
+              ],
+              [
+                "period"
+              ]
+            ],
+            "candles": 0
+          },
+          "TEMA": {
+            "stages": [
+              [
+                "period"
+              ],
+              [
+                "period"
+              ],
+              [
+                "period"
+              ]
+            ],
+            "candles": 0
+          },
+          "TRIMA": {
+            "stages": [
+              [
+                "period"
+              ]
+            ],
+            "candles": 0
+          },
+          "KAMA": {
+            "stages": [
+              [
+                "period"
+              ]
+            ],
+            "candles": 0
+          },
+          "MAMA": {
+            "stages": [],
+            "candles": 32
+          },
+          "T3": {
+            "stages": [
+              [
+                "period"
+              ],
+              [
+                "period"
+              ],
+              [
+                "period"
+              ],
+              [
+                "period"
+              ],
+              [
+                "period"
+              ],
+              [
+                "period"
+              ]
+            ],
+            "candles": 0
+          }
+        }
+      },
+      "i18n": {
+        "name": "buildingBlocks.MA.name",
+        "description": "buildingBlocks.MA.description",
+        "params": {
+          "period": "buildingBlocks.MA.params.period",
+          "type": "buildingBlocks.MA.params.type",
+          "source": "buildingBlocks.MA.params.source"
+        },
+        "outputs": {
+          "ma": "buildingBlocks.MA.outputs.ma"
+        }
+      },
+      "source": "TA-Lib MA: simple, exponential, weighted, double and triple exponential (Mulloy), triangular, Kaufman adaptive, MESA adaptive (Ehlers; fast limit 0.5, slow limit 0.05, no period) and T3 (Tillson; volume factor 0.7)"
+    },
+    {
+      "id": "LINREG",
+      "order": 64,
+      "kind": "indicator",
+      "category": "trend",
+      "params": [
+        {
+          "name": "period",
+          "type": "int",
+          "default": 14,
+          "min": 2,
+          "max": 500,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              7,
+              28
+            ],
+            "safe_max": [
+              2,
+              500
+            ]
+          }
+        },
+        {
+          "name": "source",
+          "type": "select",
+          "default": "close",
+          "options": [
+            "open",
+            "high",
+            "low",
+            "close"
+          ],
+          "column": true,
+          "optimisable": true,
+          "hyperopt": {
+            "choices": [
+              "open",
+              "high",
+              "low",
+              "close"
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "line",
+          "field": "",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        },
+        {
+          "key": "slope",
+          "field": "slope",
+          "range": null,
+          "levels": [
+            0
+          ],
+          "pane": "own"
+        },
+        {
+          "key": "forecast",
+          "field": "forecast",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [],
+      "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "period"
+          ]
+        ],
+        "candles": 0
+      },
+      "i18n": {
+        "name": "buildingBlocks.LINREG.name",
+        "description": "buildingBlocks.LINREG.description",
+        "params": {
+          "period": "buildingBlocks.LINREG.params.period",
+          "source": "buildingBlocks.LINREG.params.source"
+        },
+        "outputs": {
+          "line": "buildingBlocks.LINREG.outputs.line",
+          "slope": "buildingBlocks.LINREG.outputs.slope",
+          "forecast": "buildingBlocks.LINREG.outputs.forecast"
+        }
+      },
+      "source": "TA-Lib LINEARREG, LINEARREG_SLOPE and TSF: the least-squares line through the last period values (the least squares moving average), its slope per candle, and its value one candle ahead"
+    },
+    {
       "id": "MACD",
       "order": 70,
       "kind": "indicator",
@@ -724,6 +1030,100 @@
         }
       },
       "source": "TA-Lib ADX, PLUS_DI, MINUS_DI (Wilder)"
+    },
+    {
+      "id": "AROON",
+      "order": 85,
+      "kind": "indicator",
+      "category": "trend",
+      "params": [
+        {
+          "name": "period",
+          "type": "int",
+          "default": 14,
+          "min": 2,
+          "max": 200,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              7,
+              28
+            ],
+            "safe_max": [
+              2,
+              200
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "up",
+          "field": "up",
+          "range": [
+            0,
+            100
+          ],
+          "levels": [
+            30,
+            70
+          ],
+          "pane": "own"
+        },
+        {
+          "key": "down",
+          "field": "down",
+          "range": [
+            0,
+            100
+          ],
+          "levels": [
+            30,
+            70
+          ],
+          "pane": "own"
+        },
+        {
+          "key": "oscillator",
+          "field": "oscillator",
+          "range": [
+            -100,
+            100
+          ],
+          "levels": [
+            0
+          ],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [],
+      "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "period"
+          ]
+        ],
+        "candles": 1
+      },
+      "i18n": {
+        "name": "buildingBlocks.AROON.name",
+        "description": "buildingBlocks.AROON.description",
+        "params": {
+          "period": "buildingBlocks.AROON.params.period"
+        },
+        "outputs": {
+          "up": "buildingBlocks.AROON.outputs.up",
+          "down": "buildingBlocks.AROON.outputs.down",
+          "oscillator": "buildingBlocks.AROON.outputs.oscillator"
+        }
+      },
+      "source": "TA-Lib AROON and AROONOSC (Chande, 1995)"
     },
     {
       "id": "ICHIMOKU",

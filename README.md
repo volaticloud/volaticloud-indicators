@@ -1,7 +1,7 @@
 # volaticloud-indicators
 
 Building blocks for [Freqtrade](https://www.freqtrade.io) strategies. Today that
-is 30 technical indicators, 3 of them legacy (frozen, each replaced by a
+is 33 technical indicators, 3 of them legacy (frozen, each replaced by a
 correction), and 6 candle patterns; market events are planned. Every block is
 called the same way, and every block is tested for look-ahead.
 
@@ -81,7 +81,9 @@ block:
   names: windows side by side share a stage, chained windows are stages of
   their own) plus a fixed number of `candles` (a pattern's TA-Lib lookback).
   Ichimoku is `(conv, base, span)` then `(base)`: its widest window plus its
-  shift. The tests measure every declaration against the block's output;
+  shift. A block whose calculation a select parameter chooses (the Moving
+  Average's `type`) declares a lookback per option instead (`param`,
+  `options`). The tests measure every declaration against the block's output;
 - for patterns and market events, the `directions` their one `signal` output
   fires in. `signal` is +1 on a candle where a bullish form completes, -1
   where a bearish one does, and 0 elsewhere; a pattern with no direction

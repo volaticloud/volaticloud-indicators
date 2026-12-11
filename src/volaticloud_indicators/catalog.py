@@ -8,7 +8,9 @@ from . import registry
 from ._version import __version__
 
 # Bumped when the shape of catalog.json changes, not when a block is added.
-SCHEMA_VERSION = 2
+# 3: a lookback may choose by a select parameter (param, options); a reader of
+# 2 would read such a block's need as 0 candles.
+SCHEMA_VERSION = 3
 
 
 def _param(p: registry.Param) -> dict:
@@ -43,6 +45,14 @@ def _output(o: registry.Output) -> dict:
     }
 
 
+def _lookback(lb: registry.Lookback) -> dict:
+    d = {"stages": [list(st) for st in lb.stages], "candles": lb.candles}
+    if lb.param is not None:
+        d["param"] = lb.param
+        d["options"] = {name: _lookback(option) for name, option in lb.options}
+    return d
+
+
 def _entry(e: registry.Entry) -> dict:
     return {
         "id": e.id,
@@ -57,9 +67,7 @@ def _entry(e: registry.Entry) -> dict:
         "confirmation_delay": e.confirmation_delay,
         "directions": list(e.directions),
         "warmup": {"sessions": e.warmup.sessions, "param": e.warmup.param} if e.warmup else None,
-        "lookback": (
-            {"stages": [list(st) for st in e.lookback.stages], "candles": e.lookback.candles} if e.lookback else None
-        ),
+        "lookback": _lookback(e.lookback) if e.lookback else None,
         "i18n": e.i18n(),
         "source": e.source,
     }
