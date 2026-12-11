@@ -17,7 +17,7 @@ checked instead.
 import pandas as pd
 import pytest
 import talib
-from candles import CANDLE_SETS, load_candles
+from candles import ADMISSION_CANDLE_SETS, load_candles
 
 import volaticloud_indicators as vci
 from volaticloud_indicators.lookahead import find_lookahead
@@ -47,7 +47,7 @@ def lookahead(block, df, params):
         return params, find_lookahead(block, df, params)
 
 
-@pytest.mark.parametrize("candle_set", CANDLE_SETS)
+@pytest.mark.parametrize("candle_set", ADMISSION_CANDLE_SETS)
 @pytest.mark.parametrize("block_id", vci.block_ids())
 def test_block_has_no_lookahead(block_id, candle_set):
     df = load_candles(candle_set).iloc[:300]

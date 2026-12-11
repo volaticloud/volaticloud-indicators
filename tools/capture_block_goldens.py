@@ -7,11 +7,10 @@ definition (tests/test_wave0.py for the wave 0 corrections), and its golden
 values then freeze what compute() returns at admission. From then on they are
 its contract (ADR-0135 of volaticloud): a later change that moves them fails.
 
-tools/block_golden_params.json lists each such block's parameter sets. Run
-inside each Freqtrade engine image, from the repository root, exactly like
-capture_legacy_goldens.py, with the same rules: only appends; --recapture
-recomputes and refuses anything past machine noise; a file is appended to
-only on the architecture it was captured on (x86_64, CI's capture-goldens job).
+tools/block_golden_params.json lists each such block's parameter sets; each
+is captured on every candle set in ADMISSION_CANDLE_SETS. Run inside each
+Freqtrade engine image, from the repository root, exactly like
+capture_legacy_goldens.py, by the same rules (golden_capture.py).
 """
 
 import json
@@ -24,8 +23,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tests"))
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "tools"))
-from candles import CANDLE_SETS, CAPTURE_ARCH, load_candles, machine_arch  # noqa: E402
-from capture_legacy_goldens import as_json, case_key, check_noise_only  # noqa: E402
+from candles import ADMISSION_CANDLE_SETS, load_candles  # noqa: E402
+from golden_capture import GoldenFiles, as_json  # noqa: E402
 
 import volaticloud_indicators as vci  # noqa: E402
 
@@ -36,46 +35,15 @@ def compute(block_id, params, candles):
 
 
 def main(wanted, recapture):
-    arch = machine_arch()
     sets = json.loads((ROOT / "tools" / "block_golden_params.json").read_text())
-    out = ROOT / "tests" / "golden" / freqtrade.__version__
-    out.mkdir(parents=True, exist_ok=True)
+    files = GoldenFiles(freqtrade.__version__, "compute() at admission (tools/capture_block_goldens.py)", recapture)
     for block_id, param_sets in sets.items():
         if wanted and block_id not in wanted:
             continue
-        path = out / f"{block_id}.json"
-        doc = (
-            json.loads(path.read_text())
-            if path.exists()
-            else {
-                "id": block_id,
-                "engine": freqtrade.__version__,
-                "captured_from": "compute() at admission (tools/capture_block_goldens.py)",
-                "captured_on": arch,
-                "cases": [],
-            }
-        )
-        if recapture:
-            doc["captured_on"] = arch
-        elif doc.get("captured_on") != arch:
-            raise SystemExit(
-                f"{path.name} was captured on {doc.get('captured_on')}, this is {arch}: "
-                "append on the same architecture (the capture-goldens job), or --recapture there"
-            )
-        have = {case_key(c["candles"], c["params"]): c for c in doc["cases"]}
         for params in param_sets:
-            for name in CANDLE_SETS:
-                case = have.get(case_key(name, params))
-                if case is None:
-                    doc["cases"].append({"candles": name, "params": params, "outputs": compute(block_id, params, name)})
-                elif recapture:
-                    outputs = compute(block_id, params, name)
-                    check_noise_only(f"{block_id} {name} {params}", case["outputs"], outputs)
-                    case["outputs"] = outputs
-        path.write_text(json.dumps(doc) + "\n")
-        print(f"{freqtrade.__version__} {block_id}: {len(doc['cases'])} cases, captured on {doc['captured_on']}")
-    if arch != CAPTURE_ARCH:
-        print(f"note: captured on {arch}; CI checks goldens captured on {CAPTURE_ARCH}", file=sys.stderr)
+            for name in ADMISSION_CANDLE_SETS:
+                files.capture(block_id, name, params, lambda b=block_id, p=params, n=name: compute(b, p, n))
+    files.write()
 
 
 if __name__ == "__main__":

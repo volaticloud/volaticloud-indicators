@@ -28,7 +28,6 @@ what strategies computed before the move, and compute() has to match them.
 """
 
 import json
-import math
 import sys
 from pathlib import Path
 
@@ -38,20 +37,9 @@ from technical import qtpylib  # noqa: F401  (the generated code's `qtpylib`)
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tests"))
-from candles import CANDLE_SETS, CAPTURE_ARCH, load_candles, machine_arch  # noqa: E402
-
-# How far a recaptured value may move from the published one: the last-bits
-# noise between two machines, never a change of what a block computes.
-NOISE_RTOL = 1e-7
-NOISE_ATOL = 1e-6
-
-
-def as_json(series):
-    return [None if (v is None or math.isnan(v)) else float(v) for v in series.astype(float)]
-
-
-def case_key(candles, params):
-    return candles, json.dumps(params, sort_keys=True)
+sys.path.insert(0, str(ROOT / "tools"))
+from candles import CANDLE_SETS, load_candles  # noqa: E402
+from golden_capture import GoldenFiles, as_json  # noqa: E402
 
 
 def run_snippet(snippet, candles):
@@ -60,72 +48,18 @@ def run_snippet(snippet, candles):
     return {key: as_json(dataframe[col]) for col, key in snippet["columns"].items()}
 
 
-def check_noise_only(where, old, new):
-    """Refuse a recaptured value that is more than machine noise away."""
-    for key, olds in old.items():
-        news = new[key]
-        for i, (a, b) in enumerate(zip(olds, news, strict=True)):
-            if (a is None) != (b is None):
-                raise SystemExit(f"{where} {key}[{i}]: NaN moved ({a} -> {b}); refusing to recapture")
-            if a is not None and abs(a - b) > NOISE_ATOL + NOISE_RTOL * abs(a):
-                raise SystemExit(f"{where} {key}[{i}]: {a} -> {b} is more than noise; refusing to recapture")
-
-
 def main(wanted, recapture):
-    """Capture every (candle set, snippet) case a golden file does not hold yet.
-
-    Cases already in a golden file are kept as captured: a new candle set or
-    parameter set only appends, so it never changes a published value.
-
-    --recapture recomputes the cases a file holds, on this machine, and
-    refuses any value that moves more than machine noise. It exists to move
-    goldens onto the capture architecture (CAPTURE_ARCH, CI's); the
-    capture-goldens job in .github/workflows/ci.yml runs it.
-    """
-    arch = machine_arch()
+    """Capture every (candle set, snippet) case a golden file does not hold yet,
+    by the rules in golden_capture.py; the capture-goldens job in
+    .github/workflows/ci.yml runs it with --recapture."""
     snippets = json.loads((ROOT / "tools" / "legacy_snippets.json").read_text())
-    out = ROOT / "tests" / "golden" / freqtrade.__version__
-    out.mkdir(parents=True, exist_ok=True)
-    docs = {}
+    files = GoldenFiles(freqtrade.__version__, "legacy generated code (tools/legacy_snippets.json)", recapture)
     for s in snippets:
         if wanted and s["id"] not in wanted:
             continue
-        if s["id"] not in docs:
-            path = out / f"{s['id']}.json"
-            doc = (
-                json.loads(path.read_text())
-                if path.exists()
-                else {
-                    "id": s["id"],
-                    "engine": freqtrade.__version__,
-                    "captured_from": "legacy generated code (tools/legacy_snippets.json)",
-                    "captured_on": arch,
-                    "cases": [],
-                }
-            )
-            if recapture:
-                doc["captured_on"] = arch
-            elif doc.get("captured_on") != arch:
-                raise SystemExit(
-                    f"{path.name} was captured on {doc.get('captured_on')}, this is {arch}: "
-                    "append on the same architecture (the capture-goldens job), or --recapture there"
-                )
-            docs[s["id"]] = doc
-        doc = docs[s["id"]]
-        have = {case_key(c["candles"], c["params"]): c for c in doc["cases"]}
         for name in CANDLE_SETS:
-            case = have.get(case_key(name, s["params"]))
-            if case is None:
-                doc["cases"].append({"candles": name, "params": s["params"], "outputs": run_snippet(s, name)})
-            elif recapture:
-                outputs = run_snippet(s, name)
-                check_noise_only(f"{s['id']} {name} {s['params']}", case["outputs"], outputs)
-                case["outputs"] = outputs
-    for block_id, doc in docs.items():
-        (out / f"{block_id}.json").write_text(json.dumps(doc) + "\n")
-        print(f"{freqtrade.__version__} {block_id}: {len(doc['cases'])} cases, captured on {doc['captured_on']}")
-    if arch != CAPTURE_ARCH:
-        print(f"note: captured on {arch}; CI checks goldens captured on {CAPTURE_ARCH}", file=sys.stderr)
+            files.capture(s["id"], name, s["params"], lambda s=s, name=name: run_snippet(s, name))
+    files.write()
 
 
 if __name__ == "__main__":

@@ -45,51 +45,83 @@ def test_the_wrong_three_are_legacy_and_point_at_their_correction(old, new):
 # --- Supertrend -------------------------------------------------------------------
 
 
-def reference_supertrend(df, period, multiplier):
-    """TradingView's ta.supertrend, transcribed from its Pine definition:
-    Wilder ATR, bands around hl2 that only move toward price while price stays
-    on their side, and a direction that flips when close crosses the band it
-    is following. Returns (line, direction) with direction +1 up, -1 down."""
-    high, low, close = (df[c].to_numpy(float) for c in ("high", "low", "close"))
-    n = len(df)
-    tr = np.full(n, np.nan)
-    for i in range(1, n):
-        tr[i] = max(high[i] - low[i], abs(high[i] - close[i - 1]), abs(low[i] - close[i - 1]))
-    atr = np.full(n, np.nan)
-    if n > period:
-        atr[period] = np.mean(tr[1 : period + 1])
-        for i in range(period + 1, n):
-            atr[i] = (atr[i - 1] * (period - 1) + tr[i]) / period
-    line, direction = np.full(n, np.nan), np.full(n, np.nan)
-    upper = lower = None
-    for i in range(n):
-        if np.isnan(atr[i]):
-            continue
-        hl2 = (high[i] + low[i]) / 2
-        bu, bl = hl2 + multiplier * atr[i], hl2 - multiplier * atr[i]
-        if upper is None:
-            upper, lower, d = bu, bl, -1
+def pine_supertrend(df, factor, atr_period):
+    """TradingView's ta.supertrend, emulated bar by bar from its Pine v5
+    definition in the reference manual, with Pine's na semantics (a comparison
+    with na is false, nz(na) is 0):
+
+        atr = ta.atr(atrPeriod)                  // ta.rma(ta.tr(true), atrPeriod)
+        upperBand = hl2 + factor * atr
+        lowerBand = hl2 - factor * atr
+        prevLowerBand = nz(lowerBand[1])
+        prevUpperBand = nz(upperBand[1])
+        lowerBand := lowerBand > prevLowerBand or close[1] < prevLowerBand ? lowerBand : prevLowerBand
+        upperBand := upperBand < prevUpperBand or close[1] > prevUpperBand ? upperBand : prevUpperBand
+        if na(atr[1])
+            direction := 1
+        else if prevSuperTrend == prevUpperBand
+            direction := close > upperBand ? -1 : 1
+        else
+            direction := close < lowerBand ? 1 : -1
+        superTrend := direction == -1 ? lowerBand : upperBand
+
+    ta.tr(true) is high - low where close[1] is na; ta.rma(src, n) is
+    na(sum[1]) ? ta.sma(src, n) : src / n + (1 - 1 / n) * nz(sum[1]).
+    Returns Pine's (superTrend, direction): direction -1 is an uptrend."""
+    na = None
+    high, low, close = (df[c].tolist() for c in ("high", "low", "close"))
+
+    def nz(x):
+        return 0.0 if x is na else x
+
+    def gt(a, b):
+        return a is not na and b is not na and a > b
+
+    tr, atr, upper, lower, st, direction = [], [], [], [], [], []
+    for i in range(len(high)):
+
+        def prev(series, i=i):  # series[1] in Pine: the previous bar's value, na on the first
+            return series[i - 1] if i > 0 else na
+
+        c1 = prev(close)
+        tr.append(high[i] - low[i] if c1 is na else max(high[i] - low[i], abs(high[i] - c1), abs(low[i] - c1)))
+        if prev(atr) is na:
+            window = tr[i - atr_period + 1 : i + 1] if i + 1 >= atr_period else []
+            a = sum(window) / atr_period if window else na
         else:
-            prev_upper, prev_lower = upper, lower
-            upper = bu if bu < prev_upper or close[i - 1] > prev_upper else prev_upper
-            lower = bl if bl > prev_lower or close[i - 1] < prev_lower else prev_lower
-            if direction[i - 1] == -1:
-                d = 1 if close[i] > upper else -1
-            else:
-                d = -1 if close[i] < lower else 1
-        direction[i] = d
-        line[i] = lower if d == 1 else upper
-    return line, direction
+            a = tr[i] / atr_period + (1 - 1 / atr_period) * nz(prev(atr))
+        atr.append(a)
+        hl2 = (high[i] + low[i]) / 2
+        ub = na if a is na else hl2 + factor * a
+        lb = na if a is na else hl2 - factor * a
+        prev_lb, prev_ub = nz(prev(lower)), nz(prev(upper))
+        lb = lb if gt(lb, prev_lb) or gt(prev_lb, prev(close)) else prev_lb
+        ub = ub if gt(prev_ub, ub) or gt(prev(close), prev_ub) else prev_ub
+        if a is na:
+            ub = lb = na
+        lower.append(lb)
+        upper.append(ub)
+        if prev(atr) is na:
+            d = 1
+        elif prev(st) is not na and prev(st) == nz(prev(upper)):
+            d = -1 if gt(close[i], ub) else 1
+        else:
+            d = 1 if gt(lb, close[i]) else -1
+        direction.append(d)
+        st.append(lb if d == -1 else ub)
+    as_float = lambda xs: np.array([np.nan if x is na else x for x in xs], dtype=float)  # noqa: E731
+    return as_float(st), as_float(direction)
 
 
-@pytest.mark.parametrize("candle_set", ["btc_usdt_1h", "edge"])
-@pytest.mark.parametrize(("period", "multiplier"), [(10, 3.0), (7, 2.0), (1, 0.5)])
-def test_supertrend_matches_the_published_definition(candle_set, period, multiplier):
+@pytest.mark.parametrize("candle_set", ["btc_usdt_1h", "edge", "zero_volume", "month_cross"])
+@pytest.mark.parametrize(("period", "multiplier"), [(1, 0.5), (10, 3.0), (100, 2.0)])
+def test_supertrend_is_tradingviews_including_warm_up(candle_set, period, multiplier):
     df = load_candles(candle_set)
     out = vci.compute(df, "SUPERTREND_TRAILING", {"period": period, "multiplier": multiplier})
-    want_line, want_dir = reference_supertrend(df, period, multiplier)
-    np.testing.assert_allclose(out["line"].to_numpy(float), want_line, rtol=1e-9, atol=1e-9, equal_nan=True)
-    np.testing.assert_array_equal(out["direction"].to_numpy(float), want_dir)
+    line, pine_direction = pine_supertrend(df, multiplier, period)
+    np.testing.assert_allclose(out["line"].to_numpy(float), line, rtol=1e-12, atol=1e-9, equal_nan=True)
+    # The block's direction is +1 up, -1 down: Pine's sign, inverted.
+    np.testing.assert_array_equal(out["direction"].to_numpy(float), -pine_direction)
 
 
 def test_supertrend_trails_and_turns():
@@ -99,7 +131,7 @@ def test_supertrend_trails_and_turns():
     down = [(114 - i + 1, 114 - i - 1, 114 - i, 1) for i in range(1, 16)]
     out = vci.compute(frame(up + down), "SUPERTREND_TRAILING", {"period": 3, "multiplier": 1.0})
     d, line = out["direction"], out["line"]
-    assert set(d.dropna().unique()) == {1.0, -1.0}
+    assert set(d.unique()) == {1.0, -1.0}
     first_up = d[d == 1].index[0]
     flip_down = d[(d == -1) & (d.index > first_up)].index[0]
     rising = line[first_up:flip_down].to_numpy()
@@ -142,6 +174,25 @@ def test_session_vwap_is_missing_before_any_volume():
     assert np.isnan(vci.compute(df, "VWAP_SESSION", {})["vwap"][0])
 
 
+def test_session_vwap_skips_a_candle_without_a_price():
+    # The middle candle has no close: it has no VWAP, and its volume is not
+    # counted, so the next candle averages the two priced candles only.
+    df = frame([(11, 9, 10, 1), (21, 19, np.nan, 5), (21, 19, 20, 1)], step=6 * HOUR)
+    out = vci.compute(df, "VWAP_SESSION", {})["vwap"]
+    assert out[0] == 10.0
+    assert np.isnan(out[1])
+    assert out[2] == 15.0
+
+
+def test_session_vwap_restarts_on_the_first_of_the_month():
+    # Daily candles from 2025-01-01, typical price 10 + day index, volume 1.
+    df = frame([(c + 1, c - 1, c, 1) for c in range(10, 43)], step=DAY)
+    month = vci.compute(df, "VWAP_SESSION", {"anchor": "month"})["vwap"]
+    assert month[30] == sum(range(10, 41)) / 31  # January 31: all of January
+    assert month[31] == 41.0  # February 1: February alone
+    assert month[32] == 41.5
+
+
 # --- session Pivot ----------------------------------------------------------------
 
 
@@ -174,6 +225,55 @@ def test_session_pivot_never_comes_from_a_partial_day():
     assert out["pivot"][3] == pytest.approx((21 + 17 + 18) / 3)
 
 
+def test_session_pivot_reads_the_previous_month():
+    # Daily candles 2025-01-01 to 2025-03-02, close 10 + day index, high and low 1 away.
+    df = frame([(c + 1, c - 1, c, 1) for c in range(10, 71)], step=DAY)
+    pivot = vci.compute(df, "PIVOT_SESSION", {"anchor": "month"})["pivot"]
+    assert pivot[:31].isna().all(), "January has no previous month in the data"
+    # February reads January: high 41, low 9, close 40.
+    assert pivot[31:59].tolist() == pytest.approx([(41 + 9 + 40) / 3] * 28)
+    # March reads February: high 69, low 40, close 68.
+    assert pivot[59:].tolist() == pytest.approx([(69 + 40 + 68) / 3] * 2)
+
+
+@pytest.mark.parametrize(
+    ("anchor", "dates"),
+    [
+        # January 2 is missing: January 3 has no previous day.
+        ("day", ["2025-01-01 00:00", "2025-01-01 12:00", "2025-01-03 00:00", "2025-01-04 00:00"]),
+        # The week of January 13 is missing: the week of January 20 has no previous week.
+        ("week", ["2025-01-06", "2025-01-12", "2025-01-20", "2025-01-27"]),
+        # February is missing: March has no previous month.
+        ("month", ["2025-01-01", "2025-01-31", "2025-03-01", "2025-04-01"]),
+    ],
+)
+def test_session_pivot_is_missing_when_the_calendar_previous_session_is(anchor, dates):
+    df = frame([(12, 8, 10, 1), (11, 6, 9, 1), (20, 18, 19, 1), (21, 17, 18, 1)])
+    df["date"] = pd.to_datetime(dates, utc=True)
+    pivot = vci.compute(df, "PIVOT_SESSION", {"anchor": anchor})["pivot"]
+    assert pivot[:3].isna().all(), "an older session must never stand in for the missing one"
+    assert pivot[3] == pytest.approx((20 + 18 + 19) / 3)
+
+
+def test_session_pivot_is_missing_after_a_session_with_an_unpriced_candle():
+    df = frame([(12, 8, 10, 1), (11, 6, np.nan, 1), (20, 18, 19, 1)], step=12 * HOUR)
+    assert vci.compute(df, "PIVOT_SESSION", {})["pivot"].isna().all()
+
+
+# --- warm-up ------------------------------------------------------------------------
+
+
+def test_session_blocks_declare_their_warm_up_in_sessions():
+    """A strategy needs one whole session before a session VWAP is known, and
+    two (the previous one whole, and the current one begun) before a pivot is:
+    the catalog says so, so a host can load that much history first."""
+    blocks = {b["id"]: b for b in vci.catalog()["blocks"]}
+    assert blocks["VWAP_SESSION"]["warmup"] == {"sessions": 1, "param": "anchor"}
+    assert blocks["PIVOT_SESSION"]["warmup"] == {"sessions": 2, "param": "anchor"}
+    others = [b for b in blocks if b not in ("VWAP_SESSION", "PIVOT_SESSION")]
+    assert all(blocks[b]["warmup"] is None for b in others)
+
+
 def test_session_blocks_need_candle_dates():
     df = frame([(11, 9, 10, 1)]).drop(columns=["date"])
     for block in ("VWAP_SESSION", "PIVOT_SESSION"):
@@ -181,7 +281,7 @@ def test_session_blocks_need_candle_dates():
             vci.compute(df, block, {})
 
 
-@pytest.mark.parametrize("candle_set", ["btc_usdt_1h", "edge", "zero_volume"])
+@pytest.mark.parametrize("candle_set", ["btc_usdt_1h", "edge", "zero_volume", "month_cross"])
 @pytest.mark.parametrize("block_id", ["VWAP_SESSION", "PIVOT_SESSION"])
 @pytest.mark.parametrize("anchor", ["day", "week", "month"])
 def test_session_blocks_have_no_lookahead_at_any_anchor(block_id, anchor, candle_set):

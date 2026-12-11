@@ -7,16 +7,27 @@ under new ids (VolatiCloud #5110). The originals are frozen as legacy: they
 compute exactly what they computed, their golden values are unchanged, and the
 catalog points each one at its correction (`replaced_by`).
 
-- `SUPERTREND_TRAILING` replaces `SUPERTREND`: Supertrend as TradingView's
-  `ta.supertrend` defines it. Wilder ATR bands around (high + low) / 2 that
-  move only toward price, a `line` that follows the lower band in an uptrend
-  and the upper band in a downtrend, and a `direction` (+1 up, -1 down).
+- `SUPERTREND_TRAILING` replaces `SUPERTREND`. It computes what TradingView's
+  `ta.supertrend` computes, warm-up included: true range and Wilder's RMA
+  seeded as Pine seeds them (the first value at candle `period - 1`, one candle
+  before TA-Lib's ATR), bands around (high + low) / 2 that move only toward
+  price, and a `line` on the lower band in an uptrend and the upper band in a
+  downtrend. `direction` is +1 in an uptrend and -1 in a downtrend: the
+  inverse of Pine's sign. Like Pine's, it is defined (-1) before the line is.
 - `VWAP_SESSION` replaces `VWAP`: volume-weighted average of the typical price,
-  restarting each UTC day, week (Monday) or month (`anchor`).
+  restarting each UTC day, week (from Monday) or month (`anchor`). A candle
+  without a price adds nothing to it and has no VWAP.
 - `PIVOT_SESSION` replaces `PIVOT`: classic floor-trader pivot points (P,
-  R1-R3, S1-S3) of the previous complete UTC day, week or month (`anchor`).
-- A session the data starts inside is only partly known, so what it would
-  give (its VWAP, the next session's pivots) is missing, never wrong.
+  R1-R3, S1-S3) of the calendar-previous UTC day, week or month (`anchor`).
+  When that session is not in the data whole (missing, begun before the data,
+  or holding a candle without a price), the levels are missing; an older
+  session never stands in for it.
+- The session blocks declare their `warmup` in the catalog: one session for
+  `VWAP_SESSION`, two for `PIVOT_SESSION`, so a host can load that much
+  history before trading.
+- `tests/data/month_cross.csv`, a candle set crossing month and week
+  boundaries, with a missing day. Blocks admitted from now on are captured on
+  it too; the original blocks' goldens are unchanged.
 - `tools/capture_block_goldens.py` freezes the golden values of a block
   admitted after the package began; the capture-goldens job runs it too.
 

@@ -9,7 +9,7 @@ only partly known: what it would give is missing (NaN), never wrong.
 import pandas as pd
 
 from ..errors import BuildingBlockError
-from ..registry import Entry, Output, Param, block
+from ..registry import Entry, Output, Param, SessionWarmup, block
 from ._order import ORDER
 
 ANCHORS = ("day", "week", "month")
@@ -18,6 +18,13 @@ ANCHORS = ("day", "week", "month")
 def anchor(default: str = "day") -> Param:
     """The session a block restarts with."""
     return Param("anchor", "select", default, options=ANCHORS)
+
+
+def previous_start(start: pd.DatetimeIndex, anchor: str) -> pd.DatetimeIndex:
+    """The start of the calendar session before each session start."""
+    if anchor == "month":
+        return pd.DatetimeIndex([s - pd.DateOffset(months=1) for s in start])
+    return start - pd.Timedelta(days=7 if anchor == "week" else 1)
 
 
 def sessions(df: pd.DataFrame, anchor: str) -> tuple[pd.Series, pd.Series]:
@@ -50,6 +57,8 @@ def sessions(df: pd.DataFrame, anchor: str) -> tuple[pd.Series, pd.Series]:
         category="volume",
         params=(anchor(),),
         outputs=(Output("vwap", "", pane="price"),),
+        # The current session, from its start.
+        warmup=SessionWarmup(sessions=1),
         source=(
             "Volume-weighted average of the typical price (high + low + close) / 3, "
             "restarting at each UTC day, week (Monday) or month"
@@ -59,10 +68,12 @@ def sessions(df: pd.DataFrame, anchor: str) -> tuple[pd.Series, pd.Series]:
 def vwap_session(df: pd.DataFrame, p: dict) -> pd.DataFrame:
     start, complete = sessions(df, p["anchor"])
     typical = (df["high"] + df["low"] + df["close"]) / 3
-    volume = df["volume"]
-    pv = (typical * volume).groupby(start).cumsum()
+    # A candle without a price adds neither price nor volume, and has no VWAP.
+    priced = typical.notna()
+    volume = df["volume"].where(priced & df["volume"].notna(), 0.0)
+    pv = (typical.where(priced, 0.0) * volume).groupby(start).cumsum()
     v = volume.groupby(start).cumsum()
-    value = (pv / v.where(v > 0)).where(complete)
+    value = (pv / v.where(v > 0)).where(complete & priced)
     return pd.DataFrame({"vwap": value.to_numpy(dtype=float)}, index=df.index)
 
 
@@ -82,27 +93,35 @@ def vwap_session(df: pd.DataFrame, p: dict) -> pd.DataFrame:
             Output("r3", "r3", pane="price"),
             Output("s3", "s3", pane="price"),
         ),
+        # The previous session whole, and the current one begun.
+        warmup=SessionWarmup(sessions=2),
         source=(
             "Classic floor-trader pivot points of the previous complete UTC day, week (Monday) or "
             "month: P = (H + L + C) / 3, R1 = 2P - L, S1 = 2P - H, R2 = P + (H - L), "
-            "S2 = P - (H - L), R3 = H + 2(P - L), S3 = L - 2(H - P)"
+            "S2 = P - (H - L), R3 = H + 2(P - L), S3 = L - 2(H - P); missing when that session is not in "
+            "the data whole"
         ),
     )
 )
 def pivot_session(df: pd.DataFrame, p: dict) -> pd.DataFrame:
     start, complete = sessions(df, p["anchor"])
     keys = start
+    priced = df[["high", "low", "close"]].notna().all(axis=1)
     per = pd.DataFrame(
         {
             "high": df["high"].groupby(keys).max(),
             "low": df["low"].groupby(keys).min(),
             "close": df["close"].groupby(keys).last(),
-            "complete": complete.groupby(keys).all(),
+            "complete": (complete & priced).groupby(keys).all(),
         }
     )
-    # Each session reads the one before it, and only when that one is whole.
+    # Each session reads its calendar-previous session, and only when the data
+    # holds that one whole: never an older session standing in for it.
     prev = per.shift(1)
-    prev.loc[prev["complete"] != True, ["high", "low", "close"]] = float("nan")  # noqa: E712
+    calendar_previous = pd.Series(
+        per.index.to_series().shift(1).to_numpy() == previous_start(per.index, p["anchor"]), index=per.index
+    )
+    prev.loc[~(calendar_previous & (prev["complete"] == True)), ["high", "low", "close"]] = float("nan")  # noqa: E712
     h, low, c = prev["high"], prev["low"], prev["close"]
     pp = (h + low + c) / 3
     levels = pd.DataFrame(

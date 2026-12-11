@@ -76,6 +76,17 @@ class Output:
 
 
 @dataclass(frozen=True)
+class SessionWarmup:
+    """History a session-anchored block needs before its first value: whole
+    sessions of the length its anchor parameter (param: day, week or month)
+    chooses. A host converts it to candles of its timeframe, counting a month
+    as 31 days, and loads that much before trading."""
+
+    sessions: int
+    param: str = "anchor"
+
+
+@dataclass(frozen=True)
 class Entry:
     id: str
     kind: Kind
@@ -94,6 +105,9 @@ class Entry:
     # Market events only: candles between the event and the candle that
     # confirms it.
     confirmation_delay: int | None = None
+    # Session-anchored blocks only: their warm-up in sessions, which a period
+    # parameter cannot express.
+    warmup: SessionWarmup | None = None
     source: str = ""
 
     def __post_init__(self):
@@ -101,6 +115,12 @@ class Entry:
             raise ValueError(f"legacy block {self.id} must name its replacement (replaced_by)")
         if self.replaced_by and not self.legacy:
             raise ValueError(f"block {self.id} names a replacement but is not legacy")
+        if self.warmup is not None:
+            anchor = next((p for p in self.params if p.name == self.warmup.param), None)
+            if anchor is None or anchor.type != "select" or not set(anchor.options) <= {"day", "week", "month"}:
+                raise ValueError(f"block {self.id}: warmup.param must be a day/week/month select parameter")
+            if self.warmup.sessions < 1:
+                raise ValueError(f"block {self.id}: warmup.sessions must be at least 1")
 
     def i18n(self) -> dict:
         base = f"buildingBlocks.{self.id}"

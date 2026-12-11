@@ -62,6 +62,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.SMA.name",
         "description": "buildingBlocks.SMA.description",
@@ -135,6 +136,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.EMA.name",
         "description": "buildingBlocks.EMA.description",
@@ -208,6 +210,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.WMA.name",
         "description": "buildingBlocks.WMA.description",
@@ -281,6 +284,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.DEMA.name",
         "description": "buildingBlocks.DEMA.description",
@@ -354,6 +358,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.TEMA.name",
         "description": "buildingBlocks.TEMA.description",
@@ -427,6 +432,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.KAMA.name",
         "description": "buildingBlocks.KAMA.description",
@@ -535,6 +541,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.MACD.name",
         "description": "buildingBlocks.MACD.description",
@@ -615,6 +622,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.ADX.name",
         "description": "buildingBlocks.ADX.description",
@@ -727,6 +735,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.ICHIMOKU.name",
         "description": "buildingBlocks.ICHIMOKU.description",
@@ -804,6 +813,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.SAR.name",
         "description": "buildingBlocks.SAR.description",
@@ -883,6 +893,7 @@
       "legacy": true,
       "replaced_by": "SUPERTREND_TRAILING",
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.SUPERTREND.name",
         "description": "buildingBlocks.SUPERTREND.description",
@@ -968,6 +979,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.SUPERTREND_TRAILING.name",
         "description": "buildingBlocks.SUPERTREND_TRAILING.description",
@@ -980,7 +992,7 @@
           "direction": "buildingBlocks.SUPERTREND_TRAILING.outputs.direction"
         }
       },
-      "source": "Supertrend (Olivier Seban), as TradingView's ta.supertrend defines it: Wilder ATR bands around (high + low) / 2 that move only toward price, and a direction (+1 up, -1 down) that turns when close crosses the band it follows"
+      "source": "Supertrend (Olivier Seban), computed as TradingView's ta.supertrend computes it, warm-up included: true range and Wilder's RMA seeded as Pine seeds them, bands around (high + low) / 2 that move only toward price, and the line following the band of the current trend. direction is +1 in an uptrend and -1 in a downtrend: the inverse of Pine's sign"
     },
     {
       "id": "PIVOT",
@@ -1015,6 +1027,7 @@
       "legacy": true,
       "replaced_by": "PIVOT_SESSION",
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.PIVOT.name",
         "description": "buildingBlocks.PIVOT.description",
@@ -1100,6 +1113,10 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": {
+        "sessions": 2,
+        "param": "anchor"
+      },
       "i18n": {
         "name": "buildingBlocks.PIVOT_SESSION.name",
         "description": "buildingBlocks.PIVOT_SESSION.description",
@@ -1116,7 +1133,7 @@
           "s3": "buildingBlocks.PIVOT_SESSION.outputs.s3"
         }
       },
-      "source": "Classic floor-trader pivot points of the previous complete UTC day, week (Monday) or month: P = (H + L + C) / 3, R1 = 2P - L, S1 = 2P - H, R2 = P + (H - L), S2 = P - (H - L), R3 = H + 2(P - L), S3 = L - 2(H - P)"
+      "source": "Classic floor-trader pivot points of the previous complete UTC day, week (Monday) or month: P = (H + L + C) / 3, R1 = 2P - L, S1 = 2P - H, R2 = P + (H - L), S2 = P - (H - L), R3 = H + 2(P - L), S3 = L - 2(H - P); missing when that session is not in the data whole"
     },
     {
       "id": "RSI",
@@ -1163,6 +1180,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.RSI.name",
         "description": "buildingBlocks.RSI.description",
@@ -1271,6 +1289,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.STOCH.name",
         "description": "buildingBlocks.STOCH.description",
@@ -1382,6 +1401,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.STOCH_RSI.name",
         "description": "buildingBlocks.STOCH_RSI.description",
@@ -1439,6 +1459,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.CCI.name",
         "description": "buildingBlocks.CCI.description",
@@ -1496,6 +1517,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.WILLR.name",
         "description": "buildingBlocks.WILLR.description",
@@ -1549,6 +1571,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.MOM.name",
         "description": "buildingBlocks.MOM.description",
@@ -1602,6 +1625,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.ROC.name",
         "description": "buildingBlocks.ROC.description",
@@ -1653,6 +1677,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.ATR.name",
         "description": "buildingBlocks.ATR.description",
@@ -1745,6 +1770,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.BB.name",
         "description": "buildingBlocks.BB.description",
@@ -1874,6 +1900,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.KC.name",
         "description": "buildingBlocks.KC.description",
@@ -1910,6 +1937,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.OBV.name",
         "description": "buildingBlocks.OBV.description",
@@ -1965,6 +1993,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.MFI.name",
         "description": "buildingBlocks.MFI.description",
@@ -1996,6 +2025,7 @@
       "legacy": true,
       "replaced_by": "VWAP_SESSION",
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.VWAP.name",
         "description": "buildingBlocks.VWAP.description",
@@ -2037,6 +2067,10 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": {
+        "sessions": 1,
+        "param": "anchor"
+      },
       "i18n": {
         "name": "buildingBlocks.VWAP_SESSION.name",
         "description": "buildingBlocks.VWAP_SESSION.description",
@@ -2093,6 +2127,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.CMF.name",
         "description": "buildingBlocks.CMF.description",
@@ -2124,6 +2159,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.AD.name",
         "description": "buildingBlocks.AD.description",

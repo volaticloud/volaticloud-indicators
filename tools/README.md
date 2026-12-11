@@ -12,7 +12,16 @@ fractional period, which the snippet records.
 
 `capture_legacy_goldens.py` only appends: a case already in a golden file is
 never recomputed, so a new candle set or parameter set cannot change a published
-value. `make_zero_volume_candles.py` wrote `tests/data/zero_volume.csv`.
+value. `make_zero_volume_candles.py` wrote `tests/data/zero_volume.csv`, and
+`make_month_cross_candles.py` wrote `tests/data/month_cross.csv`.
+
+A block admitted after the package began has no legacy code to be compared
+with. Its maths is proven by its own tests against its published definition;
+`capture_block_goldens.py` then freezes what compute() returns, for the
+parameter sets in `block_golden_params.json`, on every set in
+`ADMISSION_CANDLE_SETS` (the original sets plus `month_cross`). From then on
+those values are its contract. Both tools follow the same rules, which live in
+`golden_capture.py`.
 
 It is the reference for those blocks' golden values. `capture_legacy_goldens.py`
 runs each snippet inside the Freqtrade engine image and writes what it computed to
@@ -24,8 +33,8 @@ Golden values are captured on CI's architecture, x86_64, and checked there at
 1e-9. Values captured on an arm64 laptop differ in the last bits (Bollinger
 Bands on Freqtrade 2025.10 by up to 3.8e-7), so never commit goldens captured
 locally: run the CI workflow by hand (`gh workflow run ci.yml --ref <branch>`),
-whose `capture-goldens` job runs `capture_legacy_goldens.py --recapture` in both
-pinned images, and commit the `goldens-<engine>` artifacts into
+whose `capture-goldens` job runs `capture_legacy_goldens.py --recapture` and
+`capture_block_goldens.py --recapture` in both pinned images, and commit the `goldens-<engine>` artifacts into
 `tests/golden/<engine>/`. `--recapture` recomputes the cases a file holds and
 refuses a value that moves more than machine noise (1e-7 relative plus 1e-6
 absolute), so it can only move goldens between machines, never change what a
