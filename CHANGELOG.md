@@ -24,9 +24,12 @@ supported engine, golden values on both captured on x86_64.
 - A block's category is one of trend, momentum, volatility, volume, patterns
   and market_events, and a Pattern is in patterns and a Market event in
   market_events: each kind has its own picker section.
-- `warmup.measure_convergence` compares a Market event's held level from the
-  first event that sets it after the signal settles: before that the level
-  depends on history no frame can hold.
+- Convergence measured as 0.11.0 measures it (joint corners, every select
+  option, ten frames): `DIVERGENCE` 7 oscillator periods plus its swing and
+  gap candles; empirical worst cases, not bounded by any formula in the
+  periods, for `QFL` (its base holds until a bounce: 4 x left + 6 x right +
+  400) and `PMAX` (its trailing stop holds until it flips: max(10 x length,
+  16 x period) + 3500), as for `STRUCTURE` and `LAGUERRE_RSI`.
 - The look-ahead test also runs every option of each select parameter.
 - No existing block computes anything differently.
 

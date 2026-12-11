@@ -129,17 +129,17 @@ def test_a_block_converges_within_its_declared_convergence(block_id):
         assert got <= declared, f"{block_id} {params} on {name}: converges at {got}, declares {declared}"
 
 
-# Convergence no formula bounds, declared as a percentile, not a bound: SAR
-# settles at a trend reversal and the trailing Supertrend when its line flips,
-# heavy-tailed first-passage times. Each declares twice the worst seen over 200
-# seeds with dense starts, far over its typical settle, so it is not held to
-# tightness.
-# DIVERGENCE compares a swing with the one before it, up to max_gap candles
-# back: the history must hold that one, though in market data it is usually
-# much closer.
-# STRUCTURE carries the latest unbroken swing and the last break's direction:
-# how soon they settle depends on how often the market swings.
-FIXED_WORST_CASE = {"SAR", "SUPERTREND_TRAILING", "DIVERGENCE", "STRUCTURE", "QFL", "LAGUERRE_RSI"}
+# Convergence no formula bounds. SAR settles at a trend reversal, and the
+# trailing Supertrend and PMAX when their line flips: heavy-tailed
+# first-passage times, each declared as a percentile, not a bound (twice the
+# worst seen over 200 seeds with dense starts). DIVERGENCE compares a swing
+# with the one before it, up to max_gap candles back: the history must hold
+# that one, though in market data it is usually much closer. STRUCTURE carries
+# the latest unbroken swing and the last break's direction, and QFL its active
+# base: how soon they settle depends on how often the market swings.
+# LAGUERRE_RSI's rate is gamma, not a period, so it declares the worst
+# gamma's. Each is held to "never short" only, not to tightness.
+FIXED_WORST_CASE = {"SAR", "SUPERTREND_TRAILING", "DIVERGENCE", "STRUCTURE", "QFL", "LAGUERRE_RSI", "PMAX"}
 # A floor a declaration carries for histories these frames do not have: ADX at
 # a short period reads DX at 0 or 100 for long runs on a very calm history (191
 # candles measured at period 2 on the review's 0.05% walk). Tightness is judged

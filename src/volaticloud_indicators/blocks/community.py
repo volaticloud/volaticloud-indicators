@@ -188,8 +188,12 @@ PMAX_MA_TYPES = ("EMA", "SMA", "WMA")
         ),
         lookback=Lookback(stages=(("length", "period"),)),
         # Wilder's ATR and the EMA settle like ATR's and EMA's own; the
-        # trailing stops carry state like Supertrend's.
-        convergence=Lookback(stages=(("length", "period"),), scales=((8, 13),), candles=60),
+        # trailing stop carries its state until it flips, which a wide
+        # multiplier on a trending market does rarely, so no formula bounds it:
+        # an empirical worst case. Measured at joint corners on the ten frames
+        # of tests/test_convergence.py: 266 candles at the defaults, a median
+        # of 1280 and a worst of 4997 at length 200, period 100, multiplier 10.
+        convergence=Lookback(stages=(("length", "period"),), scales=((10, 16),), candles=3500),
         source=(
             "PMax (Profit Maximizer), Ozbilgic (TradingView, 2020): MAvg = MA(hl2, length); long stop = MAvg - "
             "multiplier * ATR(period), raised only while MAvg stays above the previous one; short stop = MAvg + "

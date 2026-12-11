@@ -77,12 +77,14 @@ def _compare_with_tie(a: float, b: float) -> tuple[bool, bool]:
         confirmation_delay=ConfirmationDelay(param="right"),
         # The oscillator's first value, then a swing's candles each side.
         lookback=Lookback(stages=(("osc_period",), ("left",), ("right",))),
-        # Measured (tests/test_convergence.py): the comparisons settle long
-        # before a Wilder-smoothed oscillator's value does, within about three
-        # of its periods. A swing is compared with the one before it, up to
-        # max_gap candles back, which must be in the history too.
+        # Measured (tests/test_convergence.py, every oscillator, joint
+        # corners, ten frames): the comparisons settle before a Wilder-smoothed
+        # oscillator's value does, within about six of its periods (593
+        # candles at RSI 100 on a calm trending frame). A swing is compared
+        # with the one before it, up to max_gap candles back, which must be in
+        # the history too: a worst case, as rarely as swings are that far apart.
         convergence=Lookback(
-            stages=(("osc_period",), ("left",), ("max_gap",), ("right",)), scales=((3,), (1,), (1,), (1,))
+            stages=(("osc_period",), ("left",), ("max_gap",), ("right",)), scales=((7,), (1,), (1,), (1,))
         ),
         source=(
             "Regular and hidden divergence (Murphy 1999, ch. 10; Brown 1999) between consecutive confirmed "

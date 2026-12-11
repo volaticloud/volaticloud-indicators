@@ -5107,7 +5107,7 @@
         ],
         "scales": [
           [
-            3
+            7
           ],
           [
             1
@@ -5672,7 +5672,7 @@
             6
           ]
         ],
-        "candles": 20
+        "candles": 400
       },
       "cumulative": false,
       "i18n": {
@@ -6213,11 +6213,11 @@
         ],
         "scales": [
           [
-            8,
-            13
+            10,
+            16
           ]
         ],
-        "candles": 60
+        "candles": 3500
       },
       "cumulative": false,
       "i18n": {

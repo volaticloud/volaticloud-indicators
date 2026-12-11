@@ -43,9 +43,13 @@ from ._structure import confirmed_swings
         directions=("bullish",),
         confirmation_delay=ConfirmationDelay(candles=0),
         lookback=Lookback(stages=(("left",), ("right",))),
-        # The active base comes from earlier swings: like STRUCTURE's, it
-        # settles after a few swings (measured, tests/test_convergence.py).
-        convergence=Lookback(stages=(("left",), ("right",)), scales=((4,), (6,)), candles=20),
+        # The active base comes from earlier swings and holds until price
+        # bounces off it by bounce percent, so how long it persists depends on
+        # the market's volatility and on bounce and crack, which no formula in
+        # the periods bounds: an empirical worst case. Measured at joint
+        # corners on the ten frames of tests/test_convergence.py, up to 522
+        # candles (left 50, bounce and crack 20).
+        convergence=Lookback(stages=(("left",), ("right",)), scales=((4,), (6,)), candles=400),
         source=(
             "QFL base crack (Quickfingers Luc, as 3Commas and Gainium describe it): a swing low price then "
             "bounced `bounce` % from becomes the base; a close `crack` % below it cracks the base, once"
