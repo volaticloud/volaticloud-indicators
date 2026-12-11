@@ -2178,6 +2178,97 @@
       "source": "Classic floor-trader pivot points of the previous complete UTC day, week (Monday) or month: P = (H + L + C) / 3, R1 = 2P - L, S1 = 2P - H, R2 = P + (H - L), S2 = P - (H - L), R3 = H + 2(P - L), S3 = L - 2(H - P); missing when that session is not in the data whole"
     },
     {
+      "id": "SESSION_LEVELS",
+      "order": 127,
+      "kind": "indicator",
+      "category": "trend",
+      "params": [
+        {
+          "name": "anchor",
+          "type": "select",
+          "default": "day",
+          "options": [
+            "day",
+            "week",
+            "month"
+          ],
+          "optimisable": false
+        }
+      ],
+      "outputs": [
+        {
+          "key": "open",
+          "field": "open",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        },
+        {
+          "key": "high",
+          "field": "high",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        },
+        {
+          "key": "low",
+          "field": "low",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        },
+        {
+          "key": "prev_high",
+          "field": "prev_high",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        },
+        {
+          "key": "prev_low",
+          "field": "prev_low",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        },
+        {
+          "key": "prev_close",
+          "field": "prev_close",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [],
+      "warmup": {
+        "sessions": 2,
+        "param": "anchor"
+      },
+      "lookback": null,
+      "convergence": null,
+      "cumulative": false,
+      "i18n": {
+        "name": "buildingBlocks.SESSION_LEVELS.name",
+        "description": "buildingBlocks.SESSION_LEVELS.description",
+        "params": {
+          "anchor": "buildingBlocks.SESSION_LEVELS.params.anchor"
+        },
+        "outputs": {
+          "open": "buildingBlocks.SESSION_LEVELS.outputs.open",
+          "high": "buildingBlocks.SESSION_LEVELS.outputs.high",
+          "low": "buildingBlocks.SESSION_LEVELS.outputs.low",
+          "prev_high": "buildingBlocks.SESSION_LEVELS.outputs.prev_high",
+          "prev_low": "buildingBlocks.SESSION_LEVELS.outputs.prev_low",
+          "prev_close": "buildingBlocks.SESSION_LEVELS.outputs.prev_close"
+        }
+      },
+      "source": "Session levels of the UTC day, week (Monday) or month: the current session's open and its high and low so far (through this candle), and the previous complete session's high, low and close; missing for a session the data does not hold from its start"
+    },
+    {
       "id": "RSI",
       "order": 130,
       "kind": "indicator",
@@ -4155,6 +4246,94 @@
         }
       },
       "source": "Volume-weighted average of the typical price (high + low + close) / 3, restarting at each UTC day, week (Monday) or month"
+    },
+    {
+      "id": "VWAP_BANDS",
+      "order": 257,
+      "kind": "indicator",
+      "category": "volume",
+      "params": [
+        {
+          "name": "anchor",
+          "type": "select",
+          "default": "day",
+          "options": [
+            "day",
+            "week",
+            "month"
+          ],
+          "optimisable": false
+        },
+        {
+          "name": "multiplier",
+          "type": "float",
+          "default": 2.0,
+          "min": 0.1,
+          "max": 5.0,
+          "step": 0.1,
+          "decimals": 1,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              1.0,
+              4.0
+            ],
+            "safe_max": [
+              0.1,
+              5.0
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "vwap",
+          "field": "",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        },
+        {
+          "key": "upper",
+          "field": "upper",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        },
+        {
+          "key": "lower",
+          "field": "lower",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [],
+      "warmup": {
+        "sessions": 1,
+        "param": "anchor"
+      },
+      "lookback": null,
+      "convergence": null,
+      "cumulative": false,
+      "i18n": {
+        "name": "buildingBlocks.VWAP_BANDS.name",
+        "description": "buildingBlocks.VWAP_BANDS.description",
+        "params": {
+          "anchor": "buildingBlocks.VWAP_BANDS.params.anchor",
+          "multiplier": "buildingBlocks.VWAP_BANDS.params.multiplier"
+        },
+        "outputs": {
+          "vwap": "buildingBlocks.VWAP_BANDS.outputs.vwap",
+          "upper": "buildingBlocks.VWAP_BANDS.outputs.upper",
+          "lower": "buildingBlocks.VWAP_BANDS.outputs.lower"
+        }
+      },
+      "source": "VWAP_SESSION with bands at multiplier volume-weighted standard deviations of the typical price from the session start: sigma^2 = sum(v * tp^2) / sum(v) - vwap^2"
     },
     {
       "id": "CMF",

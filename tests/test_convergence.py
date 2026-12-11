@@ -242,7 +242,7 @@ SESSION_HOURS = {"day": 24, "week": 7 * 24, "month": 31 * 24}
 
 
 @pytest.mark.parametrize("minutes", [15, 60, 240])
-@pytest.mark.parametrize("block_id", ["VWAP_SESSION", "PIVOT_SESSION"])
+@pytest.mark.parametrize("block_id", ["VWAP_SESSION", "PIVOT_SESSION", "VWAP_BANDS", "SESSION_LEVELS"])
 @pytest.mark.parametrize("anchor", ["day", "week", "month"])
 def test_a_session_block_is_whole_within_its_declared_sessions(block_id, anchor, minutes):
     """Measured on 15m, 1h and 4h candles, from frames that start on a session

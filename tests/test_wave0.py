@@ -270,7 +270,8 @@ def test_session_blocks_declare_their_warm_up_in_sessions():
     blocks = {b["id"]: b for b in vci.catalog()["blocks"]}
     assert blocks["VWAP_SESSION"]["warmup"] == {"sessions": 1, "param": "anchor"}
     assert blocks["PIVOT_SESSION"]["warmup"] == {"sessions": 2, "param": "anchor"}
-    others = [b for b in blocks if b not in ("VWAP_SESSION", "PIVOT_SESSION")]
+    # Wave 2 (#5117) adds two more, held in tests/test_session_levels.py.
+    others = [b for b in blocks if b not in ("VWAP_SESSION", "PIVOT_SESSION", "VWAP_BANDS", "SESSION_LEVELS")]
     assert all(blocks[b]["warmup"] is None for b in others)
 
 
