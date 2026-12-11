@@ -81,3 +81,64 @@ def keltner(df: pd.DataFrame, p: dict) -> pd.DataFrame:
     atr = ta.ATR(df, timeperiod=p["atr_period"])
     m = p["multiplier"]
     return pd.DataFrame({"upper": mid + (m * atr), "middle": mid, "lower": mid - (m * atr)}, index=df.index)
+
+
+# --- Wave 1 (VolatiCloud #5113) ------------------------------------------------------
+
+
+@block(
+    Entry(
+        id="NATR",
+        order=ORDER["NATR"],
+        kind="indicator",
+        category="volatility",
+        params=(period("period", 14, 1, 100),),
+        outputs=(Output("natr", ""),),
+        # Wilder's average reads the candle before its first true range.
+        lookback=Lookback(stages=(("period",),), candles=1),
+        source="TA-Lib NATR: Wilder's average true range as a percent of the close",
+    )
+)
+def normalized_atr(df: pd.DataFrame, p: dict) -> pd.DataFrame:
+    return pd.DataFrame({"natr": ta.NATR(df, timeperiod=p["period"])}, index=df.index)
+
+
+@block(
+    Entry(
+        id="STDDEV",
+        order=ORDER["STDDEV"],
+        kind="indicator",
+        category="volatility",
+        params=(period("period", 20, 2, 500), source()),
+        outputs=(Output("stddev", ""),),
+        lookback=Lookback(stages=(("period",),)),
+        source="TA-Lib STDDEV: the population standard deviation of the source over the period",
+    )
+)
+def standard_deviation(df: pd.DataFrame, p: dict) -> pd.DataFrame:
+    return pd.DataFrame({"stddev": ta.STDDEV(df[p["source"]], timeperiod=p["period"], nbdev=1.0)}, index=df.index)
+
+
+@block(
+    Entry(
+        id="ZSCORE",
+        order=ORDER["ZSCORE"],
+        kind="indicator",
+        category="volatility",
+        params=(period("period", 20, 2, 500), source()),
+        outputs=(Output("zscore", "", levels=(-2, 2)),),
+        lookback=Lookback(stages=(("period",),)),
+        source=(
+            "Z-score: the source's distance from its simple average over the period, in population "
+            "standard deviations (TA-Lib SMA and STDDEV); 0 where the window is flat"
+        ),
+    )
+)
+def zscore(df: pd.DataFrame, p: dict) -> pd.DataFrame:
+    x, n = df[p["source"]], p["period"]
+    sd = pd.Series(ta.STDDEV(x, timeperiod=n, nbdev=1.0), index=df.index)
+    # STDDEV of a flat window can come out a hair above 0 from float noise;
+    # below that, the window is flat and the source sits on its mean.
+    flat = sd <= 1e-12 * x.abs()
+    z = ((x - ta.SMA(x, timeperiod=n)) / sd.where(~flat)).where(~flat, 0.0)
+    return pd.DataFrame({"zscore": z.where(sd.notna())}, index=df.index)

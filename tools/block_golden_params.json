@@ -14,5 +14,9 @@
   "ULTOSC": [{}, {"fast": 3, "medium": 5, "slow": 9}, {"fast": 1, "medium": 1, "slow": 1}],
   "PPO": [{}, {"fast": 5, "slow": 35, "signal": 5}, {"fast": 2, "slow": 2, "signal": 2}],
   "CMO": [{}, {"period": 9}, {"period": 2}],
-  "TRIX": [{}, {"period": 30}, {"period": 2}]
+  "TRIX": [{}, {"period": 30}, {"period": 2}],
+  "NATR": [{}, {"period": 30}, {"period": 1}],
+  "STDDEV": [{}, {"period": 50, "source": "high"}, {"period": 2}],
+  "ZSCORE": [{}, {"period": 50, "source": "low"}, {"period": 2}],
+  "ADOSC": [{}, {"fast": 2, "slow": 20}, {"fast": 2, "slow": 2}]
 }

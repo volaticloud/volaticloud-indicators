@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.9.0
+
+Wave 1c: volatility and volume blocks (VolatiCloud #5113).
+
+- `NATR`: Wilder's average true range as a percent of the close, so one
+  threshold reads the same on every pair.
+- `STDDEV`: the population standard deviation of a source over the period.
+- `ZSCORE`: a source's distance from its simple average in standard
+  deviations; 0 where the window is flat.
+- `ADOSC`: the Chaikin oscillator, the fast minus the slow EMA of the
+  accumulation/distribution line.
+- All four run on every supported engine. Golden values on both engines,
+  captured on x86_64. No existing block computes anything differently.
+
 ## 0.8.0
 
 Wave 1b: momentum and oscillator blocks (VolatiCloud #5112).

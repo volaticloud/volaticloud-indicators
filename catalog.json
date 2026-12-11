@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "package_version": "0.8.0",
+  "package_version": "0.9.0",
   "blocks": [
     {
       "id": "SMA",
@@ -2671,6 +2671,236 @@
       "source": "TA-Lib ATR (Wilder's average true range)"
     },
     {
+      "id": "NATR",
+      "order": 202,
+      "kind": "indicator",
+      "category": "volatility",
+      "params": [
+        {
+          "name": "period",
+          "type": "int",
+          "default": 14,
+          "min": 1,
+          "max": 100,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              7,
+              28
+            ],
+            "safe_max": [
+              1,
+              100
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "natr",
+          "field": "",
+          "range": null,
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [],
+      "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "period"
+          ]
+        ],
+        "candles": 1
+      },
+      "i18n": {
+        "name": "buildingBlocks.NATR.name",
+        "description": "buildingBlocks.NATR.description",
+        "params": {
+          "period": "buildingBlocks.NATR.params.period"
+        },
+        "outputs": {
+          "natr": "buildingBlocks.NATR.outputs.natr"
+        }
+      },
+      "source": "TA-Lib NATR: Wilder's average true range as a percent of the close"
+    },
+    {
+      "id": "STDDEV",
+      "order": 204,
+      "kind": "indicator",
+      "category": "volatility",
+      "params": [
+        {
+          "name": "period",
+          "type": "int",
+          "default": 20,
+          "min": 2,
+          "max": 500,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              10,
+              40
+            ],
+            "safe_max": [
+              2,
+              500
+            ]
+          }
+        },
+        {
+          "name": "source",
+          "type": "select",
+          "default": "close",
+          "options": [
+            "open",
+            "high",
+            "low",
+            "close"
+          ],
+          "column": true,
+          "optimisable": true,
+          "hyperopt": {
+            "choices": [
+              "open",
+              "high",
+              "low",
+              "close"
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "stddev",
+          "field": "",
+          "range": null,
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [],
+      "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "period"
+          ]
+        ],
+        "candles": 0
+      },
+      "i18n": {
+        "name": "buildingBlocks.STDDEV.name",
+        "description": "buildingBlocks.STDDEV.description",
+        "params": {
+          "period": "buildingBlocks.STDDEV.params.period",
+          "source": "buildingBlocks.STDDEV.params.source"
+        },
+        "outputs": {
+          "stddev": "buildingBlocks.STDDEV.outputs.stddev"
+        }
+      },
+      "source": "TA-Lib STDDEV: the population standard deviation of the source over the period"
+    },
+    {
+      "id": "ZSCORE",
+      "order": 206,
+      "kind": "indicator",
+      "category": "volatility",
+      "params": [
+        {
+          "name": "period",
+          "type": "int",
+          "default": 20,
+          "min": 2,
+          "max": 500,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              10,
+              40
+            ],
+            "safe_max": [
+              2,
+              500
+            ]
+          }
+        },
+        {
+          "name": "source",
+          "type": "select",
+          "default": "close",
+          "options": [
+            "open",
+            "high",
+            "low",
+            "close"
+          ],
+          "column": true,
+          "optimisable": true,
+          "hyperopt": {
+            "choices": [
+              "open",
+              "high",
+              "low",
+              "close"
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "zscore",
+          "field": "",
+          "range": null,
+          "levels": [
+            -2,
+            2
+          ],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [],
+      "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "period"
+          ]
+        ],
+        "candles": 0
+      },
+      "i18n": {
+        "name": "buildingBlocks.ZSCORE.name",
+        "description": "buildingBlocks.ZSCORE.description",
+        "params": {
+          "period": "buildingBlocks.ZSCORE.params.period",
+          "source": "buildingBlocks.ZSCORE.params.source"
+        },
+        "outputs": {
+          "zscore": "buildingBlocks.ZSCORE.outputs.zscore"
+        }
+      },
+      "source": "Z-score: the source's distance from its simple average over the period, in population standard deviations (TA-Lib SMA and STDDEV); 0 where the window is flat"
+    },
+    {
       "id": "BB",
       "order": 210,
       "kind": "indicator",
@@ -3203,6 +3433,90 @@
         }
       },
       "source": "TA-Lib AD (Chaikin accumulation/distribution line)"
+    },
+    {
+      "id": "ADOSC",
+      "order": 275,
+      "kind": "indicator",
+      "category": "volume",
+      "params": [
+        {
+          "name": "fast",
+          "type": "int",
+          "default": 3,
+          "min": 2,
+          "max": 50,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              2,
+              6
+            ],
+            "safe_max": [
+              2,
+              50
+            ]
+          }
+        },
+        {
+          "name": "slow",
+          "type": "int",
+          "default": 10,
+          "min": 2,
+          "max": 100,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              5,
+              20
+            ],
+            "safe_max": [
+              2,
+              100
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "adosc",
+          "field": "",
+          "range": null,
+          "levels": [
+            0
+          ],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [],
+      "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "fast",
+            "slow"
+          ]
+        ],
+        "candles": 0
+      },
+      "i18n": {
+        "name": "buildingBlocks.ADOSC.name",
+        "description": "buildingBlocks.ADOSC.description",
+        "params": {
+          "fast": "buildingBlocks.ADOSC.params.fast",
+          "slow": "buildingBlocks.ADOSC.params.slow"
+        },
+        "outputs": {
+          "adosc": "buildingBlocks.ADOSC.outputs.adosc"
+        }
+      },
+      "source": "TA-Lib ADOSC (Chaikin oscillator): the fast minus the slow EMA of the accumulation/distribution line, each seeded with the line's first value"
     },
     {
       "id": "CDL_ENGULFING",

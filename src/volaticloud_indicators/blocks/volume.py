@@ -107,3 +107,25 @@ def cmf(df: pd.DataFrame, p: dict) -> pd.DataFrame:
 )
 def ad(df: pd.DataFrame, p: dict) -> pd.DataFrame:
     return pd.DataFrame({"ad": ta.AD(df)}, index=df.index)
+
+
+# --- Wave 1 (VolatiCloud #5113) ------------------------------------------------------
+
+
+@block(
+    Entry(
+        id="ADOSC",
+        order=ORDER["ADOSC"],
+        kind="indicator",
+        category="volume",
+        params=(period("fast", 3, 2, 50), period("slow", 10, 2, 100)),
+        outputs=(Output("adosc", "", levels=(0,)),),
+        lookback=Lookback(stages=(("fast", "slow"),)),
+        source=(
+            "TA-Lib ADOSC (Chaikin oscillator): the fast minus the slow EMA of the accumulation/"
+            "distribution line, each seeded with the line's first value"
+        ),
+    )
+)
+def chaikin_oscillator(df: pd.DataFrame, p: dict) -> pd.DataFrame:
+    return pd.DataFrame({"adosc": ta.ADOSC(df, fastperiod=p["fast"], slowperiod=p["slow"])}, index=df.index)
