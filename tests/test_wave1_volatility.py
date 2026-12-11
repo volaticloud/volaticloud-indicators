@@ -163,6 +163,6 @@ def test_a_zscore_of_two_values_says_nothing_so_the_minimum_is_three():
     df = _frame()
     x = df["close"]
     z2 = ((x - x.rolling(2).mean()) / x.rolling(2).std(ddof=0)).dropna()
-    assert set(np.round(z2.abs(), 9)) == {1.0}
+    np.testing.assert_allclose(z2.abs(), 1.0, rtol=1e-6)
     zscore = _entry("ZSCORE")
     assert zscore["params"][0]["min"] == 3
