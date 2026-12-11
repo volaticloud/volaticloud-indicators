@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
+import talib
 
 import volaticloud_indicators as vci
 from volaticloud_indicators import registry
@@ -305,7 +306,7 @@ def _choice_samples(entry):
             yield {**params, lb.param: option}
 
 
-TALIB_08 = tuple(int(x) for x in __import__("talib").__version__.split(".")[:2]) >= (0, 8)
+TALIB_08 = tuple(int(x) for x in talib.__version__.split(".")[:2]) >= (0, 8)
 
 
 @pytest.mark.parametrize("block_id", [b.entry.id for b in registry.all_blocks() if b.entry.kind == "indicator"])
@@ -320,14 +321,15 @@ def test_a_declared_lookback_is_what_the_block_needs(block_id):
         assert entry.warmup is not None, f"{block_id} declares no history at all"
         return
     df = _random_walk()
-    for params in _choice_samples(entry):
+    samples = list(_choice_samples(entry))
+    for params in samples:
         need = entry.lookback.need(params)
         try:
             out = vci.compute(df, block_id, params)
         except Exception:
             # Only an engine older than the platform's refuses a bound: 2025.10's
             # TA-Lib refuses a period of 1 (#11: the default sample always runs).
-            if TALIB_08 or params == _period_samples(entry)[0] or 1 not in params.values():
+            if TALIB_08 or params == samples[0] or 1 not in params.values():
                 raise
             continue
         valid = out.notna().all(axis=1).to_numpy()

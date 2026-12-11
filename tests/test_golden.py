@@ -26,6 +26,7 @@ from candles import (
 )
 
 import volaticloud_indicators as vci
+from volaticloud_indicators.registry import DIRECTION_SIGN
 
 # The goldens are captured on CI's architecture (x86_64, by the capture-goldens
 # job in .github/workflows/ci.yml), and CI checks them at this precision.
@@ -111,5 +112,5 @@ def test_a_detectable_blocks_goldens_fire_in_every_direction(engine):
         if entry.kind == "indicator":
             continue
         fired = {v for case in doc["cases"] for v in case["outputs"]["signal"] if v}
-        want = {{"bullish": 1.0, "bearish": -1.0}[d] for d in entry.directions} or {1.0}
+        want = {DIRECTION_SIGN[d] for d in entry.directions} or {1.0}
         assert want <= fired, f"{doc['id']} on {engine}: fires {sorted(fired)}, never {sorted(want - fired)}"

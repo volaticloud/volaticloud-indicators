@@ -215,8 +215,20 @@ def test_a_missing_signal_is_refused():
 
 @pytest.mark.parametrize("block_id", [b for b in vci.block_ids() if vci.registry.get(b).entry.kind == "market_event"])
 def test_every_market_event_keeps_the_level_contract(block_id):
-    from candles import ADMISSION_CANDLE_SETS, load_candles
+    from candles import DETECTION_CANDLE_SETS, load_candles
 
     block = vci.registry.get(block_id)
-    for name in ADMISSION_CANDLE_SETS:
+    for name in DETECTION_CANDLE_SETS:
         assert find_event_violations(block, load_candles(name), {}) == [], (block_id, name)
+
+
+def test_a_level_cleared_on_an_event_candle_is_refused():
+    """Never cleared: not even on a candle where the signal fires."""
+
+    def clears_on_second_event(df, p):
+        out = _swing_lows(df, p["right"])
+        out.loc[9, "price"] = np.nan
+        return out
+
+    violations = find_event_violations(_block(clears_on_second_event), _frame(), {})
+    assert any("cleared" in v for v in violations)

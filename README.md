@@ -144,8 +144,13 @@ ruff check . && ruff format --check .
 
 To add a block, register its function together with its catalog `Entry` in
 `src/volaticloud_indicators/blocks/`, declaring its `lookback` (or a session
-block's `warmup`), with tests that check it against its
-published definition (by hand-worked values or an independent reference).
+block's `warmup`), and for a recursive block its measured `convergence`
+(`warmup.measure_convergence`; tests/test_convergence.py holds it), with tests
+that check it against its published definition (by hand-worked values or an
+independent reference). A Market event also declares its `confirmation_delay`,
+and its own tests place events by hand and assert the signal lands that many
+candles later; `events.find_event_violations` holds its signal and levels to
+the contract on every candle set.
 Then add its parameter sets to `tools/block_golden_params.json`, capture its
 golden values with `tools/capture_block_goldens.py` (see tools/README.md), and
 re-export `catalog.json`.

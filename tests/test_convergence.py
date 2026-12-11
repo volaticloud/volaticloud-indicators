@@ -108,6 +108,20 @@ def test_scales_multiply_a_stages_periods():
     assert lb.need({"fast": 12, "slow": 26, "signal": 9}) == 8 * 26 + 5 * 9 + 1
 
 
+def test_a_cumulative_block_declares_no_convergence():
+    with pytest.raises(ValueError, match="cumulative"):
+        Entry(
+            id="X",
+            kind="indicator",
+            category="test",
+            params=(Param("period", "int", 5, 1, 10, period=True),),
+            outputs=(Output("x", ""),),
+            lookback=Lookback(),
+            convergence=Lookback(stages=(("period",),)),
+            cumulative=True,
+        )
+
+
 def test_scales_match_the_stages_shape():
     with pytest.raises(ValueError, match="scales"):
         Entry(
@@ -134,26 +148,39 @@ def test_the_catalog_exports_convergence_and_cumulative():
 # start at different offsets into a session.
 
 
-def _hourly(days: int, start: str) -> pd.DataFrame:
-    df = _random_walk(days * 24, 77)
-    df["date"] = pd.date_range(start, periods=len(df), freq="1h", tz="UTC")
+def _candles(days: int, start: str, minutes: int) -> pd.DataFrame:
+    df = _random_walk(days * 24 * 60 // minutes, 77)
+    df["date"] = pd.date_range(start, periods=len(df), freq=f"{minutes}min", tz="UTC")
     return df
 
 
 SESSION_HOURS = {"day": 24, "week": 7 * 24, "month": 31 * 24}
 
 
+@pytest.mark.parametrize("minutes", [15, 60, 240])
 @pytest.mark.parametrize("block_id", ["VWAP_SESSION", "PIVOT_SESSION"])
 @pytest.mark.parametrize("anchor", ["day", "week", "month"])
-def test_a_session_block_is_whole_within_its_declared_sessions(block_id, anchor):
+def test_a_session_block_is_whole_within_its_declared_sessions(block_id, anchor, minutes):
+    """Measured on 15m, 1h and 4h candles, from frames that start on a session
+    boundary, just after one and mid-way through: from the declared sessions
+    on, every value is the full-history value (never short), and the latest
+    first value comes within the last declared session (never a session too
+    long)."""
     block = registry.get(block_id)
-    declared = block.entry.warmup.sessions * SESSION_HOURS[anchor]
-    full = _hourly(200, "2025-01-01 00:00")
-    # Starts on a session boundary, an hour after one, and mid-session.
-    for offset in (0, 1, 13, 24 * 3 + 5, 24 * 17 + 11, 24 * 30 + 23):
+    per_hour = 60 // minutes if minutes <= 60 else 1 / (minutes // 60)
+    declared = int(block.entry.warmup.sessions * SESSION_HOURS[anchor] * per_hour)
+    session = int(SESSION_HOURS[anchor] * per_hour)
+    # 2025-01-01 is a Wednesday: the first week and month boundaries come later.
+    full = _candles(200, "2025-01-01 00:00", minutes)
+    offsets = sorted({int(h * per_hour) for h in (0, 1, 13, 24 * 3 + 5, 24 * 5, 24 * 17 + 11, 24 * 30 + 23)})
+    latest_first = 0
+    for offset in offsets:
         assert measure_convergence(block, full, {"anchor": anchor}, (offset,)) <= declared, (anchor, offset)
         sub = vci.compute(full.iloc[offset:].reset_index(drop=True), block_id, {"anchor": anchor})
-        assert sub.iloc[declared:].notna().all().all(), (anchor, offset)
+        valid = sub.notna().all(axis=1).to_numpy()
+        assert valid[declared:].all(), (anchor, offset)
+        latest_first = max(latest_first, int(valid.argmax()))
+    assert latest_first > declared - session, f"{block_id} {anchor}: first value by {latest_first}, declares {declared}"
 
 
 def test_the_default_sample_of_every_block_computes():

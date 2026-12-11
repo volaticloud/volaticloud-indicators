@@ -6,7 +6,8 @@ value as soon as its first window fills, but that value still carries the
 seed it started from: a live bot that loads 200 candles and a backtest that
 loads two years compute different EMAs for a while. The difference decays
 geometrically, so after enough candles it is below any tolerance. A block's
-declared lookback is that many candles: from it on, a frame that starts
+declared convergence (Entry.convergence; its lookback is only the first value)
+is that many candles: from it on, a frame that starts
 anywhere gives the value a frame with all of history gives, within TOLERANCE.
 
 The tolerance is relative to the output's typical size (its median absolute

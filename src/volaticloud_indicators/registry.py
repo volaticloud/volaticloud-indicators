@@ -20,6 +20,8 @@ ParamType = Literal["int", "float", "select"]
 Pane = Literal["price", "own"]
 Direction = Literal["bullish", "bearish"]
 DIRECTIONS = ("bullish", "bearish")
+# The value a signal reads where a form of that direction fires.
+DIRECTION_SIGN = {"bullish": 1.0, "bearish": -1.0}
 # The output of a Pattern or Market event that says where it fired: +1 a
 # bullish form, -1 a bearish one, 0 none, never NaN. A block with no
 # directions (Doji) reads +1 for "detected", which is not "bullish": consumers
@@ -229,6 +231,8 @@ class Entry:
         parameters."""
         if (self.warmup is None) == (self.lookback is None):
             raise ValueError(f"block {self.id}: declare exactly one of warmup and lookback")
+        if self.cumulative and (self.kind != "indicator" or self.convergence is not None):
+            raise ValueError(f"block {self.id}: a cumulative indicator never converges; it declares no convergence")
         if self.lookback is None:
             if self.convergence is not None or self.cumulative:
                 raise ValueError(f"block {self.id}: a session block converges at its warmup")
