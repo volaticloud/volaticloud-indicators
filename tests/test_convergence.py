@@ -16,7 +16,7 @@ import pandas as pd
 import pytest
 import talib
 from candles import load_candles
-from samples import corners
+from samples import convergence_samples
 
 import volaticloud_indicators as vci
 from volaticloud_indicators import registry
@@ -93,7 +93,7 @@ def measured(block_id):
     block = registry.get(block_id)
     entry = block.entry
     rows = []
-    for params in filter(_computable, corners(entry)):
+    for params in filter(_computable, convergence_samples(entry)):
         declared = entry.converged_need(params)
         for name, (df, starts) in FRAMES.items():
             got = measure_convergence(block, df, params, starts, diff=entry.cumulative)

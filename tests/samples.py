@@ -37,3 +37,22 @@ def with_options(entry):
             for option in p.options:
                 if option != p.default:
                     yield {p.name: option}
+
+
+def convergence_samples(entry):
+    """corners(entry), then each other option of every select parameter that
+    is neither a column nor the declarations' chooser (DIVERGENCE's
+    oscillator, PMAX's average), with every numeric parameter at its default
+    and at its maximum: a declaration must hold for each calculation, and the
+    slowest settings are where it is tightest."""
+    yield from corners(entry)
+    chooser = next((lb.param for lb in (entry.lookback, entry.convergence) if lb and lb.param), None)
+    numeric = [q for q in entry.params if q.type in ("int", "float") and q.min is not None and q.max is not None]
+    slowest = {q.name: (int(q.max) if q.type == "int" else float(q.max)) for q in numeric}
+    defaults = {q.name: (int(q.default) if q.type == "int" else float(q.default)) for q in numeric}
+    for q in entry.params:
+        if q.type == "select" and not q.column and q.name != chooser:
+            for option in q.options:
+                if option != q.default:
+                    yield {**defaults, q.name: option}
+                    yield {**slowest, q.name: option}
