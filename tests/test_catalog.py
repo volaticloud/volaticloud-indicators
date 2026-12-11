@@ -109,6 +109,7 @@ PRICE_PANE = {
     ("FVG", "bull_bottom"),
     ("FVG", "bear_top"),
     ("FVG", "bear_bottom"),
+    ("QFL", "base"),
 }
 
 # The conventional levels an output is read against.
@@ -178,6 +179,7 @@ PALETTE = [
     "NATR",
     "STDDEV",
     "ZSCORE",
+    "ATH_DRAWDOWN",
     "BB",
     "KC",
     "OBV",
@@ -198,6 +200,7 @@ PALETTE = [
     "SWING",
     "STRUCTURE",
     "FVG",
+    "QFL",
 ]
 
 

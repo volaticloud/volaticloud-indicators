@@ -2201,42 +2201,48 @@
           "field": "open",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "high",
           "field": "high",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "low",
           "field": "low",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "prev_high",
           "field": "prev_high",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "prev_low",
           "field": "prev_low",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "prev_close",
           "field": "prev_close",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -3666,6 +3672,78 @@
       "source": "The population standard deviation of the source over the period, computed two-pass per window. Not TA-Lib's STDDEV: its running sums cancel at crypto prices, 5% off on a near-flat window of BTC near 94,000"
     },
     {
+      "id": "ATH_DRAWDOWN",
+      "order": 205,
+      "kind": "indicator",
+      "category": "volatility",
+      "params": [
+        {
+          "name": "period",
+          "type": "int",
+          "default": 500,
+          "min": 2,
+          "max": 2000,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              250,
+              1000
+            ],
+            "safe_max": [
+              2,
+              2000
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "drawdown",
+          "field": "",
+          "range": [
+            -100,
+            0
+          ],
+          "levels": [],
+          "pane": "own",
+          "role": "line"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [],
+      "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "period"
+          ]
+        ],
+        "scales": [
+          [
+            1
+          ]
+        ],
+        "candles": 0
+      },
+      "convergence": null,
+      "cumulative": false,
+      "i18n": {
+        "name": "buildingBlocks.ATH_DRAWDOWN.name",
+        "description": "buildingBlocks.ATH_DRAWDOWN.description",
+        "params": {
+          "period": "buildingBlocks.ATH_DRAWDOWN.params.period"
+        },
+        "outputs": {
+          "drawdown": "buildingBlocks.ATH_DRAWDOWN.outputs.drawdown"
+        }
+      },
+      "source": "Drawdown from the high: (close / highest high of the last `period` candles - 1) * 100"
+    },
+    {
       "id": "ZSCORE",
       "order": 206,
       "kind": "indicator",
@@ -4291,21 +4369,24 @@
           "field": "",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "upper",
           "field": "upper",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "lower",
           "field": "lower",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -5437,6 +5518,178 @@
         }
       },
       "source": "Fair-value gap (ICT): candles 1-3 where candle 3's low is above candle 1's high (bullish, the gap from that high to that low) or candle 3's high is below candle 1's low (bearish), the gap at least min_size % of candle 2's close; confirmed on candle 3"
+    },
+    {
+      "id": "QFL",
+      "order": 440,
+      "kind": "market_event",
+      "category": "structure",
+      "params": [
+        {
+          "name": "left",
+          "type": "int",
+          "default": 5,
+          "min": 1,
+          "max": 50,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              2,
+              10
+            ],
+            "safe_max": [
+              1,
+              50
+            ]
+          }
+        },
+        {
+          "name": "right",
+          "type": "int",
+          "default": 5,
+          "min": 1,
+          "max": 50,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              2,
+              10
+            ],
+            "safe_max": [
+              1,
+              50
+            ]
+          }
+        },
+        {
+          "name": "bounce",
+          "type": "float",
+          "default": 3.0,
+          "min": 0.5,
+          "max": 20.0,
+          "step": 0.1,
+          "decimals": 1,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              1.5,
+              6.0
+            ],
+            "safe_max": [
+              0.5,
+              20.0
+            ]
+          }
+        },
+        {
+          "name": "crack",
+          "type": "float",
+          "default": 3.0,
+          "min": 0.5,
+          "max": 20.0,
+          "step": 0.1,
+          "decimals": 1,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              1.5,
+              6.0
+            ],
+            "safe_max": [
+              0.5,
+              20.0
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own",
+          "role": "signal"
+        },
+        {
+          "key": "base",
+          "field": "base",
+          "range": null,
+          "levels": [],
+          "pane": "price",
+          "role": "level"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": {
+        "candles": 0,
+        "param": null
+      },
+      "directions": [
+        "bullish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "left"
+          ],
+          [
+            "right"
+          ]
+        ],
+        "scales": [
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ],
+        "candles": 0
+      },
+      "convergence": {
+        "stages": [
+          [
+            "left"
+          ],
+          [
+            "right"
+          ]
+        ],
+        "scales": [
+          [
+            4
+          ],
+          [
+            6
+          ]
+        ],
+        "candles": 20
+      },
+      "cumulative": false,
+      "i18n": {
+        "name": "buildingBlocks.QFL.name",
+        "description": "buildingBlocks.QFL.description",
+        "params": {
+          "left": "buildingBlocks.QFL.params.left",
+          "right": "buildingBlocks.QFL.params.right",
+          "bounce": "buildingBlocks.QFL.params.bounce",
+          "crack": "buildingBlocks.QFL.params.crack"
+        },
+        "outputs": {
+          "signal": "buildingBlocks.QFL.outputs.signal",
+          "base": "buildingBlocks.QFL.outputs.base"
+        }
+      },
+      "source": "QFL base crack (Quickfingers Luc, as 3Commas and Gainium describe it): a swing low price then bounced `bounce` % from becomes the base; a close `crack` % below it cracks the base, once"
     }
   ]
 }

@@ -4,6 +4,7 @@ from . import (
     divergence,  # noqa: F401
     momentum,  # noqa: F401
     patterns,  # noqa: F401
+    qfl,  # noqa: F401
     sessions,  # noqa: F401
     smc,  # noqa: F401
     trend,  # noqa: F401  (first: the palette lists trend first)

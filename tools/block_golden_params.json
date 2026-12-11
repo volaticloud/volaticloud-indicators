@@ -24,5 +24,7 @@
   "STRUCTURE": [{}, {"left": 3, "right": 2, "break_type": "bos"}, {"left": 3, "right": 2, "break_type": "choch"}],
   "FVG": [{}, {"min_size": 0.25}],
   "VWAP_BANDS": [{}, {"anchor": "week", "multiplier": 1.0}, {"anchor": "month", "multiplier": 3.0}],
-  "SESSION_LEVELS": [{}, {"anchor": "week"}, {"anchor": "month"}]
+  "SESSION_LEVELS": [{}, {"anchor": "week"}, {"anchor": "month"}],
+  "QFL": [{}, {"left": 3, "right": 3, "bounce": 1.0, "crack": 1.0}],
+  "ATH_DRAWDOWN": [{}, {"period": 50}]
 }

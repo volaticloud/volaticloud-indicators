@@ -42,6 +42,7 @@ ORDER = {
     "NATR": 202,
     "STDDEV": 204,
     "ZSCORE": 206,
+    "ATH_DRAWDOWN": 205,
     "BB": 210,
     "KC": 220,
     "OBV": 230,
@@ -64,4 +65,5 @@ ORDER = {
     "SWING": 410,
     "STRUCTURE": 420,
     "FVG": 430,
+    "QFL": 440,
 }
