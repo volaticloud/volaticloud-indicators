@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.11.0
+
+The Market event contract (#9) and warm-up that means converged (#11), for
+VolatiCloud #5081. catalog.json's `schema_version` is now 4.
+
+- `confirmation_delay` is `{candles, param}`: a fixed number of candles plus,
+  where a parameter sets it, that parameter's value (a swing confirmed
+  `right` candles later). It was a number.
+- A Market event's signal is stamped on the candle that confirms it, reads 0
+  (never NaN) and only in its declared directions. Its levels are held from
+  the event that sets them, NaN before the first, never cleared, and do not
+  move on a candle that fires both ways. `events.find_event_violations`
+  checks all of it, and every Market event is held to it on every candle set.
+- An output key is declared once, a field written once, and `signal` is
+  reserved for detectable blocks (MACD keeps its published `signal` line).
+- Pattern goldens gain a `forms` candle set on which every Pattern fires in
+  each direction it declares; the earlier cases are byte-identical.
+- `convergence`: for a recursive block, the candles after which its value no
+  longer depends on where the loaded history starts, within 1e-6 of the
+  output's size. Same shape as `lookback`, whose stages gain `scales` (an EMA
+  of n settles after about 7n). Measured by `warmup.measure_convergence` and
+  held never short and at most twice the need (KAMA, whose settling is
+  concave in its period, declares the safe line). MA declares one per type.
+  `cumulative` marks OBV and A/D: their level never converges.
+- KAMA's convergence is 11n + 100 (it was short at mid periods).
+- PPO (0.9.0) settles like MACD and TRIX like three chained EMAs: both declare
+  their measured convergence. PPO keeps its published `signal` line, like MACD.
+- `lookback` keeps meaning the first value: a host must load it, and loads the
+  convergence where the exchange has that much history.
+- No block computes anything differently.
+
 ## 0.10.0
 
 Wave 1c: volatility and volume blocks (VolatiCloud #5113).

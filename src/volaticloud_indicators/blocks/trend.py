@@ -46,36 +46,30 @@ def _moving_average(block_id: str, fn, default_period: int, name: str, chained: 
     return compute
 
 
+# The measured convergence of each recursive average (tests/test_convergence.py),
+# shared by the legacy blocks and MA's types. KAMA's smoothing adapts between
+# fixed fast and slow constants, so its settling grows ever more slowly with
+# the period (about 15 periods at 20, under 4 at 500): it declares the line
+# that is safe at every period. T3 chains six EMAs of the period.
+_P = ("period",)
+MA_CONVERGENCE = {
+    "EMA": Lookback(stages=(_P,), scales=((7,),)),
+    "DEMA": Lookback(stages=(_P, _P), scales=((5,), (4,))),
+    "TEMA": Lookback(stages=(_P, _P, _P), scales=((4,), (3,), (3,))),
+    "KAMA": Lookback(stages=(_P,), scales=((11,),), candles=100),
+    "T3": Lookback(stages=(_P,) * 6, scales=((2,),) * 6),
+}
+
 sma = _moving_average("SMA", ta.SMA, 20, "simple moving average")
-ema = _moving_average(
-    "EMA", ta.EMA, 20, "exponential moving average", convergence=Lookback(stages=(("period",),), scales=((7,),))
-)
+ema = _moving_average("EMA", ta.EMA, 20, "exponential moving average", convergence=MA_CONVERGENCE["EMA"])
 wma = _moving_average("WMA", ta.WMA, 20, "weighted moving average")
 dema = _moving_average(
-    "DEMA",
-    ta.DEMA,
-    20,
-    "double exponential moving average",
-    chained=2,
-    convergence=Lookback(stages=(("period",), ("period",)), scales=((5,), (4,))),
+    "DEMA", ta.DEMA, 20, "double exponential moving average", chained=2, convergence=MA_CONVERGENCE["DEMA"]
 )
 tema = _moving_average(
-    "TEMA",
-    ta.TEMA,
-    20,
-    "triple exponential moving average",
-    chained=3,
-    convergence=Lookback(stages=(("period",), ("period",), ("period",)), scales=((4,), (3,), (3,))),
+    "TEMA", ta.TEMA, 20, "triple exponential moving average", chained=3, convergence=MA_CONVERGENCE["TEMA"]
 )
-# KAMA's smoothing adapts between fixed fast and slow constants, so part of
-# its settling does not grow with the period.
-kama = _moving_average(
-    "KAMA",
-    ta.KAMA,
-    10,
-    "Kaufman adaptive moving average",
-    convergence=Lookback(stages=(("period",),), scales=((6.5,),), candles=90),
-)
+kama = _moving_average("KAMA", ta.KAMA, 10, "Kaufman adaptive moving average", convergence=MA_CONVERGENCE["KAMA"])
 
 
 @block(
@@ -345,6 +339,13 @@ _MA_CHAINED = {"DEMA": 2, "TEMA": 3, "T3": 6}
         lookback=Lookback(
             param="type",
             options=tuple((t, Lookback(stages=(("period",),) * _MA_CHAINED.get(t, 1))) for t in MA_TYPES),
+        ),
+        # The windows (SMA, WMA, TRIMA) have converged at their lookback.
+        convergence=Lookback(
+            param="type",
+            options=tuple(
+                (t, MA_CONVERGENCE.get(t, Lookback(stages=(("period",),) * _MA_CHAINED.get(t, 1)))) for t in MA_TYPES
+            ),
         ),
         source=(
             "TA-Lib MA: simple, exponential, weighted, double and triple exponential (Mulloy), triangular, "

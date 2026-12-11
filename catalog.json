@@ -1,6 +1,6 @@
 {
   "schema_version": 4,
-  "package_version": "0.10.0",
+  "package_version": "0.11.0",
   "blocks": [
     {
       "id": "SMA",
@@ -607,10 +607,10 @@
         ],
         "scales": [
           [
-            6.5
+            11
           ]
         ],
-        "candles": 90
+        "candles": 100
       },
       "cumulative": false,
       "i18n": {
@@ -876,7 +876,166 @@
           }
         }
       },
-      "convergence": null,
+      "convergence": {
+        "stages": [],
+        "scales": [],
+        "candles": 0,
+        "param": "type",
+        "options": {
+          "SMA": {
+            "stages": [
+              [
+                "period"
+              ]
+            ],
+            "scales": [
+              [
+                1
+              ]
+            ],
+            "candles": 0
+          },
+          "EMA": {
+            "stages": [
+              [
+                "period"
+              ]
+            ],
+            "scales": [
+              [
+                7
+              ]
+            ],
+            "candles": 0
+          },
+          "WMA": {
+            "stages": [
+              [
+                "period"
+              ]
+            ],
+            "scales": [
+              [
+                1
+              ]
+            ],
+            "candles": 0
+          },
+          "DEMA": {
+            "stages": [
+              [
+                "period"
+              ],
+              [
+                "period"
+              ]
+            ],
+            "scales": [
+              [
+                5
+              ],
+              [
+                4
+              ]
+            ],
+            "candles": 0
+          },
+          "TEMA": {
+            "stages": [
+              [
+                "period"
+              ],
+              [
+                "period"
+              ],
+              [
+                "period"
+              ]
+            ],
+            "scales": [
+              [
+                4
+              ],
+              [
+                3
+              ],
+              [
+                3
+              ]
+            ],
+            "candles": 0
+          },
+          "TRIMA": {
+            "stages": [
+              [
+                "period"
+              ]
+            ],
+            "scales": [
+              [
+                1
+              ]
+            ],
+            "candles": 0
+          },
+          "KAMA": {
+            "stages": [
+              [
+                "period"
+              ]
+            ],
+            "scales": [
+              [
+                11
+              ]
+            ],
+            "candles": 100
+          },
+          "T3": {
+            "stages": [
+              [
+                "period"
+              ],
+              [
+                "period"
+              ],
+              [
+                "period"
+              ],
+              [
+                "period"
+              ],
+              [
+                "period"
+              ],
+              [
+                "period"
+              ]
+            ],
+            "scales": [
+              [
+                2
+              ],
+              [
+                2
+              ],
+              [
+                2
+              ],
+              [
+                2
+              ],
+              [
+                2
+              ],
+              [
+                2
+              ]
+            ],
+            "candles": 0
+          }
+        }
+      },
       "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.MA.name",
