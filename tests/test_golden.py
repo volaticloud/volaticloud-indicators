@@ -15,10 +15,10 @@ import json
 import numpy as np
 import pytest
 from candles import (
-    ADMISSION_CANDLE_SETS,
     CANDLE_SETS,
     CAPTURE_ARCH,
     GOLDEN_ROOT,
+    admission_candle_sets,
     golden_dir,
     golden_engines,
     load_candles,
@@ -85,7 +85,7 @@ def test_every_golden_case_covers_every_candle_set(engine):
         doc = json.loads(path.read_text())
         assert doc["engine"] == engine, path
         legacy = doc["captured_from"].startswith("legacy generated code")
-        want = CANDLE_SETS if legacy else ADMISSION_CANDLE_SETS
+        want = CANDLE_SETS if legacy else admission_candle_sets(vci.registry.get(doc["id"]).entry.kind)
         assert {c["candles"] for c in doc["cases"]} == set(want), path.name
 
 
@@ -96,3 +96,20 @@ def test_every_golden_was_captured_on_the_ci_architecture(engine):
     for path in (GOLDEN_ROOT / engine).glob("*.json"):
         doc = json.loads(path.read_text())
         assert doc.get("captured_on") == CAPTURE_ARCH, f"{path.name}: captured on {doc.get('captured_on')!r}"
+
+
+@pytest.mark.parametrize("engine", golden_engines())
+def test_a_detectable_blocks_goldens_fire_in_every_direction(engine):
+    """A Pattern's or Market event's golden pins nothing if its signal never
+    fires (#9): the morning and evening star goldens were all zeros. Each one
+    fires at least once in every declared direction (+1, "detected", for one
+    with none)."""
+    entries = {b.id: b.entry for b in vci.registry.all_blocks()}
+    for path in (GOLDEN_ROOT / engine).glob("*.json"):
+        doc = json.loads(path.read_text())
+        entry = entries[doc["id"]]
+        if entry.kind == "indicator":
+            continue
+        fired = {v for case in doc["cases"] for v in case["outputs"]["signal"] if v}
+        want = {{"bullish": 1.0, "bearish": -1.0}[d] for d in entry.directions} or {1.0}
+        assert want <= fired, f"{doc['id']} on {engine}: fires {sorted(fired)}, never {sorted(want - fired)}"

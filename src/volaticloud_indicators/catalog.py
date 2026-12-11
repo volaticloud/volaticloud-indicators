@@ -10,7 +10,8 @@ from ._version import __version__
 # Bumped when the shape of catalog.json changes, not when a block is added.
 # 3: a lookback may choose by a select parameter (param, options); a reader of
 # 2 would read such a block's need as 0 candles.
-SCHEMA_VERSION = 3
+# 4: confirmation_delay is {candles, param}, not a number (#9).
+SCHEMA_VERSION = 4
 
 
 def _param(p: registry.Param) -> dict:
@@ -64,7 +65,11 @@ def _entry(e: registry.Entry) -> dict:
         "min_engine": e.min_engine,
         "legacy": e.legacy,
         "replaced_by": e.replaced_by,
-        "confirmation_delay": e.confirmation_delay,
+        "confirmation_delay": (
+            {"candles": e.confirmation_delay.candles, "param": e.confirmation_delay.param}
+            if e.confirmation_delay
+            else None
+        ),
         "directions": list(e.directions),
         "warmup": {"sessions": e.warmup.sessions, "param": e.warmup.param} if e.warmup else None,
         "lookback": _lookback(e.lookback) if e.lookback else None,

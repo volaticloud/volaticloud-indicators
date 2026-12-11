@@ -182,7 +182,8 @@ def _doc():
 
 def test_schema_version_names_the_1_0_shape():
     # 3: a lookback may choose by a select parameter (the Moving Average's type).
-    assert _doc()["schema_version"] == 3
+    # 4: confirmation_delay is {candles, param} (#9).
+    assert _doc()["schema_version"] == 4
 
 
 def test_every_output_says_which_pane_it_is_drawn_in():

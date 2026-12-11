@@ -20,8 +20,17 @@ Pane = Literal["price", "own"]
 Direction = Literal["bullish", "bearish"]
 DIRECTIONS = ("bullish", "bearish")
 # The output of a Pattern or Market event that says where it fired: +1 a
-# bullish form, -1 a bearish one, 0 none (+1 alone for one with no direction).
+# bullish form, -1 a bearish one, 0 none, never NaN. A block with no
+# directions (Doji) reads +1 for "detected", which is not "bullish": consumers
+# offer a direction filter only from an entry's directions.
 SIGNAL = "signal"
+
+# Indicators published with an output keyed signal before the key was
+# reserved for detection (MACD's signal line, and PPO's, released in 0.9.0
+# alongside). Their output is a contract, so
+# they keep it; a consumer tells them apart by kind, never by the key. No other
+# indicator may use the key.
+SIGNAL_KEY_GRANDFATHERED = frozenset({"MACD", "PPO"})
 
 # The oldest Freqtrade engine every block in this package runs on unless its
 # entry says otherwise.
@@ -92,6 +101,25 @@ class SessionWarmup:
 
 
 @dataclass(frozen=True)
+class ConfirmationDelay:
+    """Candles between a Market event and the candle that confirms it.
+
+    A swing high is known only once `right` lower highs follow it, so its delay
+    is a parameter: param names the block's int parameter whose value is the
+    delay, plus a fixed number of candles (a gap read on its third candle is
+    confirmed one candle after its middle one). The event's signal is stamped
+    on the confirmation candle, delay candles after the event, never on the
+    event candle itself: that would read the future."""
+
+    candles: int = 0
+    param: str | None = None
+
+    def delay(self, params: dict) -> int:
+        """The delay with params (the block's parameter values)."""
+        return self.candles + (int(params[self.param]) if self.param is not None else 0)
+
+
+@dataclass(frozen=True)
 class Lookback:
     """Candles a block needs before its first value, so a host loads that much
     history before a strategy reads it (its startup candles).
@@ -145,8 +173,8 @@ class Entry:
     legacy: bool = False
     replaced_by: str | None = None
     # Market events only: candles between the event and the candle that
-    # confirms it.
-    confirmation_delay: int | None = None
+    # confirms it, fixed or set by a parameter.
+    confirmation_delay: ConfirmationDelay | None = None
     # Patterns and Market events only: the directions their signal fires in;
     # none for one that only says "detected" (Doji).
     directions: tuple[Direction, ...] = ()
@@ -212,11 +240,18 @@ class Entry:
         if len(set(self.directions)) != len(self.directions) or not set(self.directions) <= set(DIRECTIONS):
             raise ValueError(f"block {self.id}: directions must be distinct, from {DIRECTIONS}")
         keys = [o.key for o in self.outputs]
+        if len(set(keys)) != len(keys):
+            raise ValueError(f"block {self.id}: an output key is declared twice")
+        fields = [o.field for o in self.outputs]
+        if len(set(fields)) != len(fields):
+            raise ValueError(f"block {self.id}: two outputs share a field (the column a strategy writes)")
         if self.kind == "indicator":
             if self.directions:
                 raise ValueError(f"indicator {self.id} cannot have directions")
             if self.confirmation_delay is not None:
                 raise ValueError(f"indicator {self.id} cannot have a confirmation_delay")
+            if SIGNAL in keys and self.id not in SIGNAL_KEY_GRANDFATHERED:
+                raise ValueError(f"indicator {self.id}: the output key {SIGNAL} is reserved for detectable blocks")
             return
         if self.kind == "pattern":
             if keys != [SIGNAL]:
@@ -224,13 +259,23 @@ class Entry:
             if self.confirmation_delay is not None:
                 raise ValueError(f"pattern {self.id} cannot have a confirmation_delay")
         if self.kind == "market_event":
-            if self.confirmation_delay is None or self.confirmation_delay < 0:
-                raise ValueError(f"market event {self.id} must declare its confirmation_delay (>= 0)")
+            self._check_confirmation_delay()
             if SIGNAL not in keys:
                 raise ValueError(f"market event {self.id} must have a {SIGNAL} output")
         signal = next(o for o in self.outputs if o.key == SIGNAL)
         if signal.range != (-1, 1) or signal.levels or signal.field != "":
             raise ValueError(f"block {self.id}: {SIGNAL} must be the bare output with range (-1, 1) and no levels")
+
+    def _check_confirmation_delay(self):
+        d = self.confirmation_delay
+        if not isinstance(d, ConfirmationDelay) or d.candles < 0:
+            raise ValueError(f"market event {self.id} must declare its confirmation_delay (candles >= 0)")
+        if d.param is not None:
+            p = next((p for p in self.params if p.name == d.param), None)
+            if p is None or p.type != "int" or p.min is None or p.min < 0:
+                raise ValueError(
+                    f"market event {self.id}: confirmation_delay.param must name a non-negative int parameter"
+                )
 
     def levels(self) -> tuple[Output, ...]:
         """A Market event's referenceable levels: the outputs other than its

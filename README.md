@@ -89,12 +89,26 @@ block:
   `options`). The tests measure every declaration against the block's output;
 - for patterns and market events, the `directions` their one `signal` output
   fires in. `signal` is +1 on a candle where a bullish form completes, -1
-  where a bearish one does, and 0 elsewhere; a pattern with no direction
-  (Doji) reads +1 where it is detected. A pattern is detected, never compared
-  as a number;
-- for market events, their `confirmation_delay`, the candles between the
-  event and the candle that confirms it (and on which `signal` fires), and
-  their referenceable levels: every output other than `signal`.
+  where a bearish one does, and 0 elsewhere, never NaN: a Pattern reads 0, not
+  NaN, during its TA-Lib lookback too, so its warm-up is its declared
+  `lookback`, not where its output starts. A block whose `directions` is empty
+  (Doji) has no direction: `signal` reads +1 where it is detected and never
+  -1, and that +1 is not "bullish". A consumer offers a direction filter only
+  from `directions`, so "bullish Doji" cannot be asked for. A pattern is
+  detected, never compared as a number. The key `signal` is reserved for
+  this output (MACD's signal line keeps the key it was published with);
+- for market events, their `confirmation_delay`: `{"candles": n, "param":
+  name}`, the candles between the event and the candle that confirms it,
+  `n` plus the value of the int parameter `name` when there is one (a swing
+  confirmed after `right` candles). `signal` fires on the confirmation candle,
+  never on the event candle, which would read the candles that confirm it;
+- for market events, their referenceable levels: every output other than
+  `signal`. A level holds the value the latest event that set it gave, from
+  that event's confirmation candle until a later event replaces it: NaN before
+  the first, never cleared in between, so it changes only on a candle where
+  `signal` fires. `volaticloud_indicators.events.find_event_violations` checks
+  a block against these rules, as `lookahead.find_lookahead` checks the
+  look-ahead property.
 
 The committed `catalog.json` is checked against the export in CI.
 
