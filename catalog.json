@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "package_version": "0.7.0",
+  "package_version": "0.8.0",
   "blocks": [
     {
       "id": "SMA",
@@ -2238,6 +2238,376 @@
         }
       },
       "source": "TA-Lib ROC (rate of change, percent)"
+    },
+    {
+      "id": "ULTOSC",
+      "order": 192,
+      "kind": "indicator",
+      "category": "momentum",
+      "params": [
+        {
+          "name": "fast",
+          "type": "int",
+          "default": 7,
+          "min": 1,
+          "max": 100,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              3,
+              14
+            ],
+            "safe_max": [
+              1,
+              100
+            ]
+          }
+        },
+        {
+          "name": "medium",
+          "type": "int",
+          "default": 14,
+          "min": 1,
+          "max": 100,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              7,
+              28
+            ],
+            "safe_max": [
+              1,
+              100
+            ]
+          }
+        },
+        {
+          "name": "slow",
+          "type": "int",
+          "default": 28,
+          "min": 1,
+          "max": 200,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              14,
+              56
+            ],
+            "safe_max": [
+              1,
+              200
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "ultosc",
+          "field": "",
+          "range": [
+            0,
+            100
+          ],
+          "levels": [
+            30,
+            70
+          ],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [],
+      "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "fast",
+            "medium",
+            "slow"
+          ]
+        ],
+        "candles": 1
+      },
+      "i18n": {
+        "name": "buildingBlocks.ULTOSC.name",
+        "description": "buildingBlocks.ULTOSC.description",
+        "params": {
+          "fast": "buildingBlocks.ULTOSC.params.fast",
+          "medium": "buildingBlocks.ULTOSC.params.medium",
+          "slow": "buildingBlocks.ULTOSC.params.slow"
+        },
+        "outputs": {
+          "ultosc": "buildingBlocks.ULTOSC.outputs.ultosc"
+        }
+      },
+      "source": "TA-Lib ULTOSC (Larry Williams' Ultimate Oscillator, 1985)"
+    },
+    {
+      "id": "PPO",
+      "order": 194,
+      "kind": "indicator",
+      "category": "momentum",
+      "params": [
+        {
+          "name": "fast",
+          "type": "int",
+          "default": 12,
+          "min": 2,
+          "max": 100,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              6,
+              24
+            ],
+            "safe_max": [
+              2,
+              100
+            ]
+          }
+        },
+        {
+          "name": "slow",
+          "type": "int",
+          "default": 26,
+          "min": 2,
+          "max": 200,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              13,
+              52
+            ],
+            "safe_max": [
+              2,
+              200
+            ]
+          }
+        },
+        {
+          "name": "signal",
+          "type": "int",
+          "default": 9,
+          "min": 2,
+          "max": 50,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              4,
+              18
+            ],
+            "safe_max": [
+              2,
+              50
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "ppo",
+          "field": "",
+          "range": null,
+          "levels": [
+            0
+          ],
+          "pane": "own"
+        },
+        {
+          "key": "signal",
+          "field": "signal",
+          "range": null,
+          "levels": [],
+          "pane": "own"
+        },
+        {
+          "key": "histogram",
+          "field": "histogram",
+          "range": null,
+          "levels": [
+            0
+          ],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [],
+      "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "fast",
+            "slow"
+          ],
+          [
+            "signal"
+          ]
+        ],
+        "candles": 0
+      },
+      "i18n": {
+        "name": "buildingBlocks.PPO.name",
+        "description": "buildingBlocks.PPO.description",
+        "params": {
+          "fast": "buildingBlocks.PPO.params.fast",
+          "slow": "buildingBlocks.PPO.params.slow",
+          "signal": "buildingBlocks.PPO.params.signal"
+        },
+        "outputs": {
+          "ppo": "buildingBlocks.PPO.outputs.ppo",
+          "signal": "buildingBlocks.PPO.outputs.signal",
+          "histogram": "buildingBlocks.PPO.outputs.histogram"
+        }
+      },
+      "source": "TA-Lib PPO over exponential averages and an EMA signal line (Appel's MACD as a percentage of the slow average, as TradingView draws it)"
+    },
+    {
+      "id": "CMO",
+      "order": 196,
+      "kind": "indicator",
+      "category": "momentum",
+      "params": [
+        {
+          "name": "period",
+          "type": "int",
+          "default": 14,
+          "min": 2,
+          "max": 100,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              7,
+              28
+            ],
+            "safe_max": [
+              2,
+              100
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "cmo",
+          "field": "",
+          "range": [
+            -100,
+            100
+          ],
+          "levels": [
+            -50,
+            50
+          ],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [],
+      "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "period"
+          ]
+        ],
+        "candles": 1
+      },
+      "i18n": {
+        "name": "buildingBlocks.CMO.name",
+        "description": "buildingBlocks.CMO.description",
+        "params": {
+          "period": "buildingBlocks.CMO.params.period"
+        },
+        "outputs": {
+          "cmo": "buildingBlocks.CMO.outputs.cmo"
+        }
+      },
+      "source": "Chande Momentum Oscillator from Chande and Kroll, The New Technical Trader (1994): 100 * (gains - losses) / (gains + losses), summed over the period; 0 where price did not move. Not TA-Lib's CMO, which smooths as RSI does (2 * RSI - 100)"
+    },
+    {
+      "id": "TRIX",
+      "order": 198,
+      "kind": "indicator",
+      "category": "momentum",
+      "params": [
+        {
+          "name": "period",
+          "type": "int",
+          "default": 15,
+          "min": 2,
+          "max": 100,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              7,
+              30
+            ],
+            "safe_max": [
+              2,
+              100
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "trix",
+          "field": "",
+          "range": null,
+          "levels": [
+            0
+          ],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [],
+      "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "period"
+          ],
+          [
+            "period"
+          ],
+          [
+            "period"
+          ]
+        ],
+        "candles": 1
+      },
+      "i18n": {
+        "name": "buildingBlocks.TRIX.name",
+        "description": "buildingBlocks.TRIX.description",
+        "params": {
+          "period": "buildingBlocks.TRIX.params.period"
+        },
+        "outputs": {
+          "trix": "buildingBlocks.TRIX.outputs.trix"
+        }
+      },
+      "source": "TA-Lib TRIX (Hutson): the one-candle percent change of a triple exponential average"
     },
     {
       "id": "ATR",
