@@ -90,7 +90,7 @@ block:
 - for patterns and market events, the `directions` their one `signal` output
   fires in. `signal` is +1 on a candle where a bullish form completes, -1
   where a bearish one does, and 0 elsewhere; a pattern with no direction
-  (Doji) reads +1 where it is detected. A pattern is detected, never compared
+  (the dojis and Rickshaw Man) reads +1 where it is detected. A pattern is detected, never compared
   as a number;
 - for market events, their `confirmation_delay`, the candles between the
   event and the candle that confirms it (and on which `signal` fires), and

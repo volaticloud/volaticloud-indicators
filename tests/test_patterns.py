@@ -253,10 +253,27 @@ def test_a_pattern_cites_its_ta_lib_function_and_any_penetration():
 def test_a_confirmed_hikkake_reads_as_its_direction():
     """TA-Lib marks a hikkake +-100 where it forms and +-200 on the candle that
     confirms it; both read as their direction, on the candle TA-Lib marks."""
-    from tests_hikkake import hikkake_frame
+    df = load_candles("patterns")
+    for block_id, function in (("CDL_HIKKAKE", "CDLHIKKAKE"),):
+        raw = getattr(talib, function)(df["open"], df["high"], df["low"], df["close"]).to_numpy()
+        assert set(np.abs(raw[raw != 0])) == {100.0, 200.0}, f"fixture: a {function} forms and is confirmed"
+        got = vci.compute(df, block_id, {})["signal"].to_numpy()
+        np.testing.assert_array_equal(got, np.sign(raw))
 
-    df = hikkake_frame()
-    raw = talib.CDLHIKKAKE(df["open"], df["high"], df["low"], df["close"]).to_numpy()
-    assert set(np.abs(raw[raw != 0])) == {100.0, 200.0}, "fixture: a hikkake forms and is confirmed"
-    got = vci.compute(df, "CDL_HIKKAKE", {})["signal"].to_numpy()
-    np.testing.assert_array_equal(got, np.sign(raw))
+
+@pytest.mark.parametrize("block_id", PATTERNS)
+def test_every_pattern_fires_in_every_direction_on_the_pattern_candles(block_id):
+    """Without this a pattern that never fires passes its look-ahead check and
+    freezes zeros as golden values (#5114 review: 29 of the 55 did, on the
+    ordinary candle sets)."""
+    _, directions = PATTERNS[block_id]
+    signal = vci.compute(load_candles("patterns"), block_id, {})["signal"]
+    for d in directions or ("detected",):
+        assert (signal == (-1 if d == "bearish" else 1)).any(), f"{block_id} never fires {d}"
+
+
+@pytest.mark.parametrize("block_id", PATTERNS)
+def test_no_pattern_reads_a_later_candle_on_the_pattern_candles(block_id):
+    """test_lookahead.py checks the first 300 candles of each set; here every
+    pattern is checked on the whole pattern set, where each one fires."""
+    assert not find_lookahead(vci.registry.get(block_id), load_candles("patterns"), {}), block_id
