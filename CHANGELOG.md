@@ -15,6 +15,11 @@ Wave 1d: every TA-Lib candle pattern (VolatiCloud #5114).
   that confirms it; both read as its direction.
 - Dragonfly, Gravestone and Long-Legged Doji and Rickshaw Man report only
   "detected" (+1), as Doji does.
+- A new admission candle set, `patterns` (tools/make_pattern_candles.py), on
+  which every Pattern fires in every direction it declares: on the ordinary
+  sets 29 of the 55 never fired, so their look-ahead check and golden values
+  were zeros. Every admitted block gains golden values on it; none already
+  published changed.
 - All run on every supported engine. Golden values on both engines, captured
   on x86_64. No existing block computes anything differently.
 
