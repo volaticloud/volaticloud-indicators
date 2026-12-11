@@ -71,8 +71,12 @@ block:
   optimise, and `step`/`decimals` for real-valued ones; a `column` parameter
   names a dataframe column;
 - outputs with their value range, the `levels` they are conventionally read
-  against (RSI's 30 and 70, ADX's 25, MACD's zero line), and the `pane` a
-  chart draws them in (`price` over the candles, or `own`);
+  against (RSI's 30 and 70, ADX's 25, MACD's zero line), the `pane` a
+  chart draws them in (`price` over the candles, or `own`), and their `role`:
+  `signal` (detected), `level` (a Market event's held price) or `line` (a
+  series compared as a number). Select outputs by role, never by key: a later
+  minor version may add a zone, an event-anchored line or a second signal
+  without a new schema;
 - the oldest Freqtrade release it runs on;
 - i18n keys for its texts;
 - for legacy blocks, the id of the replacement;
@@ -89,17 +93,23 @@ block:
   `options`). The tests measure every declaration against the block's output;
 - for a recursive block, its `convergence`: the candles after which its value
   no longer depends on where the loaded history starts, within 1e-6 of the
-  output's typical size (`warmup.TOLERANCE`). An EMA has a value after its
-  period but settles only after about 6 periods, Wilder's RSI and ATR after
-  about 11; a live bot with short history and a backtest with long history
-  disagree until then. Same shape as `lookback`, whose stages may carry
-  `scales`, a multiplier per period (EMA: 7). `null` for a block that has
-  converged at its lookback (a window: SMA, Bollinger Bands). A host must load
-  the `lookback`, and loads the convergence where the exchange has that much
-  history. `warmup.measure_convergence` measures it; the tests hold every
-  declaration to it on fresh data, never short and never more than twice the
-  need. `cumulative` marks a running total (OBV, A/D): its level depends on
-  the first candle loaded whatever the history, and only its changes converge;
+  output's typical size (`warmup.TOLERANCE`), and exactly for an output of
+  whole numbers (a direction). An EMA has a value after its period but
+  settles only after up to 10 periods, Wilder's RSI and ATR after up to 16;
+  a live bot with short history and a backtest with long history disagree
+  until then. Same shape as `lookback`, whose stages may carry `scales`, a
+  multiplier per period (EMA: 10). `null` for a block that has converged at
+  its lookback (a window: SMA, Bollinger Bands). A host must load the
+  `lookback`, and loads the convergence where the exchange has that much
+  history. `warmup.measure_convergence` measures it. The tests hold every
+  declaration to it at every numeric parameter's minimum, default and maximum
+  jointly, on ten frames (BTC/USDT and random walks calm to wild, flat and
+  trending): never short, and never more than twice the need plus 100. SAR
+  and the trailing Supertrend settle at a reversal, which no formula bounds:
+  they declare an empirical worst case (SAR 1000 candles, Supertrend 8 periods
+  plus 800). `cumulative` marks a running total (OBV, A/D): its level depends
+  on the first candle loaded whatever the history, and only its changes
+  converge;
 - for patterns and market events, the `directions` their one `signal` output
   fires in. `signal` is +1 on a candle where a bullish form completes, -1
   where a bearish one does, and 0 elsewhere, never NaN: a Pattern reads 0, not
@@ -119,9 +129,16 @@ block:
   `signal`. A level holds the value the latest event that set it gave, from
   that event's confirmation candle until a later event replaces it: NaN before
   the first, never cleared in between, so it changes only on a candle where
-  `signal` fires. `volaticloud_indicators.events.find_event_violations` checks
-  a block against these rules, as `lookahead.find_lookahead` checks the
-  look-ahead property.
+  `signal` fires. A block has one signal, so a candle that confirms a bullish
+  and a bearish event at once reads 0 and moves no level.
+  `volaticloud_indicators.events.find_event_violations` checks a block against
+  these rules, at its parameters' corners and on every candle set, as
+  `lookahead.find_lookahead` checks the look-ahead property. A held level
+  depends on where history starts: a live bot and a backtest read a different
+  level until the first event both have seen sets it. That is the data, not
+  the block, so convergence covers a Market event's signal and lines, and
+  `measure_convergence` compares each level from the first event that sets it
+  once those have converged.
 
 The committed `catalog.json` is checked against the export in CI.
 

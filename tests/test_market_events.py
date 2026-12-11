@@ -216,10 +216,12 @@ def test_a_missing_signal_is_refused():
 @pytest.mark.parametrize("block_id", [b for b in vci.block_ids() if vci.registry.get(b).entry.kind == "market_event"])
 def test_every_market_event_keeps_the_level_contract(block_id):
     from candles import DETECTION_CANDLE_SETS, load_candles
+    from samples import with_options
 
     block = vci.registry.get(block_id)
-    for name in DETECTION_CANDLE_SETS:
-        assert find_event_violations(block, load_candles(name), {}) == [], (block_id, name)
+    for params in with_options(block.entry):
+        for name in DETECTION_CANDLE_SETS:
+            assert find_event_violations(block, load_candles(name), params) == [], (block_id, name, params)
 
 
 def test_a_level_cleared_on_an_event_candle_is_refused():
@@ -232,6 +234,32 @@ def test_a_level_cleared_on_an_event_candle_is_refused():
 
     violations = find_event_violations(_block(clears_on_second_event), _frame(), {})
     assert any("cleared" in v for v in violations)
+
+
+# Fires both ways: schema 4 carries one signal, so a candle that confirms a
+# bullish and a bearish event at once reads 0 and moves no level (#9 review).
+TWO_WAY = _event(outputs=(_signal(), Output("low", "low", pane="price"), Output("high", "high", pane="price")))
+BOTH_AT = 3
+
+
+def _two_way(levels_move_on_both: bool):
+    def fn(df, p):
+        nan = np.nan
+        low = [nan, 5, 5, 5, 5, 5]
+        high = [nan, nan, nan, nan, 9, 9]
+        if levels_move_on_both:
+            low[BOTH_AT], high[BOTH_AT] = 4, 8
+        return pd.DataFrame({"signal": [0, 1, 0, 0, -1, 0], "low": low, "high": high}, index=df.index)
+
+    return Block(entry=TWO_WAY, fn=fn)
+
+
+def test_a_candle_that_fires_both_ways_reads_0_and_moves_no_level():
+    frame = _frame().iloc[:6]
+    assert find_event_violations(_two_way(levels_move_on_both=False), frame, {}) == []
+    violations = find_event_violations(_two_way(levels_move_on_both=True), frame, {})
+    assert any(v.startswith("low changes on candles [3]") for v in violations), violations
+    assert any(v.startswith("high changes on candles [3]") for v in violations), violations
 
 
 # Output roles (#9 review): what a reader does with an output is its role, not

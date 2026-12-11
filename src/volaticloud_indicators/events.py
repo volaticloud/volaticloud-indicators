@@ -7,11 +7,21 @@ is stamped on the confirmation candle, confirmation_delay candles after the
 event; stamping it on the event candle would read the candles that confirm it,
 which find_lookahead reports.
 
-Each level (every output other than the signal) holds the value the latest
+Each level (every output whose role is "level") holds the value the latest
 event that set it gave, from that event's confirmation candle until a later
 event replaces it: NaN before the first, never cleared in between. A level
 therefore changes only on a candle where the signal fires. A level may belong
 to one direction (a swing low's price is set by bullish events only).
+
+Schema 4 carries one signal per block. A candle that confirms a bullish and a
+bearish event at once reads 0 and moves no level: a level that moved there
+would move where no event fired, which the check reports. A later version may
+give such a block a signal per direction (two outputs with the signal role).
+
+A held level depends on where history starts: a frame that begins after an
+event has not seen it, so a live bot and a backtest read a different level
+until the next event both see. warmup.measure_convergence compares a level
+from there, by rule.
 
 Where a block stamps its signal relative to the event is held per block: its
 own tests place events by hand and assert the signal lands confirmation_delay

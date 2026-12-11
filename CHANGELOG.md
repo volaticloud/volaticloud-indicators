@@ -3,30 +3,52 @@
 ## 0.11.0
 
 The Market event contract (#9) and warm-up that means converged (#11), for
-VolatiCloud #5081. catalog.json's `schema_version` is now 4.
+VolatiCloud #5081. catalog.json's `schema_version` is now 4, which breaks a
+schema-3 reader: `confirmation_delay` was a number and is an object.
 
 - `confirmation_delay` is `{candles, param}`: a fixed number of candles plus,
   where a parameter sets it, that parameter's value (a swing confirmed
-  `right` candles later). It was a number.
+  `right` candles later).
+- Every output has a `role`: `signal`, `level` or `line`. A reader selects
+  outputs by role, never by key, so a zone, an event-anchored line or a
+  signal per direction can come in a minor version. Schema 4 carries one
+  signal per block, keyed `signal`.
 - A Market event's signal is stamped on the candle that confirms it, reads 0
-  (never NaN) and only in its declared directions. Its levels are held from
-  the event that sets them, NaN before the first, never cleared, and do not
-  move on a candle that fires both ways. `events.find_event_violations`
-  checks all of it, and every Market event is held to it on every candle set.
+  (never NaN) and only in its declared directions; a candle that confirms
+  both directions reads 0. Its levels are held from the event that sets
+  them, NaN before the first, never cleared, and move only where the signal
+  fires. `events.find_event_violations` checks all of it, and every Market
+  event is held to it at its parameters' corners on every candle set. A
+  held level depends on where history starts: live and backtest may read a
+  different level until the next event both see.
 - An output key is declared once, a field written once, and `signal` is
-  reserved for detectable blocks (MACD keeps its published `signal` line).
+  reserved for detectable blocks (MACD's and PPO's published `signal` lines
+  keep the key, as lines).
 - Pattern goldens gain a `forms` candle set on which every Pattern fires in
   each direction it declares; the earlier cases are byte-identical.
 - `convergence`: for a recursive block, the candles after which its value no
   longer depends on where the loaded history starts, within 1e-6 of the
-  output's size. Same shape as `lookback`, whose stages gain `scales` (an EMA
-  of n settles after about 7n). Measured by `warmup.measure_convergence` and
-  held never short and at most twice the need (KAMA, whose settling is
-  concave in its period, declares the safe line). MA declares one per type.
-  `cumulative` marks OBV and A/D: their level never converges.
-- KAMA's convergence is 11n + 100 (it was short at mid periods).
-- PPO (0.9.0) settles like MACD and TRIX like three chained EMAs: both declare
-  their measured convergence. PPO keeps its published `signal` line, like MACD.
+  output's size and exactly for a direction. Same shape as `lookback`, whose
+  stages gain `scales` (an EMA of n settles after up to 10n). MA declares one
+  per type. `cumulative` marks OBV and A/D: their level never converges.
+- `warmup.measure_convergence` measures it, with a noise floor per output
+  (1e-9 of the price scale on the price pane, of the output's own size on
+  its own), and compares a level from the first event after the rest has
+  converged. The tests hold every declaration at every numeric parameter's
+  minimum, default and maximum jointly, on ten frames (BTC/USDT 1h and random
+  walks calm to wild, flat and trending): never short, and at most twice the
+  need plus 100. KAMA, whose settling is concave in its period, declares the
+  safe line, 11n + 100.
+- Measured declarations: EMA 10n, DEMA 12n, TEMA 13n, T3 15n; RSI 15n; ATR
+  and NATR 16n; ADX 19n; STOCH_RSI 16 RSI periods; MACD and PPO 11 x the
+  slower average + 8 x the signal (a slow signal settles on its own); TRIX
+  11n; KC 10 x its period and 16 x its ATR period; the Supertrend bands 16n;
+  ADOSC 9 x the slower average.
+- No formula bounds SAR (it settles at a reversal) or the trailing
+  Supertrend (its line holds until it flips, rarely at a wide multiplier):
+  each declares an empirical worst case over its parameters, SAR 1000
+  candles (865 measured) and Supertrend 8n + 800 (730 measured at period 10,
+  multiplier 10).
 - `lookback` keeps meaning the first value: a host must load it, and loads the
   convergence where the exchange has that much history.
 - No block computes anything differently.
