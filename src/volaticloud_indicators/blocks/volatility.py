@@ -112,11 +112,21 @@ def normalized_atr(df: pd.DataFrame, p: dict) -> pd.DataFrame:
         params=(period("period", 20, 2, 500), source()),
         outputs=(Output("stddev", ""),),
         lookback=Lookback(stages=(("period",),)),
-        source="TA-Lib STDDEV: the population standard deviation of the source over the period",
+        source=(
+            "The population standard deviation of the source over the period, by Welford's online "
+            "algorithm (pandas rolling). Not TA-Lib's STDDEV: its running sums cancel at crypto prices, "
+            "5% off on a near-flat window of BTC near 94,000"
+        ),
     )
 )
 def standard_deviation(df: pd.DataFrame, p: dict) -> pd.DataFrame:
-    return pd.DataFrame({"stddev": ta.STDDEV(df[p["source"]], timeperiod=p["period"], nbdev=1.0)}, index=df.index)
+    return pd.DataFrame({"stddev": _rolling_std(df[p["source"]], p["period"])}, index=df.index)
+
+
+def _rolling_std(x: pd.Series, n: int) -> pd.Series:
+    """Population standard deviation over the last n values, accurate where
+    the values are large and close together (a flat window reads 0)."""
+    return x.astype(float).rolling(n).std(ddof=0)
 
 
 @block(
@@ -130,15 +140,13 @@ def standard_deviation(df: pd.DataFrame, p: dict) -> pd.DataFrame:
         lookback=Lookback(stages=(("period",),)),
         source=(
             "Z-score: the source's distance from its simple average over the period, in population "
-            "standard deviations (TA-Lib SMA and STDDEV); 0 where the window is flat"
+            "standard deviations, the deviation as STDDEV computes it; 0 where the window is flat"
         ),
     )
 )
 def zscore(df: pd.DataFrame, p: dict) -> pd.DataFrame:
-    x, n = df[p["source"]], p["period"]
-    sd = pd.Series(ta.STDDEV(x, timeperiod=n, nbdev=1.0), index=df.index)
-    # STDDEV of a flat window can come out a hair above 0 from float noise;
-    # below that, the window is flat and the source sits on its mean.
-    flat = sd <= 1e-12 * x.abs()
-    z = ((x - ta.SMA(x, timeperiod=n)) / sd.where(~flat)).where(~flat, 0.0)
-    return pd.DataFrame({"zscore": z.where(sd.notna())}, index=df.index)
+    x, n = df[p["source"]].astype(float), p["period"]
+    sd = _rolling_std(x, n)
+    # A flat window reads 0: the source sits on its mean.
+    z = ((x - x.rolling(n).mean()) / sd.where(sd != 0)).where(sd != 0, 0.0)
+    return pd.DataFrame({"zscore": z}, index=df.index)

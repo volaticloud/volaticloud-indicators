@@ -91,6 +91,18 @@ def test_stddev_is_the_population_standard_deviation_of_the_window(n):
     np.testing.assert_allclose(got, df["high"].rolling(n).std(ddof=0).to_numpy(), rtol=1e-6, equal_nan=True)
 
 
+def test_stddev_holds_its_precision_on_a_near_flat_window_at_crypto_prices():
+    """Two closes two cents apart at BTC's price: the deviation is exactly
+    0.01. TA-Lib's STDDEV, from running sums of squares, reads 0.0095 here
+    (5% off, and different on x86 and arm); the block keeps it to 1e-5."""
+    df = _frame(60)
+    df["close"] = 94424.0 + np.arange(60) * 0.02
+    got = vci.compute(df, "STDDEV", {"period": 2})["stddev"].to_numpy()
+    np.testing.assert_allclose(got[1:], 0.01, rtol=1e-5)
+    z = vci.compute(df, "ZSCORE", {"period": 2})["zscore"].to_numpy()
+    np.testing.assert_allclose(z[1:], 1.0, rtol=1e-5)
+
+
 @pytest.mark.parametrize("n", [3, 20])
 def test_zscore_is_the_distance_from_the_mean_in_standard_deviations(n):
     df = _frame()
