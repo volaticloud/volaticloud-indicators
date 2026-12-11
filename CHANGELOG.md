@@ -38,6 +38,17 @@ Wave 1c: volatility and volume blocks (VolatiCloud #5113).
   flat.
 - `ADOSC`: the Chaikin oscillator, the fast minus the slow EMA of the
   accumulation/distribution line.
+- `NATR` at period 1 is 100 * true range / close, computed here: TA-Lib's
+  NATR returns the raw true range at period 1, in price units.
+- `ZSCORE` starts at period 3: over two values the z-score is always +-1.
+- `STDDEV` and `ZSCORE` read exactly 0 on a flat window (every value equal),
+  where an average an ulp off the value made the deviation 1e-12.
+- `ADOSC` takes the shorter period as the fast one whatever order they are
+  given in: TA-Lib subtracts its averages as given, so a swap flipped the
+  sign.
+- Golden values: ULTOSC gains a 2/2/2 case. PPO's 2/2/2 case, which read 0
+  everywhere (fast equal to slow), is replaced by 2/3/2. 0.9.0 was never
+  tagged, so no published release carried the removed cases.
 - All four run on every supported engine. Golden values on both engines,
   captured on x86_64. No existing block computes anything differently.
 

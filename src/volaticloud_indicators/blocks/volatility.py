@@ -96,11 +96,21 @@ def keltner(df: pd.DataFrame, p: dict) -> pd.DataFrame:
         params=(period("period", 14, 1, 100),),
         outputs=(Output("natr", ""),),
         lookback=Lookback(stages=(("period",),)),
-        source="TA-Lib NATR: Wilder's average true range as a percent of the close",
+        source=(
+            "TA-Lib NATR: Wilder's average true range as a percent of the close. At period 1 the "
+            "average is the true range itself, 100 * TRANGE / close: TA-Lib's NATR returns the raw "
+            "true range there, in price units"
+        ),
     )
 )
 def normalized_atr(df: pd.DataFrame, p: dict) -> pd.DataFrame:
-    return pd.DataFrame({"natr": ta.NATR(df, timeperiod=p["period"])}, index=df.index)
+    if p["period"] == 1:
+        # TA-Lib's NATR(1) is TRANGE, not normalised; Wilder's average of
+        # one true range is that true range, as a percent of the close.
+        natr = 100 * ta.TRANGE(df) / df["close"].to_numpy(dtype=float)
+    else:
+        natr = ta.NATR(df, timeperiod=p["period"])
+    return pd.DataFrame({"natr": natr}, index=df.index)
 
 
 @block(
@@ -162,7 +172,9 @@ _CHUNK = 2048
         order=ORDER["ZSCORE"],
         kind="indicator",
         category="volatility",
-        params=(period("period", 20, 2, 500), source()),
+        # From 3: over two values the source is always one deviation from
+        # their mean, so a z-score of period 2 reads +-1 and nothing else.
+        params=(period("period", 20, 3, 500), source()),
         outputs=(Output("zscore", "", levels=(-2, 2)),),
         lookback=Lookback(stages=(("period",),)),
         source=(
