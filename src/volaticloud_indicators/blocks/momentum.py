@@ -19,7 +19,7 @@ from ._params import period
         params=(period("period", 14, 2, 100),),
         outputs=(Output("rsi", "", range=(0, 100), levels=(30, 70)),),
         lookback=Lookback(stages=(("period",),)),
-        convergence=Lookback(stages=(("period",),), scales=((14,),)),
+        convergence=Lookback(stages=(("period",),), scales=((15,),)),
         source="TA-Lib RSI (Wilder, 1978)",
     )
 )
@@ -66,7 +66,7 @@ def stoch(df: pd.DataFrame, p: dict) -> pd.DataFrame:
             Output("d", "d", range=(0, 100), levels=(20, 80)),
         ),
         lookback=Lookback(stages=(("period",), ("k",), ("d",))),
-        convergence=Lookback(stages=(("period",), ("k",), ("d",)), scales=((14,), (1,), (1,))),
+        convergence=Lookback(stages=(("period",), ("k",), ("d",)), scales=((16,), (1,), (1,))),
         source="TA-Lib STOCHRSI (Chande and Kroll)",
     )
 )
@@ -152,7 +152,7 @@ def ultimate_oscillator(df: pd.DataFrame, p: dict) -> pd.DataFrame:
         lookback=Lookback(stages=(("fast", "slow"), ("signal",))),
         # PPO is MACD over EMAs, as a percentage: it settles like MACD
         # (measured, tests/test_convergence.py).
-        convergence=Lookback(stages=(("fast", "slow"), ("signal",)), scales=((8, 8), (5,))),
+        convergence=Lookback(stages=(("fast", "slow"), ("signal",)), scales=((11, 11), (8,))),
         source=(
             "TA-Lib PPO over exponential averages, with an EMA signal line and histogram: Appel's MACD "
             "as a percentage of the slow average, as StockCharts defines it. TA-Lib takes the shorter "

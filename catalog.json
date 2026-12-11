@@ -177,7 +177,7 @@
         ],
         "scales": [
           [
-            7
+            10
           ]
         ],
         "candles": 0
@@ -380,10 +380,10 @@
         ],
         "scales": [
           [
-            5
+            6
           ],
           [
-            4
+            6
           ]
         ],
         "candles": 0
@@ -504,13 +504,13 @@
         ],
         "scales": [
           [
+            5
+          ],
+          [
             4
           ],
           [
-            3
-          ],
-          [
-            3
+            4
           ]
         ],
         "candles": 0
@@ -910,7 +910,7 @@
             ],
             "scales": [
               [
-                7
+                10
               ]
             ],
             "candles": 0
@@ -939,10 +939,10 @@
             ],
             "scales": [
               [
-                5
+                6
               ],
               [
-                4
+                6
               ]
             ],
             "candles": 0
@@ -961,13 +961,13 @@
             ],
             "scales": [
               [
+                5
+              ],
+              [
                 4
               ],
               [
-                3
-              ],
-              [
-                3
+                4
               ]
             ],
             "candles": 0
@@ -1021,13 +1021,13 @@
             ],
             "scales": [
               [
-                2
+                3
               ],
               [
-                2
+                3
               ],
               [
-                2
+                3
               ],
               [
                 2
@@ -1302,11 +1302,11 @@
         ],
         "scales": [
           [
-            8,
-            8
+            11,
+            11
           ],
           [
-            5
+            8
           ]
         ],
         "candles": 0
@@ -1427,10 +1427,10 @@
         ],
         "scales": [
           [
-            9
+            10
           ],
           [
-            8
+            9
           ]
         ],
         "candles": 0
@@ -1771,7 +1771,7 @@
       "convergence": {
         "stages": [],
         "scales": [],
-        "candles": 800
+        "candles": 1000
       },
       "cumulative": false,
       "i18n": {
@@ -1878,7 +1878,7 @@
         ],
         "scales": [
           [
-            9
+            16
           ]
         ],
         "candles": 0
@@ -1997,7 +1997,7 @@
             8
           ]
         ],
-        "candles": 60
+        "candles": 800
       },
       "cumulative": false,
       "i18n": {
@@ -2246,7 +2246,7 @@
         ],
         "scales": [
           [
-            14
+            15
           ]
         ],
         "candles": 0
@@ -2545,7 +2545,7 @@
         ],
         "scales": [
           [
-            14
+            16
           ],
           [
             1
@@ -3113,11 +3113,11 @@
         ],
         "scales": [
           [
-            8,
-            8
+            11,
+            11
           ],
           [
-            5
+            8
           ]
         ],
         "candles": 0
@@ -3384,7 +3384,7 @@
         ],
         "scales": [
           [
-            13
+            16
           ]
         ],
         "candles": 0
@@ -3457,7 +3457,19 @@
         ],
         "candles": 0
       },
-      "convergence": null,
+      "convergence": {
+        "stages": [
+          [
+            "period"
+          ]
+        ],
+        "scales": [
+          [
+            16
+          ]
+        ],
+        "candles": 0
+      },
       "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.NATR.name",
@@ -3915,8 +3927,8 @@
         ],
         "scales": [
           [
-            7,
-            9
+            10,
+            16
           ]
         ],
         "candles": 0
@@ -4335,7 +4347,21 @@
         ],
         "candles": 0
       },
-      "convergence": null,
+      "convergence": {
+        "stages": [
+          [
+            "fast",
+            "slow"
+          ]
+        ],
+        "scales": [
+          [
+            9,
+            9
+          ]
+        ],
+        "candles": 0
+      },
       "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.ADOSC.name",

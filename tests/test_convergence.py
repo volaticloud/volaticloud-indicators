@@ -9,6 +9,8 @@ history after which they agree within warmup.TOLERANCE. Both are measured here
 against what the block computes, never trusted.
 """
 
+import functools
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -21,38 +23,62 @@ from volaticloud_indicators.registry import Entry, Lookback, Output, Param
 from volaticloud_indicators.warmup import measure_convergence
 
 
-def _random_walk(n: int, seed: int) -> pd.DataFrame:
+def _random_walk(n: int, seed: int, sigma: float = 0.01, drift: float = 0.0) -> pd.DataFrame:
     rng = np.random.default_rng(seed)
-    close = 100 * np.exp(np.cumsum(rng.normal(0, 0.01, n)))
+    close = 100 * np.exp(np.cumsum(rng.normal(drift, sigma, n)))
     open_ = np.r_[close[0], close[:-1]]
     return pd.DataFrame(
         {
             "date": pd.date_range("2024-01-01", periods=n, freq="1h", tz="UTC"),
             "open": open_,
-            "high": np.maximum(open_, close) * (1 + rng.uniform(0, 0.01, n)),
-            "low": np.minimum(open_, close) * (1 - rng.uniform(0, 0.01, n)),
+            "high": np.maximum(open_, close) * (1 + rng.uniform(0, sigma, n)),
+            "low": np.minimum(open_, close) * (1 - rng.uniform(0, sigma, n)),
             "close": close,
             "volume": rng.uniform(100, 1000, n),
         }
     )
 
 
-# Seeds the declarations were not fitted on (they were fitted on 5081 and 11).
-FRAMES = {"rw-29": _random_walk(6000, 29), "rw-4242": _random_walk(6000, 4242)}
-STARTS = (7, 333, 1500)
+# Ten frames (#16 review): real BTC/USDT candles, and random walks of seeds the
+# declarations were not fitted on, calm, ordinary and wild, flat and trending
+# (a trend is where a trailing stop holds longest). Starts are where a shorter
+# history begins; the BTC frame is 500 candles, so its own are earlier.
+FRAMES = {
+    "btc_usdt_1h": (load_candles("btc_usdt_1h"), (7, 100, 250)),
+    **{
+        f"rw-{seed}-{sigma}-{drift}": (_random_walk(9000, seed, sigma, drift), (7, 333, 1500))
+        for seed, sigma, drift in (
+            (29, 0.01, 0.0),
+            (4242, 0.01, 0.0),
+            (7, 0.002, 0.0),
+            (8, 0.002, 0.0003),
+            (9, 0.03, 0.0),
+            (10, 0.03, -0.0003),
+            (11, 0.01, 0.0003),
+            (12, 0.01, -0.0003),
+            (13, 0.005, 0.0),
+        )
+    },
+}
+
+
+def _numeric_corners(p):
+    lo, hi = p.min, p.max
+    if p.type == "int":
+        return sorted({int(lo), int(p.default), int(hi)})
+    return sorted({float(lo), float(p.default), float(hi)})
 
 
 def corners(entry):
-    """Deterministic samples (#11 item 4): the defaults, then each period
-    parameter at its minimum, midpoint and maximum with the others at their
-    defaults; under each option of a select parameter the declarations choose
-    by (the Moving Average's type), since each is a calculation of its own."""
-    periods = [p for p in entry.params if p.period]
-    base = {p.name: int(p.default) for p in periods}
-    samples = [base]
-    for p in periods:
-        for v in (int(p.min), (int(p.min) + int(p.max)) // 2, int(p.max)):
-            samples.append({**base, p.name: v})
+    """Deterministic samples (#16 review): every numeric parameter at its
+    minimum, default and maximum, jointly (a declaration that holds for each
+    alone may not hold for the slowest of all at once); under each option of
+    a select parameter the declarations choose by (the Moving Average's type),
+    since each is a calculation of its own."""
+    numeric = [p for p in entry.params if p.type in ("int", "float") and p.min is not None and p.max is not None]
+    samples = [{}]
+    for p in numeric:
+        samples = [{**params, p.name: v} for params in samples for v in _numeric_corners(p)]
     chooser = next((lb.param for lb in (entry.lookback, entry.convergence) if lb and lb.param), None)
     if chooser is None:
         yield from samples
@@ -86,22 +112,34 @@ def _indicators():
     ]
 
 
-@pytest.mark.parametrize("block_id", _indicators())
-def test_a_block_converges_within_its_declared_convergence(block_id):
+@functools.cache
+def measured(block_id):
+    """(params, frame, measured convergence, declared) at every corner on every frame."""
     block = registry.get(block_id)
     entry = block.entry
+    rows = []
     for params in filter(_computable, corners(entry)):
         declared = entry.converged_need(params)
+        for name, (df, starts) in FRAMES.items():
+            got = measure_convergence(block, df, params, starts, diff=entry.cumulative)
+            rows.append((params, name, got, declared))
+    return rows
+
+
+@pytest.mark.parametrize("block_id", _indicators())
+def test_a_block_converges_within_its_declared_convergence(block_id):
+    entry = registry.get(block_id).entry
+    for params, name, got, declared in measured(block_id):
         assert declared >= entry.lookback.need(params), f"{block_id} {params}: converges before its first value"
-        for name, df in FRAMES.items():
-            got = measure_convergence(block, df, params, STARTS, diff=entry.cumulative)
-            assert got <= declared, f"{block_id} {params} on {name}: converges at {got}, declares {declared}"
+        assert got <= declared, f"{block_id} {params} on {name}: converges at {got}, declares {declared}"
 
 
-# Convergence a period does not drive: SAR settles at a trend reversal, from
-# about 30 candles at its defaults to about 650 at its slowest settings, so it
-# declares that worst case for every setting.
-FIXED_WORST_CASE = {"SAR"}
+# Convergence no formula bounds, declared as an empirical worst case: SAR
+# settles at a trend reversal (about 30 candles at its defaults, up to 865 at
+# its slowest settings), and the trailing Supertrend holds its line until it
+# flips, which a wide multiplier does rarely. Each declares its worst case for
+# every setting, so it is not held to tightness.
+FIXED_WORST_CASE = {"SAR", "SUPERTREND_TRAILING"}
 # KAMA's settling grows ever more slowly with its period (measured: about 15
 # periods at 20, under 4 at 500), so no linear declaration is both safe at 20
 # and tight at 500: it declares the safe line.
@@ -112,11 +150,12 @@ CONCAVE = "KAMA"
 def test_a_declared_convergence_is_not_wasteful(block_id):
     """Startup candles cost history an exchange may not have: a declaration
     is at most twice the measured need, plus 100 candles."""
-    block = registry.get(block_id)
-    entry = block.entry
-    for params in filter(_computable, corners(entry)):
-        declared = entry.converged_need(params)
-        got = max(measure_convergence(block, df, params, STARTS, diff=entry.cumulative) for df in FRAMES.values())
+    entry = registry.get(block_id).entry
+    worst = {}
+    for params, _, got, declared in measured(block_id):
+        key = tuple(sorted(params.items()))
+        worst[key] = (params, max(got, worst.get(key, (None, 0, 0))[1]), declared)
+    for params, got, declared in worst.values():
         if got <= entry.lookback.need(params):
             # A setting where the recursion has no effect: STOCH_RSI with k 1
             # places the RSI in a one-candle range, whatever its history.
@@ -129,12 +168,12 @@ def test_a_declared_convergence_is_not_wasteful(block_id):
 def test_a_cumulative_block_converges_only_in_its_changes():
     """OBV and A/D are running totals from the first candle loaded: their
     level never converges, only their changes do."""
-    df = FRAMES["rw-29"]
+    df, starts = FRAMES["rw-29-0.01-0.0"]
     for block_id in ("OBV", "AD"):
         block = registry.get(block_id)
         assert block.entry.cumulative
-        assert measure_convergence(block, df, {}, STARTS) > len(df) - STARTS[-1] - 10
-        assert measure_convergence(block, df, {}, STARTS, diff=True) == 0
+        assert measure_convergence(block, df, {}, starts) > len(df) - starts[-1] - 10
+        assert measure_convergence(block, df, {}, starts, diff=True) == 0
     assert [b.entry.id for b in registry.all_blocks() if b.entry.cumulative] == ["OBV", "AD"]
 
 

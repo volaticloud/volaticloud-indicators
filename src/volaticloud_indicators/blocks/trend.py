@@ -53,11 +53,11 @@ def _moving_average(block_id: str, fn, default_period: int, name: str, chained: 
 # that is safe at every period. T3 chains six EMAs of the period.
 _P = ("period",)
 MA_CONVERGENCE = {
-    "EMA": Lookback(stages=(_P,), scales=((7,),)),
-    "DEMA": Lookback(stages=(_P, _P), scales=((5,), (4,))),
-    "TEMA": Lookback(stages=(_P, _P, _P), scales=((4,), (3,), (3,))),
+    "EMA": Lookback(stages=(_P,), scales=((10,),)),
+    "DEMA": Lookback(stages=(_P, _P), scales=((6,), (6,))),
+    "TEMA": Lookback(stages=(_P, _P, _P), scales=((5,), (4,), (4,))),
     "KAMA": Lookback(stages=(_P,), scales=((11,),), candles=100),
-    "T3": Lookback(stages=(_P,) * 6, scales=((2,),) * 6),
+    "T3": Lookback(stages=(_P,) * 6, scales=((3,),) * 3 + ((2,),) * 3),
 }
 
 sma = _moving_average("SMA", ta.SMA, 20, "simple moving average")
@@ -85,7 +85,9 @@ kama = _moving_average("KAMA", ta.KAMA, 10, "Kaufman adaptive moving average", c
             Output("histogram", "histogram", levels=(0,)),
         ),
         lookback=Lookback(stages=(("fast", "slow"), ("signal",))),
-        convergence=Lookback(stages=(("fast", "slow"), ("signal",)), scales=((8, 8), (5,))),
+        # Measured at joint corners: a slow signal over fast averages settles
+        # on its own (about 8 signal periods), so both stages carry a scale.
+        convergence=Lookback(stages=(("fast", "slow"), ("signal",)), scales=((11, 11), (8,))),
         source="TA-Lib MACD (Appel)",
     )
 )
@@ -110,7 +112,7 @@ def macd(df: pd.DataFrame, p: dict) -> pd.DataFrame:
             Output("minus_di", "minus_di", range=(0, 100)),
         ),
         lookback=Lookback(stages=(("period",), ("period",))),
-        convergence=Lookback(stages=(("period",), ("period",)), scales=((9,), (8,))),
+        convergence=Lookback(stages=(("period",), ("period",)), scales=((10,), (9,))),
         source="TA-Lib ADX, PLUS_DI, MINUS_DI (Wilder)",
     )
 )
@@ -164,9 +166,12 @@ def ichimoku(df: pd.DataFrame, p: dict) -> pd.DataFrame:
         params=(factor("acceleration", 0.02, 0.001, 0.5, decimals=3), factor("maximum", 0.2, 0.01, 1.0, decimals=2)),
         outputs=(Output("sar", "", pane="price"),),
         lookback=Lookback(candles=1),
-        # SAR settles at a trend reversal, not after a period: about 30 candles
-        # at its defaults, up to about 650 at its slowest settings (measured).
-        convergence=Lookback(candles=800),
+        # SAR settles at a trend reversal, not after a period, so no formula
+        # bounds it: an empirical worst case. Measured at its parameters' joint
+        # corners on the ten frames of tests/test_convergence.py, about 30
+        # candles at its defaults and up to 865 at its slowest settings; it
+        # declares 1000 for every setting.
+        convergence=Lookback(candles=1000),
         source="TA-Lib SAR (Wilder's parabolic stop and reverse)",
     )
 )
@@ -186,7 +191,8 @@ def sar(df: pd.DataFrame, p: dict) -> pd.DataFrame:
         params=(period("period", 10, 1, 100), factor("multiplier", 3.0, 0.1, 10, decimals=1)),
         outputs=(Output("upper", "upper", pane="price"), Output("lower", "lower", pane="price")),
         lookback=Lookback(stages=(("period",),)),
-        convergence=Lookback(stages=(("period",),), scales=((9,),)),
+        # The ATR's start error scales with the multiplier: 15 periods at 10.
+        convergence=Lookback(stages=(("period",),), scales=((16,),)),
         source="ATR bands around the candle midpoint, without Supertrend's trailing logic or direction",
         # Frozen (ADR-0135): strategies that use it keep these bands.
         legacy=True,
@@ -212,8 +218,13 @@ def supertrend(df: pd.DataFrame, p: dict) -> pd.DataFrame:
             Output("direction", "direction", range=(-1, 1), levels=(0,)),
         ),
         lookback=Lookback(stages=(("period",),)),
-        # Its trailing line carries state from before the period too.
-        convergence=Lookback(stages=(("period",),), scales=((8,),), candles=60),
+        # Its trailing line carries state from before the period too, until
+        # the line flips; a wide multiplier flips rarely, so no formula in the
+        # period bounds it: an empirical worst case over the multiplier.
+        # Measured at joint corners on the ten frames of
+        # tests/test_convergence.py: 730 candles at period 10 and multiplier
+        # 10, 1462 at period 100.
+        convergence=Lookback(stages=(("period",),), scales=((8,),), candles=800),
         source=(
             "Supertrend (Olivier Seban), computed as TradingView's ta.supertrend computes it, warm-up "
             "included: true range and Wilder's RMA seeded as Pine seeds them, bands around (high + low) / 2 "
