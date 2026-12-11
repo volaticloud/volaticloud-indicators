@@ -30,7 +30,7 @@ LEGACY_FIXTURE = Block(
         params=(),
         outputs=(Output("value", ""),),
         legacy=True,
-        replaced_by="SMA",
+        replaced_by="MA",
         lookback=Lookback(candles=3),
     ),
     fn=_rolling_close,
@@ -54,7 +54,7 @@ def test_a_legacy_block_is_exported_with_its_replacement():
     doc = json.loads(vci.export_catalog())
     entry = next(b for b in doc["blocks"] if b["id"] == "LEGACY_FIXTURE")
     assert entry["legacy"] is True
-    assert entry["replaced_by"] == "SMA"
+    assert entry["replaced_by"] == "MA"
 
 
 def test_a_legacy_block_must_name_a_replacement():

@@ -3,7 +3,7 @@
 Expectations are worked out by hand, or by a second implementation written in
 this file from the published formula, never read back from the package. Where
 TA-Lib's own dedicated function is the definition (TRIMA, KAMA, DEMA, TEMA,
-T3, MAMA), the family is checked against that function called directly: the
+T3), the family is checked against that function called directly: the
 family's job is to dispatch, and a wrong dispatch shows there.
 """
 
@@ -18,7 +18,7 @@ from candles import ADMISSION_CANDLE_SETS, load_candles
 import volaticloud_indicators as vci
 from volaticloud_indicators.registry import Entry, Lookback, Output, Param
 
-MA_TYPES = ["SMA", "EMA", "WMA", "DEMA", "TEMA", "TRIMA", "KAMA", "MAMA", "T3"]
+MA_TYPES = ["SMA", "EMA", "WMA", "DEMA", "TEMA", "TRIMA", "KAMA", "T3"]
 
 
 def _entry(block_id):
@@ -56,7 +56,26 @@ def test_the_moving_average_is_one_block_with_a_hyperoptable_type():
     # Period 1 returns the price itself for every type: not a moving average.
     assert (p["min"], p["default"], p["max"]) == (2, 20, 500)
     assert [(o["key"], o["field"], o["pane"]) for o in b["outputs"]] == [("ma", "", "price")]
-    assert b["min_engine"] == "2025.10", "the nine types are TA-Lib's classic MA, on every engine"
+    assert b["min_engine"] == "2025.10", "the types are TA-Lib's classic MA, on every engine"
+
+
+def test_mama_is_not_a_type_of_the_family():
+    """MAMA has no period, and its second line (FAMA) has no place in the
+    family's one output: it is a block of its own, not an option here."""
+    assert "MAMA" not in _entry("MA")["params"][1]["options"]
+
+
+@pytest.mark.parametrize("block_id", ["SMA", "EMA", "WMA", "DEMA", "TEMA", "KAMA"])
+def test_the_single_averages_are_legacy_in_favour_of_the_family(block_id):
+    """Decision 35: one Moving Average block in pickers. The single averages
+    stay computable, exactly as published, for strategies that use them."""
+    b = _entry(block_id)
+    assert b["legacy"] is True and b["replaced_by"] == "MA"
+    close = _close()
+    period = 9
+    want = vci.compute(_frame(close), "MA", {"type": block_id, "period": period})["ma"].to_numpy()
+    got = vci.compute(_frame(close), block_id, {"period": period})[block_id.lower()].to_numpy()
+    np.testing.assert_allclose(got, want, rtol=1e-12, equal_nan=True)
 
 
 def _sma(x, n):
@@ -95,8 +114,6 @@ DEDICATED = {
     "KAMA": lambda x, n: talib.KAMA(x, timeperiod=n),
     # Tillson's T3 at TA-Lib's volume factor, 0.7.
     "T3": lambda x, n: talib.T3(x, timeperiod=n, vfactor=0.7),
-    # Ehlers' MESA adaptive average at its published limits; it has no period.
-    "MAMA": lambda x, n: talib.MAMA(x, fastlimit=0.5, slowlimit=0.05)[0],
 }
 
 
@@ -116,9 +133,8 @@ def test_the_source_is_the_column_averaged():
 
 
 def test_the_moving_averages_history_depends_on_its_type():
-    """T3 smooths six times and MAMA needs a fixed 32 candles whatever the
-    period: one lookback for every type would over-load SMA's history six
-    times or leave T3 short. The lookback chooses by the type."""
+    """T3 smooths six times: one lookback for every type would load six times
+    SMA's history, or leave T3 short. The lookback chooses by the type."""
     lb = _entry("MA")["lookback"]
     assert lb["param"] == "type"
     one, two, three, six = ([["period"]] * k for k in (1, 2, 3, 6))
@@ -130,7 +146,6 @@ def test_the_moving_averages_history_depends_on_its_type():
         "TEMA": {"stages": three, "candles": 0},
         "TRIMA": {"stages": one, "candles": 0},
         "KAMA": {"stages": one, "candles": 0},
-        "MAMA": {"stages": [], "candles": 32},
         "T3": {"stages": six, "candles": 0},
     }
 

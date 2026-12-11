@@ -1,8 +1,11 @@
 # volaticloud-indicators
 
 Building blocks for [Freqtrade](https://www.freqtrade.io) strategies. Today that
-is 33 technical indicators, 3 of them legacy (frozen, each replaced by a
-correction), and 6 candle patterns; market events are planned. Every block is
+is 24 technical indicators and 6 candle patterns. Counted as distinct
+calculations, the indicators are 31: the Moving Average is one block with
+eight types. Nine more indicators are legacy (frozen; pickers offer their
+replacement): the three corrected in wave 0, and the six single averages the
+Moving Average now computes; market events are planned. Every block is
 called the same way, and every block is tested for look-ahead.
 
 ```python

@@ -8,6 +8,7 @@ that code's output.
 import numpy as np
 import pandas as pd
 import talib.abstract as ta
+from talib import MA_Type
 
 from ..registry import Entry, Lookback, Output, Param, block
 from ._order import ORDER
@@ -16,7 +17,12 @@ from ._params import factor, period, source
 
 def _moving_average(block_id: str, fn, default_period: int, name: str, chained: int = 1):
     """chained is how many of the period's windows run one after another
-    (DEMA smooths an EMA once more, TEMA twice)."""
+    (DEMA smooths an EMA once more, TEMA twice).
+
+    Each is legacy since 0.7.0 (decision 35 of VolatiCloud #5081): the Moving
+    Average family, MA, computes all six with a type, so pickers offer that
+    one block. These keep computing exactly as published for the strategies
+    that use them."""
 
     @block(
         Entry(
@@ -28,6 +34,8 @@ def _moving_average(block_id: str, fn, default_period: int, name: str, chained: 
             outputs=(Output(block_id.lower(), "", pane="price"),),
             lookback=Lookback(stages=(("period",),) * chained),
             source=f"TA-Lib {block_id} ({name})",
+            legacy=True,
+            replaced_by="MA",
         )
     )
     def compute(df: pd.DataFrame, p: dict) -> pd.DataFrame:
@@ -267,20 +275,24 @@ def pivot(df: pd.DataFrame, p: dict) -> pd.DataFrame:
 
 # --- Wave 1 (VolatiCloud #5111) ------------------------------------------------------
 
-# TA-Lib's classic moving-average types, in its MA_Type order (matype 0-8), on
-# every engine. The id is the option a strategy stores.
-MA_TYPES = ("SMA", "EMA", "WMA", "DEMA", "TEMA", "TRIMA", "KAMA", "MAMA", "T3")
+# TA-Lib's classic moving averages that share a period and a source, by the
+# option id a strategy stores. MAMA (matype 7) is not one: it has no period,
+# and its second line (FAMA) does not fit the family's one output; it is a
+# block of its own.
+MA_TYPES = {
+    "SMA": MA_Type.SMA,
+    "EMA": MA_Type.EMA,
+    "WMA": MA_Type.WMA,
+    "DEMA": MA_Type.DEMA,
+    "TEMA": MA_Type.TEMA,
+    "TRIMA": MA_Type.TRIMA,
+    "KAMA": MA_Type.KAMA,
+    "T3": MA_Type.T3,
+}
 
-# How many windows of the period each type chains (DEMA smooths an EMA once
-# more, TEMA twice, Tillson's T3 is six EMAs deep). MAMA has no period: it
-# adapts, and needs a fixed 32 candles before its first value.
-_MA_STAGES = {"DEMA": 2, "TEMA": 3, "T3": 6, "MAMA": 0}
-
-
-def _ma_lookback(ma_type: str) -> Lookback:
-    if ma_type == "MAMA":
-        return Lookback(candles=32)
-    return Lookback(stages=(("period",),) * _MA_STAGES.get(ma_type, 1))
+# How many windows of the period each type chains: DEMA smooths an EMA once
+# more, TEMA twice, and Tillson's T3 is six EMAs deep.
+_MA_CHAINED = {"DEMA": 2, "TEMA": 3, "T3": 6}
 
 
 @block(
@@ -292,21 +304,22 @@ def _ma_lookback(ma_type: str) -> Lookback:
         params=(
             # Period 1 is the price itself for every type, not an average.
             period("period", 20, 2, 500),
-            Param("type", "select", "SMA", options=MA_TYPES, optimisable=True),
+            Param("type", "select", "SMA", options=tuple(MA_TYPES), optimisable=True),
             source(),
         ),
         outputs=(Output("ma", "", pane="price"),),
-        lookback=Lookback(param="type", options=tuple((t, _ma_lookback(t)) for t in MA_TYPES)),
+        lookback=Lookback(
+            param="type",
+            options=tuple((t, Lookback(stages=(("period",),) * _MA_CHAINED.get(t, 1))) for t in MA_TYPES),
+        ),
         source=(
             "TA-Lib MA: simple, exponential, weighted, double and triple exponential (Mulloy), triangular, "
-            "Kaufman adaptive, MESA adaptive (Ehlers; fast limit 0.5, slow limit 0.05, no period) and "
-            "T3 (Tillson; volume factor 0.7)"
+            "Kaufman adaptive and T3 (Tillson; volume factor 0.7)"
         ),
     )
 )
 def moving_average(df: pd.DataFrame, p: dict) -> pd.DataFrame:
-    matype = MA_TYPES.index(p["type"])
-    values = ta.MA(df[p["source"]], timeperiod=p["period"], matype=matype)
+    values = ta.MA(df[p["source"]], timeperiod=p["period"], matype=MA_TYPES[p["type"]])
     return pd.DataFrame({"ma": values}, index=df.index)
 
 
