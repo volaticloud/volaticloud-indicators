@@ -3,7 +3,7 @@
 import pandas as pd
 import talib.abstract as ta
 
-from ..registry import Entry, Output, block
+from ..registry import Entry, Lookback, Output, block
 from ._order import ORDER
 from ._params import factor, period, source
 
@@ -16,6 +16,7 @@ from ._params import factor, period, source
         category="volatility",
         params=(period("period", 14, 1, 100),),
         outputs=(Output("atr", ""),),
+        lookback=Lookback(stages=(("period",),)),
         source="TA-Lib ATR (Wilder's average true range)",
     )
 )
@@ -36,6 +37,7 @@ def atr(df: pd.DataFrame, p: dict) -> pd.DataFrame:
             Output("lower", "lower", pane="price"),
             Output("width", "width"),
         ),
+        lookback=Lookback(stages=(("period",),)),
         source="TA-Lib BBANDS over a simple moving average (Bollinger); width is (upper - lower) / middle",
     )
 )
@@ -70,6 +72,7 @@ def bollinger(df: pd.DataFrame, p: dict) -> pd.DataFrame:
             Output("middle", "middle", pane="price"),
             Output("lower", "lower", pane="price"),
         ),
+        lookback=Lookback(stages=(("period", "atr_period"),)),
         source="Keltner channels: an EMA of the source with TA-Lib ATR bands",
     )
 )

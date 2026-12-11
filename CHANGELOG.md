@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.6.0
+
+Every block declares the history it needs (VolatiCloud #5081, train F review).
+
+- An entry declares exactly one of `warmup` (a session block, in sessions) and
+  `lookback` (every other block, in candles). A lookback is the sum of its
+  `stages`, each the largest of the period parameters it names, plus a fixed
+  number of `candles`: windows computed side by side share a stage, chained
+  windows are stages of their own. Ichimoku needs its widest window plus its
+  shift (`(conv, base, span)` then `(base)`), not the sum of its periods; MACD
+  its slow window plus its signal; DEMA and TEMA two and three of their period.
+- Candle Patterns declare TA-Lib's own lookback as candles (Engulfing 2, Doji
+  10, Hammer and Shooting star 11, Morning and Evening star 12), so a host
+  loads that history before a pattern is read.
+- tests/test_catalog.py measures every declaration against what the block
+  computes, at its defaults, its bounds and random periods: never short, and
+  long by at most a candle a stage and two.
+- No block computes anything differently; golden values are unchanged.
+
 ## 0.5.0
 
 Candle Patterns and the contract every Pattern and Market event keeps

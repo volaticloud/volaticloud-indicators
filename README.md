@@ -76,6 +76,12 @@ block:
 - for session-anchored blocks, their `warmup`: how many whole sessions of the
   length their anchor parameter chooses (a UTC day, a week from Monday, or a
   month, counted as 31 days) must be loaded before their first value;
+- for every other block, its `lookback`: the candles it needs before its first
+  value, the sum of its `stages` (each the largest of the period parameters it
+  names: windows side by side share a stage, chained windows are stages of
+  their own) plus a fixed number of `candles` (a pattern's TA-Lib lookback).
+  Ichimoku is `(conv, base, span)` then `(base)`: its widest window plus its
+  shift. The tests measure every declaration against the block's output;
 - for patterns and market events, the `directions` their one `signal` output
   fires in. `signal` is +1 on a candle where a bullish form completes, -1
   where a bearish one does, and 0 elsewhere; a pattern with no direction
@@ -105,7 +111,8 @@ ruff check . && ruff format --check .
 ```
 
 To add a block, register its function together with its catalog `Entry` in
-`src/volaticloud_indicators/blocks/`, with tests that check it against its
+`src/volaticloud_indicators/blocks/`, declaring its `lookback` (or a session
+block's `warmup`), with tests that check it against its
 published definition (by hand-worked values or an independent reference).
 Then add its parameter sets to `tools/block_golden_params.json`, capture its
 golden values with `tools/capture_block_goldens.py` (see tools/README.md), and

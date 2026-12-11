@@ -10,12 +10,16 @@ import numpy as np
 import pandas as pd
 import talib
 
-from ..registry import SIGNAL, Entry, Output, block
+from ..registry import SIGNAL, Entry, Lookback, Output, block
 from ._order import ORDER
 
 
-def _pattern(block_id: str, function: str, directions: tuple, source: str):
-    """Register the Pattern block_id, computed by TA-Lib's function."""
+def _pattern(block_id: str, function: str, directions: tuple, lookback: int, source: str):
+    """Register the Pattern block_id, computed by TA-Lib's function.
+
+    lookback is the candles TA-Lib reads before the function's first
+    detection (its averages of body and shadow sizes), TA-Lib's own
+    lookback, which tests/test_patterns.py holds it to."""
     entry = Entry(
         id=block_id,
         order=ORDER[block_id],
@@ -24,6 +28,7 @@ def _pattern(block_id: str, function: str, directions: tuple, source: str):
         params=(),
         outputs=(Output(SIGNAL, "", range=(-1, 1)),),
         directions=directions,
+        lookback=Lookback(candles=lookback),
         source=source,
     )
     detect = getattr(talib, function)
@@ -35,9 +40,9 @@ def _pattern(block_id: str, function: str, directions: tuple, source: str):
     block(entry)(compute)
 
 
-_pattern("CDL_ENGULFING", "CDLENGULFING", ("bullish", "bearish"), "TA-Lib CDLENGULFING (Nison)")
-_pattern("CDL_HAMMER", "CDLHAMMER", ("bullish",), "TA-Lib CDLHAMMER (Nison)")
-_pattern("CDL_SHOOTING_STAR", "CDLSHOOTINGSTAR", ("bearish",), "TA-Lib CDLSHOOTINGSTAR (Nison)")
-_pattern("CDL_MORNING_STAR", "CDLMORNINGSTAR", ("bullish",), "TA-Lib CDLMORNINGSTAR, penetration 0.3 (Nison)")
-_pattern("CDL_EVENING_STAR", "CDLEVENINGSTAR", ("bearish",), "TA-Lib CDLEVENINGSTAR, penetration 0.3 (Nison)")
-_pattern("CDL_DOJI", "CDLDOJI", (), "TA-Lib CDLDOJI (Nison)")
+_pattern("CDL_ENGULFING", "CDLENGULFING", ("bullish", "bearish"), 2, "TA-Lib CDLENGULFING (Nison)")
+_pattern("CDL_HAMMER", "CDLHAMMER", ("bullish",), 11, "TA-Lib CDLHAMMER (Nison)")
+_pattern("CDL_SHOOTING_STAR", "CDLSHOOTINGSTAR", ("bearish",), 11, "TA-Lib CDLSHOOTINGSTAR (Nison)")
+_pattern("CDL_MORNING_STAR", "CDLMORNINGSTAR", ("bullish",), 12, "TA-Lib CDLMORNINGSTAR, penetration 0.3 (Nison)")
+_pattern("CDL_EVENING_STAR", "CDLEVENINGSTAR", ("bearish",), 12, "TA-Lib CDLEVENINGSTAR, penetration 0.3 (Nison)")
+_pattern("CDL_DOJI", "CDLDOJI", (), 10, "TA-Lib CDLDOJI (Nison)")

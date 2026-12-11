@@ -12,11 +12,12 @@ import numpy as np
 import pandas as pd
 import pytest
 import talib
+import talib.abstract
 from candles import CANDLE_SETS, load_candles
 
 import volaticloud_indicators as vci
 from volaticloud_indicators.lookahead import find_lookahead
-from volaticloud_indicators.registry import Entry, Output
+from volaticloud_indicators.registry import Entry, Lookback, Output
 
 PATTERNS = {
     # id: (TA-Lib function, directions)
@@ -117,6 +118,7 @@ def test_a_market_event_has_a_signal_and_may_have_levels():
         outputs=(*_signal(), Output(key="low", field="low", pane="price")),
         confirmation_delay=2,
         directions=("bullish", "bearish"),
+        lookback=Lookback(),
     )
     assert [o.key for o in e.levels()] == ["low"]
 
@@ -157,3 +159,12 @@ def test_no_pattern_reads_a_later_candle_where_it_fires():
         assert not find_lookahead(block, df, {}), block_id
     for block_id in ("CDL_MORNING_STAR", "CDL_EVENING_STAR"):
         assert (vci.compute(df, block_id, {})["signal"] != 0).any(), f"{block_id} fires in the frame"
+
+
+@pytest.mark.parametrize("block_id", PATTERNS)
+def test_a_pattern_declares_ta_libs_own_lookback(block_id):
+    """A Pattern outputs 0, not NaN, before TA-Lib can see it, so its warm-up
+    cannot be measured from its output: it is TA-Lib's own lookback, which a
+    host loads before reading the pattern (VolatiCloud #5104 review)."""
+    function, _ = PATTERNS[block_id]
+    assert _entries()[block_id]["lookback"] == {"stages": [], "candles": talib.abstract.Function(function).lookback}

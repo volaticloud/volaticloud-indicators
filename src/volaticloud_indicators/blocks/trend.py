@@ -9,12 +9,15 @@ import numpy as np
 import pandas as pd
 import talib.abstract as ta
 
-from ..registry import Entry, Output, block
+from ..registry import Entry, Lookback, Output, block
 from ._order import ORDER
 from ._params import factor, period, source
 
 
-def _moving_average(block_id: str, fn, default_period: int, name: str):
+def _moving_average(block_id: str, fn, default_period: int, name: str, chained: int = 1):
+    """chained is how many of the period's windows run one after another
+    (DEMA smooths an EMA once more, TEMA twice)."""
+
     @block(
         Entry(
             id=block_id,
@@ -23,6 +26,7 @@ def _moving_average(block_id: str, fn, default_period: int, name: str):
             category="trend",
             params=(period("period", default_period, 1, 500), source()),
             outputs=(Output(block_id.lower(), "", pane="price"),),
+            lookback=Lookback(stages=(("period",),) * chained),
             source=f"TA-Lib {block_id} ({name})",
         )
     )
@@ -35,8 +39,8 @@ def _moving_average(block_id: str, fn, default_period: int, name: str):
 sma = _moving_average("SMA", ta.SMA, 20, "simple moving average")
 ema = _moving_average("EMA", ta.EMA, 20, "exponential moving average")
 wma = _moving_average("WMA", ta.WMA, 20, "weighted moving average")
-dema = _moving_average("DEMA", ta.DEMA, 20, "double exponential moving average")
-tema = _moving_average("TEMA", ta.TEMA, 20, "triple exponential moving average")
+dema = _moving_average("DEMA", ta.DEMA, 20, "double exponential moving average", chained=2)
+tema = _moving_average("TEMA", ta.TEMA, 20, "triple exponential moving average", chained=3)
 kama = _moving_average("KAMA", ta.KAMA, 10, "Kaufman adaptive moving average")
 
 
@@ -52,6 +56,7 @@ kama = _moving_average("KAMA", ta.KAMA, 10, "Kaufman adaptive moving average")
             Output("signal", "signal"),
             Output("histogram", "histogram", levels=(0,)),
         ),
+        lookback=Lookback(stages=(("fast", "slow"), ("signal",))),
         source="TA-Lib MACD (Appel)",
     )
 )
@@ -75,6 +80,7 @@ def macd(df: pd.DataFrame, p: dict) -> pd.DataFrame:
             Output("plus_di", "plus_di", range=(0, 100)),
             Output("minus_di", "minus_di", range=(0, 100)),
         ),
+        lookback=Lookback(stages=(("period",), ("period",))),
         source="TA-Lib ADX, PLUS_DI, MINUS_DI (Wilder)",
     )
 )
@@ -103,6 +109,7 @@ def adx(df: pd.DataFrame, p: dict) -> pd.DataFrame:
             Output("senkou_a", "senkou_a", pane="price"),
             Output("senkou_b", "senkou_b", pane="price"),
         ),
+        lookback=Lookback(stages=(("conv", "base", "span"), ("base",))),
         source="Ichimoku Kinko Hyo (Hosoda); spans shifted forward by the base period, so no look-ahead",
     )
 )
@@ -126,6 +133,7 @@ def ichimoku(df: pd.DataFrame, p: dict) -> pd.DataFrame:
         category="trend",
         params=(factor("acceleration", 0.02, 0.001, 0.5, decimals=3), factor("maximum", 0.2, 0.01, 1.0, decimals=2)),
         outputs=(Output("sar", "", pane="price"),),
+        lookback=Lookback(candles=1),
         source="TA-Lib SAR (Wilder's parabolic stop and reverse)",
     )
 )
@@ -144,6 +152,7 @@ def sar(df: pd.DataFrame, p: dict) -> pd.DataFrame:
         category="trend",
         params=(period("period", 10, 1, 100), factor("multiplier", 3.0, 0.1, 10, decimals=1)),
         outputs=(Output("upper", "upper", pane="price"), Output("lower", "lower", pane="price")),
+        lookback=Lookback(stages=(("period",),)),
         source="ATR bands around the candle midpoint, without Supertrend's trailing logic or direction",
         # Frozen (ADR-0135): strategies that use it keep these bands.
         legacy=True,
@@ -168,6 +177,7 @@ def supertrend(df: pd.DataFrame, p: dict) -> pd.DataFrame:
             Output("line", "", pane="price"),
             Output("direction", "direction", range=(-1, 1), levels=(0,)),
         ),
+        lookback=Lookback(stages=(("period",),)),
         source=(
             "Supertrend (Olivier Seban), computed as TradingView's ta.supertrend computes it, warm-up "
             "included: true range and Wilder's RMA seeded as Pine seeds them, bands around (high + low) / 2 "
@@ -242,6 +252,7 @@ def _pine_atr(high: np.ndarray, low: np.ndarray, close: np.ndarray, length: int)
         category="trend",
         params=(),
         outputs=(Output("pivot", "", pane="price"), Output("r1", "r1", pane="price"), Output("s1", "s1", pane="price")),
+        lookback=Lookback(candles=1),
         source="Floor-trader pivot of the previous candle",
         # Frozen (ADR-0135): strategies that use it keep this pivot.
         legacy=True,

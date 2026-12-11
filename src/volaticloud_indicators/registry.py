@@ -92,6 +92,34 @@ class SessionWarmup:
 
 
 @dataclass(frozen=True)
+class Lookback:
+    """Candles a block needs before its first value, so a host loads that much
+    history before a strategy reads it (its startup candles).
+
+    The need is the sum of the stages plus a fixed number of candles. A stage
+    is a step of the calculation whose window is the largest of the period
+    parameters it names: windows computed side by side share a stage (MACD's
+    fast and slow averages), windows chained one after another are stages of
+    their own (MACD's signal line smooths their difference). A stage counts a
+    window of n as n candles, one more than the n - 1 TA-Lib's rolling windows
+    take, so a host is never short. Ichimoku's spans are its widest window
+    shifted forward by the base period: stages (conv, base, span) then (base).
+
+    candles is a need no parameter sets: a candle Pattern's TA-Lib lookback,
+    a fixed window (the legacy VWAP's 200 candles, the 199 before its
+    first value), SAR's first candle.
+    tests/test_catalog.py measures every declaration against what the block
+    computes."""
+
+    stages: tuple[tuple[str, ...], ...] = ()
+    candles: int = 0
+
+    def need(self, params: dict) -> int:
+        """The candles needed with params (each period parameter's value)."""
+        return sum(max(int(params[name]) for name in stage) for stage in self.stages) + self.candles
+
+
+@dataclass(frozen=True)
 class Entry:
     id: str
     kind: Kind
@@ -116,6 +144,9 @@ class Entry:
     # Session-anchored blocks only: their warm-up in sessions, which a period
     # parameter cannot express.
     warmup: SessionWarmup | None = None
+    # Every other block: the candles it needs before its first value, from
+    # its period parameters. A block declares exactly one of the two.
+    lookback: Lookback | None = None
     source: str = ""
 
     def __post_init__(self):
@@ -130,6 +161,22 @@ class Entry:
                 raise ValueError(f"block {self.id}: warmup.param must be a day/week/month select parameter")
             if self.warmup.sessions < 1:
                 raise ValueError(f"block {self.id}: warmup.sessions must be at least 1")
+        self._check_lookback()
+
+    def _check_lookback(self):
+        """A block says how much history it needs, one way: in sessions
+        (warmup) or in candles (lookback), whose stages name period
+        parameters."""
+        if (self.warmup is None) == (self.lookback is None):
+            raise ValueError(f"block {self.id}: declare exactly one of warmup and lookback")
+        if self.lookback is None:
+            return
+        periods = {p.name for p in self.params if p.period}
+        for stage in self.lookback.stages:
+            if not stage or not set(stage) <= periods:
+                raise ValueError(f"block {self.id}: a lookback stage names period parameters, got {stage}")
+        if self.lookback.candles < 0:
+            raise ValueError(f"block {self.id}: lookback.candles must not be negative")
 
     def _check_kind(self):
         """Each kind's contract: what a condition may do with the block depends
@@ -196,6 +243,7 @@ class Block:
             category="test",
             params=(),
             outputs=tuple(Output(key=k, field=k) for k in outputs),
+            lookback=Lookback(),
         )
         return cls(entry=entry, fn=fn)
 
