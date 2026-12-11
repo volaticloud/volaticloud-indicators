@@ -63,25 +63,34 @@ def corners(entry):
 
 
 # Convergence is measured on the platform engine, Freqtrade 2026.11 (TA-Lib
-# 0.8). TA-Lib 0.6's running sums read float noise at the smallest periods
-# (Bollinger Bands at 2, a MACD signal of 1): a start-point difference that
-# never settles, whatever the history (as tests/test_engine_behaviour.py).
-PLATFORM_TALIB = pytest.mark.skipif(
-    tuple(int(x) for x in talib.__version__.split(".")[:2]) < (0, 8),
-    reason="convergence is measured on the platform engine (TA-Lib 0.8); 0.6 reads float noise",
-)
+# 0.8), for every block: one that declares none must have converged at its
+# lookback. On TA-Lib 0.6 (2025.10) only the recursive blocks, those that
+# declare a convergence, are held to it: a window (SMA, Bollinger Bands)
+# converges at its lookback by construction, and 0.6's running sums read float
+# noise there (Bollinger Bands at period 2) that is no start-point difference.
+# 0.6 also refuses a period of 1, as tests/test_lookahead.py records.
+PLATFORM_TALIB = tuple(int(x) for x in talib.__version__.split(".")[:2]) >= (0, 8)
+
+
+def _computable(params):
+    return PLATFORM_TALIB or 1 not in params.values()
 
 
 def _indicators():
-    return [b.entry.id for b in registry.all_blocks() if b.entry.kind == "indicator" and b.entry.lookback]
+    return [
+        b.entry.id
+        for b in registry.all_blocks()
+        if b.entry.kind == "indicator"
+        and b.entry.lookback
+        and (PLATFORM_TALIB or b.entry.convergence is not None or b.entry.cumulative)
+    ]
 
 
-@PLATFORM_TALIB
 @pytest.mark.parametrize("block_id", _indicators())
 def test_a_block_converges_within_its_declared_convergence(block_id):
     block = registry.get(block_id)
     entry = block.entry
-    for params in corners(entry):
+    for params in filter(_computable, corners(entry)):
         declared = entry.converged_need(params)
         assert declared >= entry.lookback.need(params), f"{block_id} {params}: converges before its first value"
         for name, df in FRAMES.items():
@@ -99,14 +108,13 @@ FIXED_WORST_CASE = {"SAR"}
 CONCAVE = "KAMA"
 
 
-@PLATFORM_TALIB
 @pytest.mark.parametrize("block_id", [b for b in _indicators() if b not in FIXED_WORST_CASE])
 def test_a_declared_convergence_is_not_wasteful(block_id):
     """Startup candles cost history an exchange may not have: a declaration
     is at most twice the measured need, plus 100 candles."""
     block = registry.get(block_id)
     entry = block.entry
-    for params in corners(entry):
+    for params in filter(_computable, corners(entry)):
         declared = entry.converged_need(params)
         got = max(measure_convergence(block, df, params, STARTS, diff=entry.cumulative) for df in FRAMES.values())
         if got <= entry.lookback.need(params):

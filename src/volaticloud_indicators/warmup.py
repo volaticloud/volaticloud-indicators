@@ -13,6 +13,8 @@ anywhere gives the value a frame with all of history gives, within TOLERANCE.
 The tolerance is relative to the output's typical size (its median absolute
 value over the frame) plus the value itself, so an output that crosses zero
 (MACD, momentum) is judged against its usual magnitude, not against zero.
+It never falls below NOISE_FLOOR times the price scale (the frame's median
+close): float noise in a running sum is not a start-point difference.
 """
 
 from __future__ import annotations
@@ -24,12 +26,13 @@ from .compute import resolve_params
 from .registry import Block
 
 TOLERANCE = 1e-6
+NOISE_FLOOR = 1e-9
 
 
-def _unconverged(sub: np.ndarray, full: np.ndarray, typical: float) -> np.ndarray:
+def _unconverged(sub: np.ndarray, full: np.ndarray, typical: float, floor: float) -> np.ndarray:
     nan_differs = np.isnan(sub) != np.isnan(full)
     with np.errstate(invalid="ignore"):
-        far = np.abs(sub - full) > TOLERANCE * (np.abs(full) + typical)
+        far = np.abs(sub - full) > np.maximum(TOLERANCE * (np.abs(full) + typical), floor)
     return nan_differs | np.nan_to_num(far, nan=False).astype(bool)
 
 
@@ -42,6 +45,7 @@ def measure_convergence(block: Block, df: pd.DataFrame, params: dict, starts, di
     only whose changes can converge."""
     resolved = resolve_params(block.entry, params, df.columns)
     full = block.fn(df, resolved)
+    floor = NOISE_FLOOR * float(np.nanmedian(np.abs(df["close"].to_numpy(dtype=float))))
     need = 0
     for s in starts:
         sub = block.fn(df.iloc[s:].reset_index(drop=True), resolved)
@@ -52,7 +56,7 @@ def measure_convergence(block: Block, df: pd.DataFrame, params: dict, starts, di
             if diff:
                 want, got = np.diff(want, prepend=np.nan), np.diff(got, prepend=np.nan)
             typical = float(np.nanmedian(np.abs(want))) if np.isfinite(want).any() else 0.0
-            bad |= _unconverged(got, want, typical)
+            bad |= _unconverged(got, want, typical, floor)
         late = np.flatnonzero(bad)
         if late.size:
             need = max(need, int(late[-1]) + 1)
