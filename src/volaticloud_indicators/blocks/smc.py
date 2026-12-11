@@ -42,7 +42,7 @@ def _signal():
         id="SWING",
         order=ORDER["SWING"],
         kind="market_event",
-        category="structure",
+        category="market_events",
         params=(period("left", 5, 1, 50), period("right", 5, 1, 50)),
         # low: the latest swing low's price; high: the latest swing high's.
         outputs=(_signal(), *PRICE_LEVELS),
@@ -80,7 +80,7 @@ def swing(df: pd.DataFrame, p: dict) -> pd.DataFrame:
         id="STRUCTURE",
         order=ORDER["STRUCTURE"],
         kind="market_event",
-        category="structure",
+        category="market_events",
         params=(
             period("left", 5, 1, 50),
             period("right", 5, 1, 50),
@@ -143,7 +143,10 @@ def structure(df: pd.DataFrame, p: dict) -> pd.DataFrame:
         id="FVG",
         order=ORDER["FVG"],
         kind="market_event",
-        category="structure",
+        category="market_events",
+        # min_size is not optimisable: its default, 0 (every gap), is its
+        # minimum, so a hyperopt range around it would be one-sided; a user
+        # sets it.
         params=(Param("min_size", "float", 0.0, 0.0, 5.0, decimals=2),),
         outputs=(
             _signal(),

@@ -143,14 +143,14 @@ def test_every_average_starts_at_a_period_of_two():
 
 
 def test_laguerre_rsi_converges_within_its_declaration_at_the_slowest_gamma():
-    # gamma is not a period, so the shared convergence corners never reach
-    # its slowest value: measure it here.
-    from test_convergence import FRAMES, STARTS
+    # The shared convergence corners reach gamma's maximum too; this names the
+    # slowest setting on its own.
+    from test_convergence import FRAMES
 
     from volaticloud_indicators.warmup import measure_convergence
 
     block = vci.registry.get("LAGUERRE_RSI")
     params = {"gamma": 0.9, "source": "close"}
     declared = block.entry.converged_need(params)
-    for frame in FRAMES.values():
-        assert measure_convergence(block, frame, params, STARTS) <= declared
+    for frame, starts in FRAMES.values():
+        assert measure_convergence(block, frame, params, starts) <= declared

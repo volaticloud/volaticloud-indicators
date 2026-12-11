@@ -197,7 +197,7 @@ def test_a_cumulative_block_declares_no_convergence():
         Entry(
             id="X",
             kind="indicator",
-            category="test",
+            category="trend",
             params=(Param("period", "int", 5, 1, 10, period=True),),
             outputs=(Output("x", ""),),
             lookback=Lookback(),
@@ -211,7 +211,7 @@ def test_scales_match_the_stages_shape():
         Entry(
             id="X",
             kind="indicator",
-            category="test",
+            category="trend",
             params=(Param("period", "int", 5, 1, 10, period=True),),
             outputs=(Output("x", ""),),
             lookback=Lookback(stages=(("period",),)),

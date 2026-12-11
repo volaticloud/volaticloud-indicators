@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.12.0
+
+Wave 2: our own blocks (VolatiCloud #5115 to #5119), floor-safe on every
+supported engine, golden values on both captured on x86_64.
+
+- The first Market events, category `market_events`, each stamped on its
+  confirming candle with held levels: `DIVERGENCE` (regular or hidden, price
+  against RSI, MFI, CCI, MOM, ROC, WILLR or CMO; confirmed `right` candles
+  later), `SWING` (confirmed swing lows and highs), `STRUCTURE` (break of
+  structure / change of character on a close beyond the latest swing), `FVG`
+  (three-candle fair-value gaps, confirmed on the third) and `QFL` (a base
+  cracked below its bounce). All are look-ahead free: no swing is known
+  before its `right` candles have closed.
+- `VWAP_BANDS` (session VWAP with volume-weighted sigma bands) and
+  `SESSION_LEVELS` (the session's open and running high and low, and the
+  previous session's high, low and close), anchored at the UTC day, week or
+  month.
+- `ATH_DRAWDOWN`: percent below the highest high of the last `period`
+  candles; a true all-time high would depend on the history loaded.
+- `LAGUERRE_RSI` (Ehlers 2004), `SSL` (Beckers), `VFI` (Katsanos 2004) and
+  `PMAX` (Ozbilgic), clean-room from their published formulas.
+- A block's category is one of trend, momentum, volatility, volume, patterns
+  and market_events, and a Pattern is in patterns and a Market event in
+  market_events: each kind has its own picker section.
+- `warmup.measure_convergence` compares a Market event's held level from the
+  first event that sets it after the signal settles: before that the level
+  depends on history no frame can hold.
+- The look-ahead test also runs every option of each select parameter.
+- No existing block computes anything differently.
+
 ## 0.11.0
 
 The Market event contract (#9) and warm-up that means converged (#11), for

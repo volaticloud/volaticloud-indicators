@@ -3,9 +3,11 @@
 Every average's period starts at 2: an average of one candle is the price
 itself, and TA-Lib 0.6 (Freqtrade 2025.10) refuses it.
 
-Indicators Freqtrade's community strategies use, written clean-room from
-their published formulas (decision 36 of #5081): never from GPL code, each
-block's source citing the publication it follows.
+Indicators Freqtrade's community strategies use (demand: research/21 in the
+VolatiCloud spec workspace, Wave 2 row 21, "strategies ported from freqtrade
+community"), written clean-room from their published formulas (decision 36 of
+#5081): never from GPL code, each block's source citing the publication it
+follows.
 """
 
 import numpy as np
@@ -15,6 +17,7 @@ import talib
 from ..registry import Entry, Lookback, Output, Param, block
 from ._order import ORDER
 from ._params import factor, period, source
+from .trend import MA_TYPES
 
 
 @block(
@@ -138,7 +141,8 @@ VFI_SMOOTHING = 3
             "Volume Flow Indicator, Katsanos, 'Using Money Flow to Stay with the Trend', Technical Analysis of "
             "Stocks & Commodities, June 2004: typical price tp = (H + L + C) / 3; cutoff = coef * stdev(ln tp - "
             "ln tp[1], 30) * C; vave = SMA(V, length)[1]; vc = min(V, vcoef * vave); vcp = vc if tp - tp[1] > "
-            "cutoff, -vc if < -cutoff, else 0; VFI = EMA(sum(vcp, length) / vave, 3); ma = EMA(VFI, ma_length)"
+            "cutoff, -vc if < -cutoff, else 0; VFI = EMA(sum(vcp, length) / vave, 3). ma = EMA(VFI, ma_length) is "
+            "not Katsanos's: the signal line common platform ports add"
         ),
     )
 )
@@ -161,7 +165,8 @@ def vfi(df: pd.DataFrame, p: dict) -> pd.DataFrame:
     return pd.DataFrame({"vfi": smooth, "ma": talib.EMA(smooth, timeperiod=p["ma_length"])}, index=df.index)
 
 
-MA_TYPES = {"EMA": talib.EMA, "SMA": talib.SMA, "WMA": talib.WMA}
+# The averages Ozbilgic's PMax offers that TA-Lib computes, from MA's map.
+PMAX_MA_TYPES = ("EMA", "SMA", "WMA")
 
 
 @block(
@@ -172,7 +177,7 @@ MA_TYPES = {"EMA": talib.EMA, "SMA": talib.SMA, "WMA": talib.WMA}
         category="trend",
         params=(
             period("length", 10, 2, 200),
-            Param("ma_type", "select", "EMA", options=tuple(MA_TYPES), optimisable=True),
+            Param("ma_type", "select", "EMA", options=PMAX_MA_TYPES, optimisable=True),
             period("period", 10, 1, 100),
             factor("multiplier", 3.0, 0.1, 10.0, decimals=1),
         ),
@@ -196,7 +201,7 @@ MA_TYPES = {"EMA": talib.EMA, "SMA": talib.SMA, "WMA": talib.WMA}
 )
 def pmax(df: pd.DataFrame, p: dict) -> pd.DataFrame:
     high, low, close = (df[k].to_numpy(dtype=float) for k in ("high", "low", "close"))
-    mavg = MA_TYPES[p["ma_type"]]((high + low) / 2, timeperiod=p["length"])
+    mavg = talib.MA((high + low) / 2, timeperiod=p["length"], matype=MA_TYPES[p["ma_type"]])
     atr = talib.ATR(high, low, close, timeperiod=p["period"])
     n = len(close)
     line = np.full(n, np.nan)

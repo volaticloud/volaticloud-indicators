@@ -1,6 +1,6 @@
 {
   "schema_version": 4,
-  "package_version": "0.11.0",
+  "package_version": "0.12.0",
   "blocks": [
     {
       "id": "SMA",
@@ -4903,7 +4903,7 @@
       "id": "DIVERGENCE",
       "order": 400,
       "kind": "market_event",
-      "category": "structure",
+      "category": "market_events",
       "params": [
         {
           "name": "oscillator",
@@ -5145,7 +5145,7 @@
       "id": "SWING",
       "order": 410,
       "kind": "market_event",
-      "category": "structure",
+      "category": "market_events",
       "params": [
         {
           "name": "left",
@@ -5267,7 +5267,7 @@
       "id": "STRUCTURE",
       "order": 420,
       "kind": "market_event",
-      "category": "structure",
+      "category": "market_events",
       "params": [
         {
           "name": "left",
@@ -5426,7 +5426,7 @@
       "id": "FVG",
       "order": 430,
       "kind": "market_event",
-      "category": "structure",
+      "category": "market_events",
       "params": [
         {
           "name": "min_size",
@@ -5523,7 +5523,7 @@
       "id": "QFL",
       "order": 440,
       "kind": "market_event",
-      "category": "structure",
+      "category": "market_events",
       "params": [
         {
           "name": "left",
@@ -6067,7 +6067,7 @@
           "ma": "buildingBlocks.VFI.outputs.ma"
         }
       },
-      "source": "Volume Flow Indicator, Katsanos, 'Using Money Flow to Stay with the Trend', Technical Analysis of Stocks & Commodities, June 2004: typical price tp = (H + L + C) / 3; cutoff = coef * stdev(ln tp - ln tp[1], 30) * C; vave = SMA(V, length)[1]; vc = min(V, vcoef * vave); vcp = vc if tp - tp[1] > cutoff, -vc if < -cutoff, else 0; VFI = EMA(sum(vcp, length) / vave, 3); ma = EMA(VFI, ma_length)"
+      "source": "Volume Flow Indicator, Katsanos, 'Using Money Flow to Stay with the Trend', Technical Analysis of Stocks & Commodities, June 2004: typical price tp = (H + L + C) / 3; cutoff = coef * stdev(ln tp - ln tp[1], 30) * C; vave = SMA(V, length)[1]; vc = min(V, vcoef * vave); vcp = vc if tp - tp[1] > cutoff, -vc if < -cutoff, else 0; VFI = EMA(sum(vcp, length) / vave, 3). ma = EMA(VFI, ma_length) is not Katsanos's: the signal line common platform ports add"
     },
     {
       "id": "PMAX",

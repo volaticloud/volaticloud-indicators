@@ -1,4 +1,10 @@
-"""Session-anchored building blocks: VWAP and Pivot points (VolatiCloud #5110).
+"""Session-anchored building blocks: VWAP and Pivot points (VolatiCloud #5110),
+VWAP bands and session levels (#5117).
+
+The anchor is a calendar session, not a user-chosen candle: research/21's
+Wave 2 rows 2 and 3 ("anchored / session VWAP with sigma bands (day/week/month
+anchor)", "previous day/week high/low/open/close"; Gainium and TradingView
+offer both) are the demand.
 
 A session is the UTC day, week (from Monday) or month a candle opens in. A
 block reads only the candles of the current session and of sessions already

@@ -47,7 +47,7 @@ def oscillator(df: pd.DataFrame, name: str, n: int) -> np.ndarray:
 _TIE = 1e-9
 
 
-def _order(a: float, b: float) -> tuple[bool, bool]:
+def _compare_with_tie(a: float, b: float) -> tuple[bool, bool]:
     """Whether a is lower than b, and whether it is higher, ties being neither."""
     if abs(a - b) <= _TIE * max(abs(a), abs(b), 1.0):
         return False, False
@@ -59,7 +59,7 @@ def _order(a: float, b: float) -> tuple[bool, bool]:
         id="DIVERGENCE",
         order=ORDER["DIVERGENCE"],
         kind="market_event",
-        category="structure",
+        category="market_events",
         params=(
             Param("oscillator", "select", "RSI", options=OSCILLATORS, optimisable=True),
             period("osc_period", 14, 2, 100),
@@ -109,7 +109,7 @@ def divergence(df: pd.DataFrame, p: dict) -> pd.DataFrame:
             cur = (t, low[t], osc[t])
             if prev_low is not None and t - prev_low[0] <= p["max_gap"] and not np.isnan([cur[2], prev_low[2]]).any():
                 lower_price, higher_price = cur[1] < prev_low[1], cur[1] > prev_low[1]
-                lower_osc, higher_osc = _order(cur[2], prev_low[2])
+                lower_osc, higher_osc = _compare_with_tie(cur[2], prev_low[2])
                 bull = (higher_price and lower_osc) if hidden else (lower_price and higher_osc)
             prev_low = cur
         if highs[c]:
@@ -121,7 +121,7 @@ def divergence(df: pd.DataFrame, p: dict) -> pd.DataFrame:
                 and not np.isnan([cur[2], prev_high[2]]).any()
             ):
                 lower_price, higher_price = cur[1] < prev_high[1], cur[1] > prev_high[1]
-                lower_osc, higher_osc = _order(cur[2], prev_high[2])
+                lower_osc, higher_osc = _compare_with_tie(cur[2], prev_high[2])
                 bear = (lower_price and higher_osc) if hidden else (higher_price and lower_osc)
             prev_high = cur
         if bull != bear:

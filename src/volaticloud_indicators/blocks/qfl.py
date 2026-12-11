@@ -11,9 +11,10 @@ Demand: Gainium offers both, 3Commas runs a QFL bot and Bitsgap a QFL grid
   panic below a base), stamped on the cracking candle; each base cracks once.
   Level base: the latest cracked base, held.
 - ATH_DRAWDOWN: how far the close is below the highest high of the last
-  `period` candles, in percent (0 at a new high). A true all-time high would
-  depend on where the loaded history starts, which no host controls, so the
-  window is a parameter.
+  `period` candles, in percent (0 at a new high): research/21's "ATH (or
+  N-bar high) drawdown %". A true all-time high would depend on where the
+  loaded history starts, which no host controls, so the window is a
+  parameter.
 """
 
 import numpy as np
@@ -31,7 +32,7 @@ from ._structure import confirmed_swings
         id="QFL",
         order=ORDER["QFL"],
         kind="market_event",
-        category="structure",
+        category="market_events",
         params=(
             period("left", 5, 1, 50),
             period("right", 5, 1, 50),

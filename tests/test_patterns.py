@@ -17,7 +17,7 @@ from candles import CANDLE_SETS, load_candles
 
 import volaticloud_indicators as vci
 from volaticloud_indicators.lookahead import find_lookahead
-from volaticloud_indicators.registry import ConfirmationDelay, Entry, Lookback, Output
+from volaticloud_indicators.registry import KIND_CATEGORY, ConfirmationDelay, Entry, Lookback, Output
 
 PATTERNS = {
     # id: (TA-Lib function, directions)
@@ -116,14 +116,14 @@ def _signal():
 )
 def test_the_registry_holds_each_kind_to_its_contract(kwargs, message):
     with pytest.raises(ValueError, match=message):
-        Entry(id="X", category="test", params=(), **kwargs)
+        Entry(id="X", category=KIND_CATEGORY.get(kwargs["kind"], "trend"), params=(), **kwargs)
 
 
 def test_a_market_event_has_a_signal_and_may_have_levels():
     e = Entry(
         id="X",
         kind="market_event",
-        category="test",
+        category="market_events",
         params=(),
         outputs=(*_signal(), Output(key="low", field="low", pane="price")),
         confirmation_delay=ConfirmationDelay(candles=2),
