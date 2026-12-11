@@ -1,5 +1,6 @@
 """Volatility building blocks (see trend.py for how they are held to their contract)."""
 
+import numpy as np
 import pandas as pd
 import talib.abstract as ta
 
@@ -113,20 +114,43 @@ def normalized_atr(df: pd.DataFrame, p: dict) -> pd.DataFrame:
         outputs=(Output("stddev", ""),),
         lookback=Lookback(stages=(("period",),)),
         source=(
-            "The population standard deviation of the source over the period, by Welford's online "
-            "algorithm (pandas rolling). Not TA-Lib's STDDEV: its running sums cancel at crypto prices, "
+            "The population standard deviation of the source over the period, computed two-pass per "
+            "window. Not TA-Lib's STDDEV: its running sums cancel at crypto prices, "
             "5% off on a near-flat window of BTC near 94,000"
         ),
     )
 )
 def standard_deviation(df: pd.DataFrame, p: dict) -> pd.DataFrame:
-    return pd.DataFrame({"stddev": _rolling_std(df[p["source"]], p["period"])}, index=df.index)
+    _, std = _rolling_mean_std(df[p["source"]], p["period"])
+    return pd.DataFrame({"stddev": std}, index=df.index)
 
 
-def _rolling_std(x: pd.Series, n: int) -> pd.Series:
-    """Population standard deviation over the last n values, accurate where
-    the values are large and close together (a flat window reads 0)."""
-    return x.astype(float).rolling(n).std(ddof=0)
+def _rolling_mean_std(x: pd.Series, n: int) -> tuple[np.ndarray, np.ndarray]:
+    """Mean and population standard deviation over the last n values,
+    two-pass per window: each window's own mean, then the mean of the squared
+    deviations from it, so a window is computed from its own values alone.
+    Running sums (TA-Lib's STDDEV) and online updates (pandas' rolling std)
+    both lose digits where the values are large and close together, BTC near
+    94,000 two cents apart, and lose different digits on x86 and arm. A
+    window holding a missing value has none; a flat window reads exactly 0.
+    Rows are taken in chunks so memory stays at about _CHUNK * n values."""
+    v = x.to_numpy(dtype=float)
+    mean = np.full(len(v), np.nan)
+    std = np.full(len(v), np.nan)
+    if len(v) >= n:
+        windows = np.lib.stride_tricks.sliding_window_view(v, n)
+        for start in range(0, len(windows), _CHUNK):
+            w = windows[start : start + _CHUNK]
+            m = w.mean(axis=1, keepdims=True)
+            dev = w - m
+            at = slice(start + n - 1, start + n - 1 + len(w))
+            mean[at] = m[:, 0]
+            std[at] = np.sqrt((dev * dev).mean(axis=1))
+    return mean, std
+
+
+# Rows per chunk of _rolling_mean_std: 2048 windows of 500 values is 8 MB.
+_CHUNK = 2048
 
 
 @block(
@@ -145,8 +169,9 @@ def _rolling_std(x: pd.Series, n: int) -> pd.Series:
     )
 )
 def zscore(df: pd.DataFrame, p: dict) -> pd.DataFrame:
-    x, n = df[p["source"]].astype(float), p["period"]
-    sd = _rolling_std(x, n)
+    x = df[p["source"]].to_numpy(dtype=float)
+    mean, std = _rolling_mean_std(df[p["source"]], p["period"])
     # A flat window reads 0: the source sits on its mean.
-    z = ((x - x.rolling(n).mean()) / sd.where(sd != 0)).where(sd != 0, 0.0)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        z = np.where(std == 0, 0.0, (x - mean) / std)
     return pd.DataFrame({"zscore": z}, index=df.index)

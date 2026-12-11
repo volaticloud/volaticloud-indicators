@@ -7,7 +7,7 @@ Wave 1c: volatility and volume blocks (VolatiCloud #5113).
 - `NATR`: Wilder's average true range as a percent of the close, so one
   threshold reads the same on every pair.
 - `STDDEV`: the population standard deviation of a source over the period,
-  by Welford's online algorithm. TA-Lib's STDDEV is not used: its running
+  computed two-pass per window. TA-Lib's STDDEV is not used: its running
   sums of squares cancel at crypto prices, 5% off on a near-flat window of BTC
   near 94,000, and differently on x86 and arm.
 - `ZSCORE`: a source's distance from its simple average in standard

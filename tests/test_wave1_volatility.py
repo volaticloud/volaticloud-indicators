@@ -9,6 +9,7 @@ import json
 import numpy as np
 import pandas as pd
 import pytest
+from candles import load_candles
 
 import volaticloud_indicators as vci
 
@@ -94,13 +95,17 @@ def test_stddev_is_the_population_standard_deviation_of_the_window(n):
 def test_stddev_holds_its_precision_on_a_near_flat_window_at_crypto_prices():
     """Two closes two cents apart at BTC's price: the deviation is exactly
     0.01. TA-Lib's STDDEV, from running sums of squares, reads 0.0095 here
-    (5% off, and different on x86 and arm); the block keeps it to 1e-5."""
+    (5% off), and pandas' rolling std 0.009991 on x86 and 0.0100001 on arm;
+    the block, two-pass per window, is exact to the last digits everywhere."""
     df = _frame(60)
     df["close"] = 94424.0 + np.arange(60) * 0.02
     got = vci.compute(df, "STDDEV", {"period": 2})["stddev"].to_numpy()
-    np.testing.assert_allclose(got[1:], 0.01, rtol=1e-5)
+    np.testing.assert_allclose(got[1:], 0.01, rtol=1e-9)
     z = vci.compute(df, "ZSCORE", {"period": 2})["zscore"].to_numpy()
-    np.testing.assert_allclose(z[1:], 1.0, rtol=1e-5)
+    np.testing.assert_allclose(z[1:], 1.0, rtol=1e-9)
+    # The candle that showed it: BTC closes 94424.26 then 94424.24.
+    btc = load_candles("btc_usdt_1h")
+    assert vci.compute(btc, "STDDEV", {"period": 2})["stddev"].iloc[242] == pytest.approx(0.01, rel=1e-9)
 
 
 @pytest.mark.parametrize("n", [3, 20])

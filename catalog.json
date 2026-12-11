@@ -2812,7 +2812,7 @@
           "stddev": "buildingBlocks.STDDEV.outputs.stddev"
         }
       },
-      "source": "The population standard deviation of the source over the period, by Welford's online algorithm (pandas rolling). Not TA-Lib's STDDEV: its running sums cancel at crypto prices, 5% off on a near-flat window of BTC near 94,000"
+      "source": "The population standard deviation of the source over the period, computed two-pass per window. Not TA-Lib's STDDEV: its running sums cancel at crypto prices, 5% off on a near-flat window of BTC near 94,000"
     },
     {
       "id": "ZSCORE",
