@@ -5,6 +5,7 @@ package existed (tools/legacy_snippets.json); its golden values hold it to
 that code's output.
 """
 
+import numpy as np
 import pandas as pd
 import talib.abstract as ta
 
@@ -144,6 +145,9 @@ def sar(df: pd.DataFrame, p: dict) -> pd.DataFrame:
         params=(period("period", 10, 1, 100), factor("multiplier", 3.0, 0.1, 10, decimals=1)),
         outputs=(Output("upper", "upper", pane="price"), Output("lower", "lower", pane="price")),
         source="ATR bands around the candle midpoint, without Supertrend's trailing logic or direction",
+        # Frozen (ADR-0135): strategies that use it keep these bands.
+        legacy=True,
+        replaced_by="SUPERTREND_TRAILING",
     )
 )
 def supertrend(df: pd.DataFrame, p: dict) -> pd.DataFrame:
@@ -155,6 +159,54 @@ def supertrend(df: pd.DataFrame, p: dict) -> pd.DataFrame:
 
 @block(
     Entry(
+        id="SUPERTREND_TRAILING",
+        order=ORDER["SUPERTREND_TRAILING"],
+        kind="indicator",
+        category="trend",
+        params=(period("period", 10, 1, 100), factor("multiplier", 3.0, 0.1, 10, decimals=1)),
+        outputs=(
+            Output("line", "", pane="price"),
+            Output("direction", "direction", range=(-1, 1), levels=(0,)),
+        ),
+        source=(
+            "Supertrend (Olivier Seban), as TradingView's ta.supertrend defines it: Wilder ATR bands "
+            "around (high + low) / 2 that move only toward price, and a direction (+1 up, -1 down) "
+            "that turns when close crosses the band it follows"
+        ),
+    )
+)
+def supertrend_trailing(df: pd.DataFrame, p: dict) -> pd.DataFrame:
+    atr = ta.ATR(df, timeperiod=p["period"]).to_numpy(dtype=float)
+    high, low, close = (df[c].to_numpy(dtype=float) for c in ("high", "low", "close"))
+    m = p["multiplier"]
+    n = len(df)
+    line = np.full(n, np.nan)
+    direction = np.full(n, np.nan)
+    upper = lower = np.nan
+    started = False
+    for i in range(n):
+        if np.isnan(atr[i]):
+            continue
+        hl2 = (high[i] + low[i]) / 2
+        basic_upper, basic_lower = hl2 + m * atr[i], hl2 - m * atr[i]
+        if not started:
+            # The first candle with an ATR starts down, following the upper band.
+            upper, lower, d, started = basic_upper, basic_lower, -1.0, True
+        else:
+            # A band moves only toward price, unless the last close broke it.
+            upper = basic_upper if basic_upper < upper or close[i - 1] > upper else upper
+            lower = basic_lower if basic_lower > lower or close[i - 1] < lower else lower
+            if direction[i - 1] == -1:
+                d = 1.0 if close[i] > upper else -1.0
+            else:
+                d = -1.0 if close[i] < lower else 1.0
+        direction[i] = d
+        line[i] = lower if d == 1 else upper
+    return pd.DataFrame({"line": line, "direction": direction}, index=df.index)
+
+
+@block(
+    Entry(
         id="PIVOT",
         order=ORDER["PIVOT"],
         kind="indicator",
@@ -162,6 +214,9 @@ def supertrend(df: pd.DataFrame, p: dict) -> pd.DataFrame:
         params=(),
         outputs=(Output("pivot", "", pane="price"), Output("r1", "r1", pane="price"), Output("s1", "s1", pane="price")),
         source="Floor-trader pivot of the previous candle",
+        # Frozen (ADR-0135): strategies that use it keep this pivot.
+        legacy=True,
+        replaced_by="PIVOT_SESSION",
     )
 )
 def pivot(df: pd.DataFrame, p: dict) -> pd.DataFrame:

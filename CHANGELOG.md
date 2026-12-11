@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.4.0
+
+Wave 0: the three original blocks that computed the wrong thing get corrections
+under new ids (VolatiCloud #5110). The originals are frozen as legacy: they
+compute exactly what they computed, their golden values are unchanged, and the
+catalog points each one at its correction (`replaced_by`).
+
+- `SUPERTREND_TRAILING` replaces `SUPERTREND`: Supertrend as TradingView's
+  `ta.supertrend` defines it. Wilder ATR bands around (high + low) / 2 that
+  move only toward price, a `line` that follows the lower band in an uptrend
+  and the upper band in a downtrend, and a `direction` (+1 up, -1 down).
+- `VWAP_SESSION` replaces `VWAP`: volume-weighted average of the typical price,
+  restarting each UTC day, week (Monday) or month (`anchor`).
+- `PIVOT_SESSION` replaces `PIVOT`: classic floor-trader pivot points (P,
+  R1-R3, S1-S3) of the previous complete UTC day, week or month (`anchor`).
+- A session the data starts inside is only partly known, so what it would
+  give (its VWAP, the next session's pivots) is missing, never wrong.
+- `tools/capture_block_goldens.py` freezes the golden values of a block
+  admitted after the package began; the capture-goldens job runs it too.
+
 ## 0.3.0
 
 - Hyperopt from the catalog (VolatiCloud #5103): a `source` parameter is an

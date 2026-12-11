@@ -62,9 +62,17 @@ PRICE_PANE = {
     ("SAR", "sar"),
     ("SUPERTREND", "upper"),
     ("SUPERTREND", "lower"),
+    ("SUPERTREND_TRAILING", "line"),
     ("PIVOT", "pivot"),
     ("PIVOT", "r1"),
     ("PIVOT", "s1"),
+    ("PIVOT_SESSION", "pivot"),
+    ("PIVOT_SESSION", "r1"),
+    ("PIVOT_SESSION", "s1"),
+    ("PIVOT_SESSION", "r2"),
+    ("PIVOT_SESSION", "s2"),
+    ("PIVOT_SESSION", "r3"),
+    ("PIVOT_SESSION", "s3"),
     ("BB", "upper"),
     ("BB", "middle"),
     ("BB", "lower"),
@@ -72,6 +80,7 @@ PRICE_PANE = {
     ("KC", "middle"),
     ("KC", "lower"),
     ("VWAP", "vwap"),
+    ("VWAP_SESSION", "vwap"),
 }
 
 # The conventional levels an output is read against.
@@ -90,9 +99,11 @@ LEVELS = {
     ("MOM", "mom"): [0],
     ("ROC", "roc"): [0],
     ("CMF", "cmf"): [0],
+    ("SUPERTREND_TRAILING", "direction"): [0],
 }
 
-# The order the builder's palette has always listed the original blocks in.
+# The order the builder's palette has always listed the original blocks in,
+# each wave 0 correction right after the legacy block it replaces.
 PALETTE = [
     "SMA",
     "EMA",
@@ -105,7 +116,9 @@ PALETTE = [
     "ICHIMOKU",
     "SAR",
     "SUPERTREND",
+    "SUPERTREND_TRAILING",
     "PIVOT",
+    "PIVOT_SESSION",
     "RSI",
     "STOCH",
     "STOCH_RSI",
@@ -119,6 +132,7 @@ PALETTE = [
     "OBV",
     "MFI",
     "VWAP",
+    "VWAP_SESSION",
     "CMF",
     "AD",
 ]

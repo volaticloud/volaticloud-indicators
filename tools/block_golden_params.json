@@ -1,0 +1,5 @@
+{
+  "SUPERTREND_TRAILING": [{}, {"period": 7, "multiplier": 2.0}, {"period": 1, "multiplier": 0.5}],
+  "VWAP_SESSION": [{}, {"anchor": "week"}, {"anchor": "month"}],
+  "PIVOT_SESSION": [{}, {"anchor": "week"}, {"anchor": "month"}]
+}
