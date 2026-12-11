@@ -19,5 +19,8 @@
   "STDDEV": [{}, {"period": 50, "source": "high"}, {"period": 2}],
   "ZSCORE": [{}, {"period": 50, "source": "low"}, {"period": 3}],
   "ADOSC": [{}, {"fast": 2, "slow": 20}],
-  "DIVERGENCE": [{}, {"oscillator": "MFI", "form": "hidden", "left": 3, "right": 3}, {"oscillator": "CCI", "osc_period": 20, "left": 2, "right": 4, "max_gap": 30}]
+  "DIVERGENCE": [{}, {"oscillator": "MFI", "form": "hidden", "left": 3, "right": 3}, {"oscillator": "CCI", "osc_period": 20, "left": 2, "right": 4, "max_gap": 30}],
+  "SWING": [{}, {"left": 2, "right": 3}],
+  "STRUCTURE": [{}, {"left": 3, "right": 2, "break_type": "bos"}, {"left": 3, "right": 2, "break_type": "choch"}],
+  "FVG": [{}, {"min_size": 0.25}]
 }

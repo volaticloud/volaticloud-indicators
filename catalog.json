@@ -4880,6 +4880,384 @@
         }
       },
       "source": "Regular and hidden divergence (Murphy 1999, ch. 10; Brown 1999) between consecutive confirmed swing lows or highs (Williams fractals of left and right candles) and TA-Lib's RSI, MFI, CCI, MOM, ROC, WILLR or CMO"
+    },
+    {
+      "id": "SWING",
+      "order": 410,
+      "kind": "market_event",
+      "category": "structure",
+      "params": [
+        {
+          "name": "left",
+          "type": "int",
+          "default": 5,
+          "min": 1,
+          "max": 50,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              2,
+              10
+            ],
+            "safe_max": [
+              1,
+              50
+            ]
+          }
+        },
+        {
+          "name": "right",
+          "type": "int",
+          "default": 5,
+          "min": 1,
+          "max": 50,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              2,
+              10
+            ],
+            "safe_max": [
+              1,
+              50
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own",
+          "role": "signal"
+        },
+        {
+          "key": "low",
+          "field": "low",
+          "range": null,
+          "levels": [],
+          "pane": "price",
+          "role": "level"
+        },
+        {
+          "key": "high",
+          "field": "high",
+          "range": null,
+          "levels": [],
+          "pane": "price",
+          "role": "level"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": {
+        "candles": 0,
+        "param": "right"
+      },
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "left"
+          ],
+          [
+            "right"
+          ]
+        ],
+        "scales": [
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ],
+        "candles": 0
+      },
+      "convergence": null,
+      "cumulative": false,
+      "i18n": {
+        "name": "buildingBlocks.SWING.name",
+        "description": "buildingBlocks.SWING.description",
+        "params": {
+          "left": "buildingBlocks.SWING.params.left",
+          "right": "buildingBlocks.SWING.params.right"
+        },
+        "outputs": {
+          "signal": "buildingBlocks.SWING.outputs.signal",
+          "low": "buildingBlocks.SWING.outputs.low",
+          "high": "buildingBlocks.SWING.outputs.high"
+        }
+      },
+      "source": "Swing low and swing high: a low strictly below the `left` lows before it and not above the `right` lows after it, and the mirror on highs (Williams fractals of any width), confirmed `right` candles later"
+    },
+    {
+      "id": "STRUCTURE",
+      "order": 420,
+      "kind": "market_event",
+      "category": "structure",
+      "params": [
+        {
+          "name": "left",
+          "type": "int",
+          "default": 5,
+          "min": 1,
+          "max": 50,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              2,
+              10
+            ],
+            "safe_max": [
+              1,
+              50
+            ]
+          }
+        },
+        {
+          "name": "right",
+          "type": "int",
+          "default": 5,
+          "min": 1,
+          "max": 50,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              2,
+              10
+            ],
+            "safe_max": [
+              1,
+              50
+            ]
+          }
+        },
+        {
+          "name": "break_type",
+          "type": "select",
+          "default": "any",
+          "options": [
+            "any",
+            "bos",
+            "choch"
+          ],
+          "optimisable": true,
+          "hyperopt": {
+            "choices": [
+              "any",
+              "bos",
+              "choch"
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own",
+          "role": "signal"
+        },
+        {
+          "key": "low",
+          "field": "low",
+          "range": null,
+          "levels": [],
+          "pane": "price",
+          "role": "level"
+        },
+        {
+          "key": "high",
+          "field": "high",
+          "range": null,
+          "levels": [],
+          "pane": "price",
+          "role": "level"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": {
+        "candles": 0,
+        "param": null
+      },
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "left"
+          ],
+          [
+            "right"
+          ]
+        ],
+        "scales": [
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ],
+        "candles": 0
+      },
+      "convergence": {
+        "stages": [
+          [
+            "left"
+          ],
+          [
+            "right"
+          ]
+        ],
+        "scales": [
+          [
+            4
+          ],
+          [
+            6
+          ]
+        ],
+        "candles": 20
+      },
+      "cumulative": false,
+      "i18n": {
+        "name": "buildingBlocks.STRUCTURE.name",
+        "description": "buildingBlocks.STRUCTURE.description",
+        "params": {
+          "left": "buildingBlocks.STRUCTURE.params.left",
+          "right": "buildingBlocks.STRUCTURE.params.right",
+          "break_type": "buildingBlocks.STRUCTURE.params.break_type"
+        },
+        "outputs": {
+          "signal": "buildingBlocks.STRUCTURE.outputs.signal",
+          "low": "buildingBlocks.STRUCTURE.outputs.low",
+          "high": "buildingBlocks.STRUCTURE.outputs.high"
+        }
+      },
+      "source": "Market structure: a close above the latest confirmed swing high (bullish) or below the latest confirmed swing low (bearish), each swing broken once; a break of structure (BOS) continues the last break's direction, a change of character (CHOCH) reverses it"
+    },
+    {
+      "id": "FVG",
+      "order": 430,
+      "kind": "market_event",
+      "category": "structure",
+      "params": [
+        {
+          "name": "min_size",
+          "type": "float",
+          "default": 0.0,
+          "min": 0.0,
+          "max": 5.0,
+          "step": 0.01,
+          "decimals": 2,
+          "optimisable": false
+        }
+      ],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own",
+          "role": "signal"
+        },
+        {
+          "key": "bull_top",
+          "field": "bull_top",
+          "range": null,
+          "levels": [],
+          "pane": "price",
+          "role": "level"
+        },
+        {
+          "key": "bull_bottom",
+          "field": "bull_bottom",
+          "range": null,
+          "levels": [],
+          "pane": "price",
+          "role": "level"
+        },
+        {
+          "key": "bear_top",
+          "field": "bear_top",
+          "range": null,
+          "levels": [],
+          "pane": "price",
+          "role": "level"
+        },
+        {
+          "key": "bear_bottom",
+          "field": "bear_bottom",
+          "range": null,
+          "levels": [],
+          "pane": "price",
+          "role": "level"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": {
+        "candles": 1,
+        "param": null
+      },
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "scales": [],
+        "candles": 2
+      },
+      "convergence": null,
+      "cumulative": false,
+      "i18n": {
+        "name": "buildingBlocks.FVG.name",
+        "description": "buildingBlocks.FVG.description",
+        "params": {
+          "min_size": "buildingBlocks.FVG.params.min_size"
+        },
+        "outputs": {
+          "signal": "buildingBlocks.FVG.outputs.signal",
+          "bull_top": "buildingBlocks.FVG.outputs.bull_top",
+          "bull_bottom": "buildingBlocks.FVG.outputs.bull_bottom",
+          "bear_top": "buildingBlocks.FVG.outputs.bear_top",
+          "bear_bottom": "buildingBlocks.FVG.outputs.bear_bottom"
+        }
+      },
+      "source": "Fair-value gap (ICT): candles 1-3 where candle 3's low is above candle 1's high (bullish, the gap from that high to that low) or candle 3's high is below candle 1's low (bearish), the gap at least min_size % of candle 2's close; confirmed on candle 3"
     }
   ]
 }

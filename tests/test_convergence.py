@@ -137,7 +137,9 @@ def test_a_block_converges_within_its_declared_convergence(block_id):
 # DIVERGENCE compares a swing with the one before it, up to max_gap candles
 # back: the history must hold that one, though in market data it is usually
 # much closer.
-FIXED_WORST_CASE = {"SAR", "SUPERTREND_TRAILING", "DIVERGENCE"}
+# STRUCTURE carries the latest unbroken swing and the last break's direction:
+# how soon they settle depends on how often the market swings.
+FIXED_WORST_CASE = {"SAR", "SUPERTREND_TRAILING", "DIVERGENCE", "STRUCTURE"}
 # A floor a declaration carries for histories these frames do not have: ADX at
 # a short period reads DX at 0 or 100 for long runs on a very calm history (191
 # candles measured at period 2 on the review's 0.05% walk). Tightness is judged

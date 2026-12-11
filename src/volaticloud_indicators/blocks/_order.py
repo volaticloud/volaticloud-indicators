@@ -59,4 +59,7 @@ ORDER = {
     "CDL_DOJI": 350,
     # Market events (wave 2, #5115-#5118 in the monorepo).
     "DIVERGENCE": 400,
+    "SWING": 410,
+    "STRUCTURE": 420,
+    "FVG": 430,
 }
