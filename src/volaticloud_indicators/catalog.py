@@ -55,6 +55,7 @@ def _entry(e: registry.Entry) -> dict:
         "legacy": e.legacy,
         "replaced_by": e.replaced_by,
         "confirmation_delay": e.confirmation_delay,
+        "directions": list(e.directions),
         "warmup": {"sessions": e.warmup.sessions, "param": e.warmup.param} if e.warmup else None,
         "i18n": e.i18n(),
         "source": e.source,
