@@ -113,6 +113,11 @@ LEVELS = {
     ("AROON", "down"): [30, 70],
     ("AROON", "oscillator"): [0],
     ("LINREG", "slope"): [0],
+    ("ULTOSC", "ultosc"): [30, 70],
+    ("PPO", "ppo"): [0],
+    ("PPO", "histogram"): [0],
+    ("CMO", "cmo"): [-50, 50],
+    ("TRIX", "trix"): [0],
 }
 
 # The order the builder's palette has always listed the original blocks in,
@@ -143,6 +148,10 @@ PALETTE = [
     "WILLR",
     "MOM",
     "ROC",
+    "ULTOSC",
+    "PPO",
+    "CMO",
+    "TRIX",
     "ATR",
     "BB",
     "KC",
