@@ -27,6 +27,62 @@ PATTERNS = {
     "CDL_MORNING_STAR": ("CDLMORNINGSTAR", ("bullish",)),
     "CDL_EVENING_STAR": ("CDLEVENINGSTAR", ("bearish",)),
     "CDL_DOJI": ("CDLDOJI", ()),
+    # Wave 1d (#5114): the rest of TA-Lib's candle patterns.
+    "CDL_TWO_CROWS": ("CDL2CROWS", ("bearish",)),
+    "CDL_THREE_BLACK_CROWS": ("CDL3BLACKCROWS", ("bearish",)),
+    "CDL_THREE_INSIDE": ("CDL3INSIDE", ("bullish", "bearish")),
+    "CDL_THREE_LINE_STRIKE": ("CDL3LINESTRIKE", ("bullish", "bearish")),
+    "CDL_THREE_OUTSIDE": ("CDL3OUTSIDE", ("bullish", "bearish")),
+    "CDL_THREE_STARS_IN_SOUTH": ("CDL3STARSINSOUTH", ("bullish",)),
+    "CDL_THREE_WHITE_SOLDIERS": ("CDL3WHITESOLDIERS", ("bullish",)),
+    "CDL_ABANDONED_BABY": ("CDLABANDONEDBABY", ("bullish", "bearish")),
+    "CDL_ADVANCE_BLOCK": ("CDLADVANCEBLOCK", ("bearish",)),
+    "CDL_BELT_HOLD": ("CDLBELTHOLD", ("bullish", "bearish")),
+    "CDL_BREAKAWAY": ("CDLBREAKAWAY", ("bullish", "bearish")),
+    "CDL_CLOSING_MARUBOZU": ("CDLCLOSINGMARUBOZU", ("bullish", "bearish")),
+    "CDL_CONCEALING_BABY_SWALLOW": ("CDLCONCEALBABYSWALL", ("bullish",)),
+    "CDL_COUNTERATTACK": ("CDLCOUNTERATTACK", ("bullish", "bearish")),
+    "CDL_DARK_CLOUD_COVER": ("CDLDARKCLOUDCOVER", ("bearish",)),
+    "CDL_DOJI_STAR": ("CDLDOJISTAR", ("bullish", "bearish")),
+    "CDL_DRAGONFLY_DOJI": ("CDLDRAGONFLYDOJI", ()),
+    "CDL_EVENING_DOJI_STAR": ("CDLEVENINGDOJISTAR", ("bearish",)),
+    "CDL_GAP_SIDE_BY_SIDE_WHITE": ("CDLGAPSIDESIDEWHITE", ("bullish", "bearish")),
+    "CDL_GRAVESTONE_DOJI": ("CDLGRAVESTONEDOJI", ()),
+    "CDL_HANGING_MAN": ("CDLHANGINGMAN", ("bearish",)),
+    "CDL_HARAMI": ("CDLHARAMI", ("bullish", "bearish")),
+    "CDL_HARAMI_CROSS": ("CDLHARAMICROSS", ("bullish", "bearish")),
+    "CDL_HIGH_WAVE": ("CDLHIGHWAVE", ("bullish", "bearish")),
+    "CDL_HIKKAKE": ("CDLHIKKAKE", ("bullish", "bearish")),
+    "CDL_HIKKAKE_MODIFIED": ("CDLHIKKAKEMOD", ("bullish", "bearish")),
+    "CDL_HOMING_PIGEON": ("CDLHOMINGPIGEON", ("bullish",)),
+    "CDL_IDENTICAL_THREE_CROWS": ("CDLIDENTICAL3CROWS", ("bearish",)),
+    "CDL_IN_NECK": ("CDLINNECK", ("bearish",)),
+    "CDL_INVERTED_HAMMER": ("CDLINVERTEDHAMMER", ("bullish",)),
+    "CDL_KICKING": ("CDLKICKING", ("bullish", "bearish")),
+    "CDL_KICKING_BY_LENGTH": ("CDLKICKINGBYLENGTH", ("bullish", "bearish")),
+    "CDL_LADDER_BOTTOM": ("CDLLADDERBOTTOM", ("bullish",)),
+    "CDL_LONG_LEGGED_DOJI": ("CDLLONGLEGGEDDOJI", ()),
+    "CDL_LONG_LINE": ("CDLLONGLINE", ("bullish", "bearish")),
+    "CDL_MARUBOZU": ("CDLMARUBOZU", ("bullish", "bearish")),
+    "CDL_MATCHING_LOW": ("CDLMATCHINGLOW", ("bullish",)),
+    "CDL_MAT_HOLD": ("CDLMATHOLD", ("bullish",)),
+    "CDL_MORNING_DOJI_STAR": ("CDLMORNINGDOJISTAR", ("bullish",)),
+    "CDL_ON_NECK": ("CDLONNECK", ("bearish",)),
+    "CDL_PIERCING": ("CDLPIERCING", ("bullish",)),
+    "CDL_RICKSHAW_MAN": ("CDLRICKSHAWMAN", ()),
+    "CDL_RISING_FALLING_THREE_METHODS": ("CDLRISEFALL3METHODS", ("bullish", "bearish")),
+    "CDL_SEPARATING_LINES": ("CDLSEPARATINGLINES", ("bullish", "bearish")),
+    "CDL_SHORT_LINE": ("CDLSHORTLINE", ("bullish", "bearish")),
+    "CDL_SPINNING_TOP": ("CDLSPINNINGTOP", ("bullish", "bearish")),
+    "CDL_STALLED_PATTERN": ("CDLSTALLEDPATTERN", ("bearish",)),
+    "CDL_STICK_SANDWICH": ("CDLSTICKSANDWICH", ("bullish",)),
+    "CDL_TAKURI": ("CDLTAKURI", ("bullish",)),
+    "CDL_TASUKI_GAP": ("CDLTASUKIGAP", ("bullish", "bearish")),
+    "CDL_THRUSTING": ("CDLTHRUSTING", ("bearish",)),
+    "CDL_TRISTAR": ("CDLTRISTAR", ("bullish", "bearish")),
+    "CDL_UNIQUE_THREE_RIVER": ("CDLUNIQUE3RIVER", ("bullish",)),
+    "CDL_UPSIDE_GAP_TWO_CROWS": ("CDLUPSIDEGAP2CROWS", ("bearish",)),
+    "CDL_GAP_THREE_METHODS": ("CDLXSIDEGAP3METHODS", ("bullish", "bearish")),
 }
 
 
@@ -168,3 +224,39 @@ def test_a_pattern_declares_ta_libs_own_lookback(block_id):
     host loads before reading the pattern (VolatiCloud #5104 review)."""
     function, _ = PATTERNS[block_id]
     assert _entries()[block_id]["lookback"] == {"stages": [], "candles": talib.abstract.Function(function).lookback}
+
+
+def test_every_ta_lib_candle_pattern_is_one_pattern_block():
+    """Wave 1d (VolatiCloud #5114): all of TA-Lib's candle patterns, each one
+    Pattern block, none twice."""
+    functions = sorted(f for f in talib.get_functions() if f.startswith("CDL"))
+    assert len(functions) == 61
+    assert sorted(fn for fn, _ in PATTERNS.values()) == functions
+    patterns = [b for b in json.loads(vci.export_catalog())["blocks"] if b["kind"] == "pattern"]
+    assert sorted(b["id"] for b in patterns) == sorted(PATTERNS)
+
+
+def test_a_pattern_cites_its_ta_lib_function_and_any_penetration():
+    entries = _entries()
+    for block_id, (function, _) in PATTERNS.items():
+        assert entries[block_id]["source"].startswith(f"TA-Lib {function}"), block_id
+    for block_id, pen in [
+        ("CDL_ABANDONED_BABY", "0.3"),
+        ("CDL_DARK_CLOUD_COVER", "0.5"),
+        ("CDL_EVENING_DOJI_STAR", "0.3"),
+        ("CDL_MAT_HOLD", "0.5"),
+        ("CDL_MORNING_DOJI_STAR", "0.3"),
+    ]:
+        assert f"penetration {pen}" in entries[block_id]["source"], block_id
+
+
+def test_a_confirmed_hikkake_reads_as_its_direction():
+    """TA-Lib marks a hikkake +-100 where it forms and +-200 on the candle that
+    confirms it; both read as their direction, on the candle TA-Lib marks."""
+    from tests_hikkake import hikkake_frame
+
+    df = hikkake_frame()
+    raw = talib.CDLHIKKAKE(df["open"], df["high"], df["low"], df["close"]).to_numpy()
+    assert set(np.abs(raw[raw != 0])) == {100.0, 200.0}, "fixture: a hikkake forms and is confirmed"
+    got = vci.compute(df, "CDL_HIKKAKE", {})["signal"].to_numpy()
+    np.testing.assert_array_equal(got, np.sign(raw))

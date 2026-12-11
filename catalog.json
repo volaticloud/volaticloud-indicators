@@ -3756,6 +3756,2224 @@
         }
       },
       "source": "TA-Lib CDLDOJI (Nison)"
+    },
+    {
+      "id": "CDL_TWO_CROWS",
+      "order": 360,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 12
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_TWO_CROWS.name",
+        "description": "buildingBlocks.CDL_TWO_CROWS.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_TWO_CROWS.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDL2CROWS"
+    },
+    {
+      "id": "CDL_THREE_BLACK_CROWS",
+      "order": 365,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 13
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_THREE_BLACK_CROWS.name",
+        "description": "buildingBlocks.CDL_THREE_BLACK_CROWS.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_THREE_BLACK_CROWS.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDL3BLACKCROWS"
+    },
+    {
+      "id": "CDL_THREE_INSIDE",
+      "order": 370,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 12
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_THREE_INSIDE.name",
+        "description": "buildingBlocks.CDL_THREE_INSIDE.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_THREE_INSIDE.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDL3INSIDE"
+    },
+    {
+      "id": "CDL_THREE_LINE_STRIKE",
+      "order": 375,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 8
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_THREE_LINE_STRIKE.name",
+        "description": "buildingBlocks.CDL_THREE_LINE_STRIKE.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_THREE_LINE_STRIKE.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDL3LINESTRIKE"
+    },
+    {
+      "id": "CDL_THREE_OUTSIDE",
+      "order": 380,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 3
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_THREE_OUTSIDE.name",
+        "description": "buildingBlocks.CDL_THREE_OUTSIDE.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_THREE_OUTSIDE.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDL3OUTSIDE"
+    },
+    {
+      "id": "CDL_THREE_STARS_IN_SOUTH",
+      "order": 385,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 12
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_THREE_STARS_IN_SOUTH.name",
+        "description": "buildingBlocks.CDL_THREE_STARS_IN_SOUTH.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_THREE_STARS_IN_SOUTH.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDL3STARSINSOUTH"
+    },
+    {
+      "id": "CDL_THREE_WHITE_SOLDIERS",
+      "order": 390,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 12
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_THREE_WHITE_SOLDIERS.name",
+        "description": "buildingBlocks.CDL_THREE_WHITE_SOLDIERS.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_THREE_WHITE_SOLDIERS.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDL3WHITESOLDIERS"
+    },
+    {
+      "id": "CDL_ABANDONED_BABY",
+      "order": 395,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 12
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_ABANDONED_BABY.name",
+        "description": "buildingBlocks.CDL_ABANDONED_BABY.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_ABANDONED_BABY.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLABANDONEDBABY, penetration 0.3"
+    },
+    {
+      "id": "CDL_ADVANCE_BLOCK",
+      "order": 400,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 12
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_ADVANCE_BLOCK.name",
+        "description": "buildingBlocks.CDL_ADVANCE_BLOCK.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_ADVANCE_BLOCK.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLADVANCEBLOCK"
+    },
+    {
+      "id": "CDL_BELT_HOLD",
+      "order": 405,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 10
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_BELT_HOLD.name",
+        "description": "buildingBlocks.CDL_BELT_HOLD.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_BELT_HOLD.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLBELTHOLD"
+    },
+    {
+      "id": "CDL_BREAKAWAY",
+      "order": 410,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 14
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_BREAKAWAY.name",
+        "description": "buildingBlocks.CDL_BREAKAWAY.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_BREAKAWAY.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLBREAKAWAY"
+    },
+    {
+      "id": "CDL_CLOSING_MARUBOZU",
+      "order": 415,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 10
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_CLOSING_MARUBOZU.name",
+        "description": "buildingBlocks.CDL_CLOSING_MARUBOZU.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_CLOSING_MARUBOZU.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLCLOSINGMARUBOZU"
+    },
+    {
+      "id": "CDL_CONCEALING_BABY_SWALLOW",
+      "order": 420,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 13
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_CONCEALING_BABY_SWALLOW.name",
+        "description": "buildingBlocks.CDL_CONCEALING_BABY_SWALLOW.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_CONCEALING_BABY_SWALLOW.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLCONCEALBABYSWALL"
+    },
+    {
+      "id": "CDL_COUNTERATTACK",
+      "order": 425,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 11
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_COUNTERATTACK.name",
+        "description": "buildingBlocks.CDL_COUNTERATTACK.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_COUNTERATTACK.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLCOUNTERATTACK"
+    },
+    {
+      "id": "CDL_DARK_CLOUD_COVER",
+      "order": 430,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 11
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_DARK_CLOUD_COVER.name",
+        "description": "buildingBlocks.CDL_DARK_CLOUD_COVER.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_DARK_CLOUD_COVER.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLDARKCLOUDCOVER, penetration 0.5"
+    },
+    {
+      "id": "CDL_DOJI_STAR",
+      "order": 435,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 11
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_DOJI_STAR.name",
+        "description": "buildingBlocks.CDL_DOJI_STAR.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_DOJI_STAR.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLDOJISTAR"
+    },
+    {
+      "id": "CDL_DRAGONFLY_DOJI",
+      "order": 440,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 10
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_DRAGONFLY_DOJI.name",
+        "description": "buildingBlocks.CDL_DRAGONFLY_DOJI.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_DRAGONFLY_DOJI.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLDRAGONFLYDOJI"
+    },
+    {
+      "id": "CDL_EVENING_DOJI_STAR",
+      "order": 445,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 12
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_EVENING_DOJI_STAR.name",
+        "description": "buildingBlocks.CDL_EVENING_DOJI_STAR.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_EVENING_DOJI_STAR.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLEVENINGDOJISTAR, penetration 0.3"
+    },
+    {
+      "id": "CDL_GAP_SIDE_BY_SIDE_WHITE",
+      "order": 450,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 7
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_GAP_SIDE_BY_SIDE_WHITE.name",
+        "description": "buildingBlocks.CDL_GAP_SIDE_BY_SIDE_WHITE.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_GAP_SIDE_BY_SIDE_WHITE.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLGAPSIDESIDEWHITE"
+    },
+    {
+      "id": "CDL_GRAVESTONE_DOJI",
+      "order": 455,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 10
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_GRAVESTONE_DOJI.name",
+        "description": "buildingBlocks.CDL_GRAVESTONE_DOJI.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_GRAVESTONE_DOJI.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLGRAVESTONEDOJI"
+    },
+    {
+      "id": "CDL_HANGING_MAN",
+      "order": 460,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 11
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_HANGING_MAN.name",
+        "description": "buildingBlocks.CDL_HANGING_MAN.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_HANGING_MAN.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLHANGINGMAN"
+    },
+    {
+      "id": "CDL_HARAMI",
+      "order": 465,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 11
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_HARAMI.name",
+        "description": "buildingBlocks.CDL_HARAMI.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_HARAMI.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLHARAMI"
+    },
+    {
+      "id": "CDL_HARAMI_CROSS",
+      "order": 470,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 11
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_HARAMI_CROSS.name",
+        "description": "buildingBlocks.CDL_HARAMI_CROSS.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_HARAMI_CROSS.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLHARAMICROSS"
+    },
+    {
+      "id": "CDL_HIGH_WAVE",
+      "order": 475,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 10
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_HIGH_WAVE.name",
+        "description": "buildingBlocks.CDL_HIGH_WAVE.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_HIGH_WAVE.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLHIGHWAVE"
+    },
+    {
+      "id": "CDL_HIKKAKE",
+      "order": 480,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 5
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_HIKKAKE.name",
+        "description": "buildingBlocks.CDL_HIKKAKE.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_HIKKAKE.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLHIKKAKE"
+    },
+    {
+      "id": "CDL_HIKKAKE_MODIFIED",
+      "order": 485,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 10
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_HIKKAKE_MODIFIED.name",
+        "description": "buildingBlocks.CDL_HIKKAKE_MODIFIED.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_HIKKAKE_MODIFIED.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLHIKKAKEMOD"
+    },
+    {
+      "id": "CDL_HOMING_PIGEON",
+      "order": 490,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 11
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_HOMING_PIGEON.name",
+        "description": "buildingBlocks.CDL_HOMING_PIGEON.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_HOMING_PIGEON.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLHOMINGPIGEON"
+    },
+    {
+      "id": "CDL_IDENTICAL_THREE_CROWS",
+      "order": 495,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 12
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_IDENTICAL_THREE_CROWS.name",
+        "description": "buildingBlocks.CDL_IDENTICAL_THREE_CROWS.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_IDENTICAL_THREE_CROWS.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLIDENTICAL3CROWS"
+    },
+    {
+      "id": "CDL_IN_NECK",
+      "order": 500,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 11
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_IN_NECK.name",
+        "description": "buildingBlocks.CDL_IN_NECK.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_IN_NECK.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLINNECK"
+    },
+    {
+      "id": "CDL_INVERTED_HAMMER",
+      "order": 505,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 11
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_INVERTED_HAMMER.name",
+        "description": "buildingBlocks.CDL_INVERTED_HAMMER.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_INVERTED_HAMMER.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLINVERTEDHAMMER"
+    },
+    {
+      "id": "CDL_KICKING",
+      "order": 510,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 11
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_KICKING.name",
+        "description": "buildingBlocks.CDL_KICKING.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_KICKING.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLKICKING"
+    },
+    {
+      "id": "CDL_KICKING_BY_LENGTH",
+      "order": 515,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 11
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_KICKING_BY_LENGTH.name",
+        "description": "buildingBlocks.CDL_KICKING_BY_LENGTH.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_KICKING_BY_LENGTH.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLKICKINGBYLENGTH"
+    },
+    {
+      "id": "CDL_LADDER_BOTTOM",
+      "order": 520,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 14
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_LADDER_BOTTOM.name",
+        "description": "buildingBlocks.CDL_LADDER_BOTTOM.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_LADDER_BOTTOM.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLLADDERBOTTOM"
+    },
+    {
+      "id": "CDL_LONG_LEGGED_DOJI",
+      "order": 525,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 10
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_LONG_LEGGED_DOJI.name",
+        "description": "buildingBlocks.CDL_LONG_LEGGED_DOJI.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_LONG_LEGGED_DOJI.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLLONGLEGGEDDOJI"
+    },
+    {
+      "id": "CDL_LONG_LINE",
+      "order": 530,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 10
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_LONG_LINE.name",
+        "description": "buildingBlocks.CDL_LONG_LINE.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_LONG_LINE.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLLONGLINE"
+    },
+    {
+      "id": "CDL_MARUBOZU",
+      "order": 535,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 10
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_MARUBOZU.name",
+        "description": "buildingBlocks.CDL_MARUBOZU.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_MARUBOZU.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLMARUBOZU"
+    },
+    {
+      "id": "CDL_MATCHING_LOW",
+      "order": 540,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 6
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_MATCHING_LOW.name",
+        "description": "buildingBlocks.CDL_MATCHING_LOW.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_MATCHING_LOW.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLMATCHINGLOW"
+    },
+    {
+      "id": "CDL_MAT_HOLD",
+      "order": 545,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 14
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_MAT_HOLD.name",
+        "description": "buildingBlocks.CDL_MAT_HOLD.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_MAT_HOLD.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLMATHOLD, penetration 0.5"
+    },
+    {
+      "id": "CDL_MORNING_DOJI_STAR",
+      "order": 550,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 12
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_MORNING_DOJI_STAR.name",
+        "description": "buildingBlocks.CDL_MORNING_DOJI_STAR.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_MORNING_DOJI_STAR.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLMORNINGDOJISTAR, penetration 0.3"
+    },
+    {
+      "id": "CDL_ON_NECK",
+      "order": 555,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 11
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_ON_NECK.name",
+        "description": "buildingBlocks.CDL_ON_NECK.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_ON_NECK.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLONNECK"
+    },
+    {
+      "id": "CDL_PIERCING",
+      "order": 560,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 11
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_PIERCING.name",
+        "description": "buildingBlocks.CDL_PIERCING.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_PIERCING.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLPIERCING"
+    },
+    {
+      "id": "CDL_RICKSHAW_MAN",
+      "order": 565,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 10
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_RICKSHAW_MAN.name",
+        "description": "buildingBlocks.CDL_RICKSHAW_MAN.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_RICKSHAW_MAN.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLRICKSHAWMAN"
+    },
+    {
+      "id": "CDL_RISING_FALLING_THREE_METHODS",
+      "order": 570,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 14
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_RISING_FALLING_THREE_METHODS.name",
+        "description": "buildingBlocks.CDL_RISING_FALLING_THREE_METHODS.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_RISING_FALLING_THREE_METHODS.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLRISEFALL3METHODS"
+    },
+    {
+      "id": "CDL_SEPARATING_LINES",
+      "order": 575,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 11
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_SEPARATING_LINES.name",
+        "description": "buildingBlocks.CDL_SEPARATING_LINES.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_SEPARATING_LINES.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLSEPARATINGLINES"
+    },
+    {
+      "id": "CDL_SHORT_LINE",
+      "order": 580,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 10
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_SHORT_LINE.name",
+        "description": "buildingBlocks.CDL_SHORT_LINE.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_SHORT_LINE.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLSHORTLINE"
+    },
+    {
+      "id": "CDL_SPINNING_TOP",
+      "order": 585,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 10
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_SPINNING_TOP.name",
+        "description": "buildingBlocks.CDL_SPINNING_TOP.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_SPINNING_TOP.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLSPINNINGTOP"
+    },
+    {
+      "id": "CDL_STALLED_PATTERN",
+      "order": 590,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 12
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_STALLED_PATTERN.name",
+        "description": "buildingBlocks.CDL_STALLED_PATTERN.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_STALLED_PATTERN.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLSTALLEDPATTERN"
+    },
+    {
+      "id": "CDL_STICK_SANDWICH",
+      "order": 595,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 7
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_STICK_SANDWICH.name",
+        "description": "buildingBlocks.CDL_STICK_SANDWICH.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_STICK_SANDWICH.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLSTICKSANDWICH"
+    },
+    {
+      "id": "CDL_TAKURI",
+      "order": 600,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 10
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_TAKURI.name",
+        "description": "buildingBlocks.CDL_TAKURI.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_TAKURI.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLTAKURI"
+    },
+    {
+      "id": "CDL_TASUKI_GAP",
+      "order": 605,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 7
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_TASUKI_GAP.name",
+        "description": "buildingBlocks.CDL_TASUKI_GAP.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_TASUKI_GAP.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLTASUKIGAP"
+    },
+    {
+      "id": "CDL_THRUSTING",
+      "order": 610,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 11
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_THRUSTING.name",
+        "description": "buildingBlocks.CDL_THRUSTING.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_THRUSTING.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLTHRUSTING"
+    },
+    {
+      "id": "CDL_TRISTAR",
+      "order": 615,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 12
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_TRISTAR.name",
+        "description": "buildingBlocks.CDL_TRISTAR.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_TRISTAR.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLTRISTAR"
+    },
+    {
+      "id": "CDL_UNIQUE_THREE_RIVER",
+      "order": 620,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 12
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_UNIQUE_THREE_RIVER.name",
+        "description": "buildingBlocks.CDL_UNIQUE_THREE_RIVER.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_UNIQUE_THREE_RIVER.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLUNIQUE3RIVER"
+    },
+    {
+      "id": "CDL_UPSIDE_GAP_TWO_CROWS",
+      "order": 625,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 12
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_UPSIDE_GAP_TWO_CROWS.name",
+        "description": "buildingBlocks.CDL_UPSIDE_GAP_TWO_CROWS.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_UPSIDE_GAP_TWO_CROWS.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLUPSIDEGAP2CROWS"
+    },
+    {
+      "id": "CDL_GAP_THREE_METHODS",
+      "order": 630,
+      "kind": "pattern",
+      "category": "patterns",
+      "params": [],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "candles": 2
+      },
+      "i18n": {
+        "name": "buildingBlocks.CDL_GAP_THREE_METHODS.name",
+        "description": "buildingBlocks.CDL_GAP_THREE_METHODS.description",
+        "params": {},
+        "outputs": {
+          "signal": "buildingBlocks.CDL_GAP_THREE_METHODS.outputs.signal"
+        }
+      },
+      "source": "TA-Lib CDLXSIDEGAP3METHODS"
     }
   ]
 }
