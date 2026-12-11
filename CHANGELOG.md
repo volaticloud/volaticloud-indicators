@@ -41,9 +41,9 @@ Wave 1c: volatility and volume blocks (VolatiCloud #5113).
 Wave 1b: momentum and oscillator blocks (VolatiCloud #5112).
 
 - `ULTOSC`: Larry Williams' Ultimate Oscillator, its three windows each a
-  parameter.
+  parameter, from 2 (at 1 TA-Lib's first value depends on the machine).
 - `PPO`: the percentage price oscillator over exponential averages, with an
-  EMA signal line and the histogram, as TradingView draws it.
+  EMA signal line and the histogram, as StockCharts defines it (Appel).
 - `CMO`: the Chande Momentum Oscillator from its published formula, gains and
   losses summed over the period; 0 where price did not move. TA-Lib's CMO is
   not used: it smooths as RSI does and equals 2 * RSI - 100, up to 45 points
