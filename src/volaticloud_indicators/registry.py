@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Literal
 
 import pandas as pd
@@ -18,6 +18,12 @@ import pandas as pd
 Kind = Literal["indicator", "pattern", "market_event"]
 ParamType = Literal["int", "float", "select"]
 Pane = Literal["price", "own"]
+# What a reader does with an output (catalog schema 4). A signal is detected
+# (+1 bullish, -1 bearish, 0 otherwise); a level holds the price of the latest
+# event that set it; a line is a series compared as a number. A reader selects
+# outputs by role, never by key.
+Role = Literal["signal", "level", "line"]
+ROLES = ("signal", "level", "line")
 Direction = Literal["bullish", "bearish"]
 DIRECTIONS = ("bullish", "bearish")
 # The value a signal reads where a form of that direction fires.
@@ -83,6 +89,12 @@ class Output:
     values it is read against (RSI's 30 and 70, ADX's 25, MACD's zero line).
     pane says where a chart draws it: "price" over the candles, because it is
     on the price scale, or "own", a pane of its own.
+
+    role is what a reader does with it (Role). Left unset, the block's kind
+    gives it: a detectable block's signal output is its signal, a Market
+    event's other outputs are levels, and every other output is a line. A
+    Market event declares role="line" for an output that is a series rather
+    than a held level.
     """
 
     key: str
@@ -90,6 +102,7 @@ class Output:
     range: tuple[float, float] | None = None
     levels: tuple[float, ...] = ()
     pane: Pane = "own"
+    role: Role | None = None
 
 
 @dataclass(frozen=True)
@@ -212,6 +225,7 @@ class Entry:
     source: str = ""
 
     def __post_init__(self):
+        object.__setattr__(self, "outputs", tuple(self._with_role(o) for o in self.outputs))
         self._check_kind()
         if self.legacy and not self.replaced_by:
             raise ValueError(f"legacy block {self.id} must name its replacement (replaced_by)")
@@ -282,6 +296,13 @@ class Entry:
         need = self.lookback.need(params) if self.lookback else 0
         return max(need, self.convergence.need(params)) if self.convergence else need
 
+    def _with_role(self, o: Output) -> Output:
+        if o.role is not None:
+            return o
+        if self.kind != "indicator" and o.key == SIGNAL:
+            return replace(o, role="signal")
+        return replace(o, role="level" if self.kind == "market_event" else "line")
+
     def _check_kind(self):
         """Each kind's contract: what a condition may do with the block depends
         on it (a Pattern is detected, never compared as a number)."""
@@ -293,6 +314,11 @@ class Entry:
         fields = [o.field for o in self.outputs]
         if len(set(fields)) != len(fields):
             raise ValueError(f"block {self.id}: two outputs share a field (the column a strategy writes)")
+        roles = [o.role for o in self.outputs]
+        if not set(roles) <= set(ROLES):
+            raise ValueError(f"block {self.id}: an output's role must be one of {ROLES}")
+        if self.kind == "indicator" and set(roles) - {"line"}:
+            raise ValueError(f"indicator {self.id}: every output is a line")
         if self.kind == "indicator":
             if self.directions:
                 raise ValueError(f"indicator {self.id} cannot have directions")
@@ -310,6 +336,11 @@ class Entry:
             self._check_confirmation_delay()
             if SIGNAL not in keys:
                 raise ValueError(f"market event {self.id} must have a {SIGNAL} output")
+        # Schema 4 carries one signal per block, keyed signal, firing both ways:
+        # a later minor version may add a second, which readers that select by
+        # role already take.
+        if [o.key for o in self.outputs if o.role == "signal"] != [SIGNAL]:
+            raise ValueError(f"block {self.id}: one signal output, keyed {SIGNAL}, has the signal role")
         signal = next(o for o in self.outputs if o.key == SIGNAL)
         if signal.range != (-1, 1) or signal.levels or signal.field != "":
             raise ValueError(f"block {self.id}: {SIGNAL} must be the bare output with range (-1, 1) and no levels")
@@ -331,7 +362,7 @@ class Entry:
         kinds."""
         if self.kind != "market_event":
             return ()
-        return tuple(o for o in self.outputs if o.key != SIGNAL)
+        return tuple(o for o in self.outputs if o.role == "level")
 
     def i18n(self) -> dict:
         base = f"buildingBlocks.{self.id}"

@@ -232,3 +232,56 @@ def test_a_level_cleared_on_an_event_candle_is_refused():
 
     violations = find_event_violations(_block(clears_on_second_event), _frame(), {})
     assert any("cleared" in v for v in violations)
+
+
+# Output roles (#9 review): what a reader does with an output is its role, not
+# its key, so zones, event-anchored lines and a second signal can come later
+# without a new schema.
+
+
+def test_every_output_has_a_role_by_its_kind():
+    for b in json.loads(vci.export_catalog())["blocks"]:
+        roles = [o["role"] for o in b["outputs"]]
+        if b["kind"] == "indicator":
+            # MACD's and PPO's outputs keyed signal are lines: their key is
+            # grandfathered, their role is not a detection.
+            assert set(roles) == {"line"}, b["id"]
+        elif b["kind"] == "pattern":
+            assert roles == ["signal"], b["id"]
+        else:
+            assert roles.count("signal") == 1, b["id"]
+            assert set(roles) <= {"signal", "level", "line"}, b["id"]
+
+
+def test_a_market_events_outputs_other_than_its_signal_are_levels_unless_declared():
+    e = _event()
+    assert [o.role for o in e.outputs] == ["signal", "level"]
+    assert [o.key for o in e.levels()] == ["price"]
+    line = _event(outputs=(_signal(), Output(key="price", field="price", pane="price", role="line")))
+    assert [o.role for o in line.outputs] == ["signal", "line"]
+    assert line.levels() == ()
+
+
+@pytest.mark.parametrize(
+    "kwargs, error",
+    [
+        ({"outputs": (_signal(), Output(key="price", field="price", role="signal"))}, "one signal"),
+        ({"outputs": (Output(key="signal", field="", range=(-1, 1), role="level"),)}, "signal"),
+        ({"outputs": (_signal(), Output(key="price", field="price", role="zone"))}, "role"),
+    ],
+)
+def test_roles_are_checked(kwargs, error):
+    with pytest.raises(ValueError, match=error):
+        _event(**kwargs)
+
+
+def test_an_indicator_declares_only_lines():
+    with pytest.raises(ValueError, match="line"):
+        Entry(
+            id="X",
+            kind="indicator",
+            category="trend",
+            params=(),
+            outputs=(Output(key="x", field="", role="level"),),
+            lookback=Lookback(),
+        )

@@ -55,7 +55,8 @@
           "field": "",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -145,7 +146,8 @@
           "field": "",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -247,7 +249,8 @@
           "field": "",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -337,7 +340,8 @@
           "field": "",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -451,7 +455,8 @@
           "field": "",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -577,7 +582,8 @@
           "field": "",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -707,7 +713,8 @@
           "field": "",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -1104,7 +1111,8 @@
           "field": "",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "slope",
@@ -1113,14 +1121,16 @@
           "levels": [
             0
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         },
         {
           "key": "forecast",
           "field": "forecast",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -1231,14 +1241,16 @@
           "levels": [
             0
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         },
         {
           "key": "signal",
           "field": "signal",
           "range": null,
           "levels": [],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         },
         {
           "key": "histogram",
@@ -1247,7 +1259,8 @@
           "levels": [
             0
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -1352,7 +1365,8 @@
           "levels": [
             25
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         },
         {
           "key": "plus_di",
@@ -1362,7 +1376,8 @@
             100
           ],
           "levels": [],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         },
         {
           "key": "minus_di",
@@ -1372,7 +1387,8 @@
             100
           ],
           "levels": [],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -1472,7 +1488,8 @@
             30,
             70
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         },
         {
           "key": "down",
@@ -1485,7 +1502,8 @@
             30,
             70
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         },
         {
           "key": "oscillator",
@@ -1497,7 +1515,8 @@
           "levels": [
             0
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -1605,28 +1624,32 @@
           "field": "tenkan",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "kijun",
           "field": "kijun",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "senkou_a",
           "field": "senkou_a",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "senkou_b",
           "field": "senkou_b",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -1730,7 +1753,8 @@
           "field": "",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -1815,14 +1839,16 @@
           "field": "upper",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "lower",
           "field": "lower",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -1924,7 +1950,8 @@
           "field": "",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "direction",
@@ -1936,7 +1963,8 @@
           "levels": [
             0
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -1998,21 +2026,24 @@
           "field": "",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "r1",
           "field": "r1",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "s1",
           "field": "s1",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -2064,49 +2095,56 @@
           "field": "",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "r1",
           "field": "r1",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "s1",
           "field": "s1",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "r2",
           "field": "r2",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "s2",
           "field": "s2",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "r3",
           "field": "r3",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "s3",
           "field": "s3",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -2177,7 +2215,8 @@
             30,
             70
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -2301,7 +2340,8 @@
             20,
             80
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         },
         {
           "key": "d",
@@ -2314,7 +2354,8 @@
             20,
             80
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -2441,7 +2482,8 @@
             20,
             80
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         },
         {
           "key": "d",
@@ -2454,7 +2496,8 @@
             20,
             80
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -2564,7 +2607,8 @@
             -100,
             100
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -2638,7 +2682,8 @@
             -80,
             -20
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -2708,7 +2753,8 @@
           "levels": [
             0
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -2778,7 +2824,8 @@
           "levels": [
             0
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -2890,7 +2937,8 @@
             30,
             70
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -3004,14 +3052,16 @@
           "levels": [
             0
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         },
         {
           "key": "signal",
           "field": "signal",
           "range": null,
           "levels": [],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         },
         {
           "key": "histogram",
@@ -3020,7 +3070,8 @@
           "levels": [
             0
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -3126,7 +3177,8 @@
             -50,
             50
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -3196,7 +3248,8 @@
           "levels": [
             0
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -3300,7 +3353,8 @@
           "field": "",
           "range": null,
           "levels": [],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -3380,7 +3434,8 @@
           "field": "",
           "range": null,
           "levels": [],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -3469,7 +3524,8 @@
           "field": "",
           "range": null,
           "levels": [],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -3562,7 +3618,8 @@
             -2,
             2
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -3651,28 +3708,32 @@
           "field": "upper",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "middle",
           "field": "middle",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "lower",
           "field": "lower",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "width",
           "field": "width",
           "range": null,
           "levels": [],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -3804,21 +3865,24 @@
           "field": "upper",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "middle",
           "field": "middle",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "lower",
           "field": "lower",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -3887,7 +3951,8 @@
           "field": "",
           "range": null,
           "levels": [],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -3951,7 +4016,8 @@
             20,
             80
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -3999,7 +4065,8 @@
           "field": "",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -4049,7 +4116,8 @@
           "field": "",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -4113,7 +4181,8 @@
           "levels": [
             0
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -4161,7 +4230,8 @@
           "field": "",
           "range": null,
           "levels": [],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -4240,7 +4310,8 @@
           "levels": [
             0
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -4294,7 +4365,8 @@
             1
           ],
           "levels": [],
-          "pane": "own"
+          "pane": "own",
+          "role": "signal"
         }
       ],
       "min_engine": "2025.10",
@@ -4338,7 +4410,8 @@
             1
           ],
           "levels": [],
-          "pane": "own"
+          "pane": "own",
+          "role": "signal"
         }
       ],
       "min_engine": "2025.10",
@@ -4381,7 +4454,8 @@
             1
           ],
           "levels": [],
-          "pane": "own"
+          "pane": "own",
+          "role": "signal"
         }
       ],
       "min_engine": "2025.10",
@@ -4424,7 +4498,8 @@
             1
           ],
           "levels": [],
-          "pane": "own"
+          "pane": "own",
+          "role": "signal"
         }
       ],
       "min_engine": "2025.10",
@@ -4467,7 +4542,8 @@
             1
           ],
           "levels": [],
-          "pane": "own"
+          "pane": "own",
+          "role": "signal"
         }
       ],
       "min_engine": "2025.10",
@@ -4510,7 +4586,8 @@
             1
           ],
           "levels": [],
-          "pane": "own"
+          "pane": "own",
+          "role": "signal"
         }
       ],
       "min_engine": "2025.10",

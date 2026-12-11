@@ -44,6 +44,7 @@ def _output(o: registry.Output) -> dict:
         "range": list(o.range) if o.range else None,
         "levels": list(o.levels),
         "pane": o.pane,
+        "role": o.role,
     }
 
 
