@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "package_version": "0.2.1",
+  "package_version": "0.3.0",
   "blocks": [
     {
       "id": "SMA",
@@ -14,6 +14,7 @@
           "default": 20,
           "min": 1,
           "max": 500,
+          "period": true,
           "optimisable": true,
           "hyperopt": {
             "default": [
@@ -37,7 +38,15 @@
             "close"
           ],
           "column": true,
-          "optimisable": false
+          "optimisable": true,
+          "hyperopt": {
+            "choices": [
+              "open",
+              "high",
+              "low",
+              "close"
+            ]
+          }
         }
       ],
       "outputs": [
@@ -78,6 +87,7 @@
           "default": 20,
           "min": 1,
           "max": 500,
+          "period": true,
           "optimisable": true,
           "hyperopt": {
             "default": [
@@ -101,7 +111,15 @@
             "close"
           ],
           "column": true,
-          "optimisable": false
+          "optimisable": true,
+          "hyperopt": {
+            "choices": [
+              "open",
+              "high",
+              "low",
+              "close"
+            ]
+          }
         }
       ],
       "outputs": [
@@ -142,6 +160,7 @@
           "default": 20,
           "min": 1,
           "max": 500,
+          "period": true,
           "optimisable": true,
           "hyperopt": {
             "default": [
@@ -165,7 +184,15 @@
             "close"
           ],
           "column": true,
-          "optimisable": false
+          "optimisable": true,
+          "hyperopt": {
+            "choices": [
+              "open",
+              "high",
+              "low",
+              "close"
+            ]
+          }
         }
       ],
       "outputs": [
@@ -206,6 +233,7 @@
           "default": 20,
           "min": 1,
           "max": 500,
+          "period": true,
           "optimisable": true,
           "hyperopt": {
             "default": [
@@ -229,7 +257,15 @@
             "close"
           ],
           "column": true,
-          "optimisable": false
+          "optimisable": true,
+          "hyperopt": {
+            "choices": [
+              "open",
+              "high",
+              "low",
+              "close"
+            ]
+          }
         }
       ],
       "outputs": [
@@ -270,6 +306,7 @@
           "default": 20,
           "min": 1,
           "max": 500,
+          "period": true,
           "optimisable": true,
           "hyperopt": {
             "default": [
@@ -293,7 +330,15 @@
             "close"
           ],
           "column": true,
-          "optimisable": false
+          "optimisable": true,
+          "hyperopt": {
+            "choices": [
+              "open",
+              "high",
+              "low",
+              "close"
+            ]
+          }
         }
       ],
       "outputs": [
@@ -334,6 +379,7 @@
           "default": 10,
           "min": 1,
           "max": 500,
+          "period": true,
           "optimisable": true,
           "hyperopt": {
             "default": [
@@ -357,7 +403,15 @@
             "close"
           ],
           "column": true,
-          "optimisable": false
+          "optimisable": true,
+          "hyperopt": {
+            "choices": [
+              "open",
+              "high",
+              "low",
+              "close"
+            ]
+          }
         }
       ],
       "outputs": [
@@ -398,6 +452,7 @@
           "default": 12,
           "min": 2,
           "max": 100,
+          "period": true,
           "optimisable": true,
           "hyperopt": {
             "default": [
@@ -416,6 +471,7 @@
           "default": 26,
           "min": 2,
           "max": 200,
+          "period": true,
           "optimisable": true,
           "hyperopt": {
             "default": [
@@ -434,6 +490,7 @@
           "default": 9,
           "min": 1,
           "max": 50,
+          "period": true,
           "optimisable": true,
           "hyperopt": {
             "default": [
@@ -506,6 +563,7 @@
           "default": 14,
           "min": 2,
           "max": 100,
+          "period": true,
           "optimisable": true,
           "hyperopt": {
             "default": [
@@ -583,6 +641,7 @@
           "default": 9,
           "min": 1,
           "max": 100,
+          "period": true,
           "optimisable": true,
           "hyperopt": {
             "default": [
@@ -601,6 +660,7 @@
           "default": 26,
           "min": 1,
           "max": 200,
+          "period": true,
           "optimisable": true,
           "hyperopt": {
             "default": [
@@ -619,6 +679,7 @@
           "default": 52,
           "min": 1,
           "max": 500,
+          "period": true,
           "optimisable": true,
           "hyperopt": {
             "default": [
@@ -768,6 +829,7 @@
           "default": 10,
           "min": 1,
           "max": 100,
+          "period": true,
           "optimisable": true,
           "hyperopt": {
             "default": [
@@ -892,6 +954,7 @@
           "default": 14,
           "min": 2,
           "max": 100,
+          "period": true,
           "optimisable": true,
           "hyperopt": {
             "default": [
@@ -948,6 +1011,7 @@
           "default": 14,
           "min": 1,
           "max": 100,
+          "period": true,
           "optimisable": true,
           "hyperopt": {
             "default": [
@@ -966,6 +1030,7 @@
           "default": 3,
           "min": 1,
           "max": 50,
+          "period": true,
           "optimisable": true,
           "hyperopt": {
             "default": [
@@ -984,6 +1049,7 @@
           "default": 3,
           "min": 1,
           "max": 50,
+          "period": true,
           "optimisable": true,
           "hyperopt": {
             "default": [
@@ -1056,6 +1122,7 @@
           "default": 14,
           "min": 2,
           "max": 100,
+          "period": true,
           "optimisable": true,
           "hyperopt": {
             "default": [
@@ -1074,6 +1141,7 @@
           "default": 3,
           "min": 1,
           "max": 50,
+          "period": true,
           "optimisable": true,
           "hyperopt": {
             "default": [
@@ -1092,6 +1160,7 @@
           "default": 3,
           "min": 1,
           "max": 50,
+          "period": true,
           "optimisable": true,
           "hyperopt": {
             "default": [
@@ -1164,6 +1233,7 @@
           "default": 20,
           "min": 2,
           "max": 200,
+          "period": true,
           "optimisable": true,
           "hyperopt": {
             "default": [
@@ -1217,6 +1287,7 @@
           "default": 14,
           "min": 2,
           "max": 100,
+          "period": true,
           "optimisable": true,
           "hyperopt": {
             "default": [
@@ -1273,6 +1344,7 @@
           "default": 10,
           "min": 1,
           "max": 100,
+          "period": true,
           "optimisable": true,
           "hyperopt": {
             "default": [
@@ -1325,6 +1397,7 @@
           "default": 10,
           "min": 1,
           "max": 100,
+          "period": true,
           "optimisable": true,
           "hyperopt": {
             "default": [
@@ -1377,6 +1450,7 @@
           "default": 14,
           "min": 1,
           "max": 100,
+          "period": true,
           "optimisable": true,
           "hyperopt": {
             "default": [
@@ -1427,6 +1501,7 @@
           "default": 20,
           "min": 2,
           "max": 200,
+          "period": true,
           "optimisable": true,
           "hyperopt": {
             "default": [
@@ -1522,6 +1597,7 @@
           "default": 20,
           "min": 1,
           "max": 200,
+          "period": true,
           "optimisable": true,
           "hyperopt": {
             "default": [
@@ -1560,6 +1636,7 @@
           "default": 10,
           "min": 1,
           "max": 100,
+          "period": true,
           "optimisable": true,
           "hyperopt": {
             "default": [
@@ -1583,7 +1660,15 @@
             "close"
           ],
           "column": true,
-          "optimisable": false
+          "optimisable": true,
+          "hyperopt": {
+            "choices": [
+              "open",
+              "high",
+              "low",
+              "close"
+            ]
+          }
         }
       ],
       "outputs": [
@@ -1671,6 +1756,7 @@
           "default": 14,
           "min": 2,
           "max": 100,
+          "period": true,
           "optimisable": true,
           "hyperopt": {
             "default": [
@@ -1756,6 +1842,7 @@
           "default": 20,
           "min": 1,
           "max": 100,
+          "period": true,
           "optimisable": true,
           "hyperopt": {
             "default": [

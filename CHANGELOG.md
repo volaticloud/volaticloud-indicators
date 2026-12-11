@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0
+
+- Hyperopt from the catalog (VolatiCloud #5103): a `source` parameter is an
+  optimisable categorical parameter. Its catalog entry carries
+  `"hyperopt": {"choices": [...]}`, the options hyperopt picks among; a user
+  may narrow them but never add one. No block computes anything differently.
+- Every whole-number lookback parameter is declared `"period": true`, so a
+  strategy's startup candles can be sized from the periods its blocks use.
+
 ## 0.2.1
 
 - The smallest accepted value follows the platform engine, Freqtrade 2026.11:

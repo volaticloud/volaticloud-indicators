@@ -18,7 +18,8 @@ def period(name: str, default: int, lo: int, hi: int) -> Param:
     generated code did, where the engine accepts it.
 
     The default hyperopt range is half to double the default, kept inside the
-    bounds; the safe maximum is the bounds themselves.
+    bounds; the safe maximum is the bounds themselves. It is declared a period,
+    a lookback length in candles.
     """
     start = max(lo, default // 2)
     stop = min(hi, default * 2)
@@ -31,6 +32,7 @@ def period(name: str, default: int, lo: int, hi: int) -> Param:
         optimisable=True,
         hyperopt_default=(start, stop),
         hyperopt_safe_max=(lo, hi),
+        period=True,
     )
 
 
@@ -55,4 +57,5 @@ def factor(name: str, default: float, lo: float, hi: float, decimals: int) -> Pa
 
 
 def source(default: str = "close") -> Param:
-    return Param("source", "select", default, options=SOURCES, column=True)
+    """The candle column a block reads, optimisable among the four prices."""
+    return Param("source", "select", default, options=SOURCES, column=True, optimisable=True)
