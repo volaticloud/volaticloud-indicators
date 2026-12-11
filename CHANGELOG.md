@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.8.0
+## 0.9.0
 
 Wave 1b: momentum and oscillator blocks (VolatiCloud #5112).
 
