@@ -1,6 +1,7 @@
 """Every building block. Importing this registers them, in palette order."""
 
 from . import (
+    community,  # noqa: F401
     divergence,  # noqa: F401
     momentum,  # noqa: F401
     patterns,  # noqa: F401

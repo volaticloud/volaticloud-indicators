@@ -110,11 +110,20 @@ PRICE_PANE = {
     ("FVG", "bear_top"),
     ("FVG", "bear_bottom"),
     ("QFL", "base"),
+    ("SSL", "up"),
+    ("SSL", "down"),
+    ("PMAX", "pmax"),
+    ("PMAX", "mavg"),
 }
 
 # The conventional levels an output is read against.
 LEVELS = {
     ("RSI", "rsi"): [30, 70],
+    ("LAGUERRE_RSI", "rsi"): [0.2, 0.8],
+    ("SSL", "direction"): [0],
+    ("PMAX", "direction"): [0],
+    ("VFI", "vfi"): [0],
+    ("VFI", "ma"): [0],
     ("STOCH", "k"): [20, 80],
     ("STOCH", "d"): [20, 80],
     ("STOCH_RSI", "k"): [20, 80],
@@ -201,6 +210,10 @@ PALETTE = [
     "STRUCTURE",
     "FVG",
     "QFL",
+    "LAGUERRE_RSI",
+    "SSL",
+    "VFI",
+    "PMAX",
 ]
 
 
@@ -278,7 +291,7 @@ def test_source_is_an_optimisable_categorical_parameter():
             seen += 1
             assert p["optimisable"] is True, b["id"]
             assert p["hyperopt"] == {"choices": ["open", "high", "low", "close"]}, b["id"]
-    assert seen == 11  # SMA, EMA, WMA, DEMA, TEMA, KAMA, MA, LINREG, STDDEV, ZSCORE, KC
+    assert seen == 12  # SMA, EMA, WMA, DEMA, TEMA, KAMA, MA, LINREG, STDDEV, ZSCORE, KC, LAGUERRE_RSI
 
 
 def test_a_categorical_hyperopt_offers_only_the_parameters_options():

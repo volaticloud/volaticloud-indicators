@@ -66,4 +66,8 @@ ORDER = {
     "STRUCTURE": 420,
     "FVG": 430,
     "QFL": 440,
+    "LAGUERRE_RSI": 450,
+    "SSL": 460,
+    "VFI": 470,
+    "PMAX": 480,
 }

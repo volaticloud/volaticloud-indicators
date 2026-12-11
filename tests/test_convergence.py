@@ -139,7 +139,7 @@ def test_a_block_converges_within_its_declared_convergence(block_id):
 # much closer.
 # STRUCTURE carries the latest unbroken swing and the last break's direction:
 # how soon they settle depends on how often the market swings.
-FIXED_WORST_CASE = {"SAR", "SUPERTREND_TRAILING", "DIVERGENCE", "STRUCTURE", "QFL"}
+FIXED_WORST_CASE = {"SAR", "SUPERTREND_TRAILING", "DIVERGENCE", "STRUCTURE", "QFL", "LAGUERRE_RSI"}
 # A floor a declaration carries for histories these frames do not have: ADX at
 # a short period reads DX at 0 or 100 for long runs on a very calm history (191
 # candles measured at period 2 on the review's 0.05% walk). Tightness is judged
