@@ -171,3 +171,37 @@ def test_blocks_carry_an_explicit_order_and_are_exported_in_it():
     assert len(orders) == len(set(orders)), "two blocks share an order"
     assert orders == sorted(orders), "catalog.json is not in palette order"
     assert [b["id"] for b in blocks] == PALETTE
+
+
+# Hyperopt (decision 29 of VolatiCloud #5081): the catalog says what a user may
+# optimise and how far. Expectations written out by hand.
+
+
+def test_every_lookback_parameter_is_declared_a_period():
+    """VolatiCloud sizes a strategy's startup candles from the declared
+    periods, so every whole-number lookback length says it is one."""
+    for b in _doc()["blocks"]:
+        for p in b["params"]:
+            assert p.get("period", False) == (p["type"] == "int"), f"{b['id']}.{p['name']}"
+
+
+def test_source_is_an_optimisable_categorical_parameter():
+    """A categorical parameter is optimisable: hyperopt picks among its
+    choices, and a user may narrow them but never add one."""
+    seen = 0
+    for b in _doc()["blocks"]:
+        for p in b["params"]:
+            if p["name"] != "source":
+                continue
+            seen += 1
+            assert p["optimisable"] is True, b["id"]
+            assert p["hyperopt"] == {"choices": ["open", "high", "low", "close"]}, b["id"]
+    assert seen == 7  # SMA, EMA, WMA, DEMA, TEMA, KAMA, KC
+
+
+def test_a_categorical_hyperopt_offers_only_the_parameters_options():
+    for b in _doc()["blocks"]:
+        for p in b["params"]:
+            if p["type"] == "select" and p["optimisable"]:
+                assert set(p["hyperopt"]["choices"]) <= set(p["options"]), f"{b['id']}.{p['name']}"
+                assert p["default"] in p["hyperopt"]["choices"], f"{b['id']}.{p['name']}"

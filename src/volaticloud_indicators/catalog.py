@@ -21,8 +21,14 @@ def _param(p: registry.Param) -> dict:
         d["min"], d["max"] = p.min, p.max
     if p.type == "float":
         d["step"], d["decimals"] = p.step, p.decimals
+    if p.period:
+        d["period"] = True
     d["optimisable"] = p.optimisable
-    if p.optimisable:
+    if p.optimisable and p.type == "select":
+        # Categorical: the choices hyperopt explores, every one of them by
+        # default. A user narrows them; there is nothing to widen to.
+        d["hyperopt"] = {"choices": list(p.options)}
+    elif p.optimisable:
         d["hyperopt"] = {"default": list(p.hyperopt_default), "safe_max": list(p.hyperopt_safe_max)}
     return d
 

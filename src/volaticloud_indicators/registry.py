@@ -38,12 +38,17 @@ class Param:
     # generated code before this package did.
     column: bool = False
     # optimisable parameters carry the hyperopt ranges a user starts from
-    # (default) and may never widen past (safe_max).
+    # (default) and may never widen past (safe_max). An optimisable select
+    # parameter is categorical: hyperopt picks among its options, and a user
+    # may narrow them but never add one.
     optimisable: bool = False
     hyperopt_default: tuple[float, float] | None = None
     hyperopt_safe_max: tuple[float, float] | None = None
     # float parameters only: the editor's increment, 10 ** -decimals.
     decimals: int | None = None
+    # A period is a lookback length in candles. VolatiCloud sizes a
+    # strategy's startup candles from the periods its blocks declare.
+    period: bool = False
 
     @property
     def step(self) -> float | None:
