@@ -107,3 +107,29 @@ def cmf(df: pd.DataFrame, p: dict) -> pd.DataFrame:
 )
 def ad(df: pd.DataFrame, p: dict) -> pd.DataFrame:
     return pd.DataFrame({"ad": ta.AD(df)}, index=df.index)
+
+
+# --- Wave 1 (VolatiCloud #5113) ------------------------------------------------------
+
+
+@block(
+    Entry(
+        id="ADOSC",
+        order=ORDER["ADOSC"],
+        kind="indicator",
+        category="volume",
+        params=(period("fast", 3, 2, 50), period("slow", 10, 2, 100)),
+        outputs=(Output("adosc", "", levels=(0,)),),
+        lookback=Lookback(stages=(("fast", "slow"),)),
+        source=(
+            "TA-Lib ADOSC (Chaikin oscillator): the fast minus the slow EMA of the accumulation/"
+            "distribution line, each seeded with the line's first value. The shorter period is the fast "
+            "one whatever order they are given in: TA-Lib subtracts as given, so a swap would flip the sign"
+        ),
+    )
+)
+def chaikin_oscillator(df: pd.DataFrame, p: dict) -> pd.DataFrame:
+    # Hyperopt samples fast and slow from overlapping ranges; ordered here so
+    # a sample with fast > slow never computes the oscillator upside down.
+    fast, slow = sorted((p["fast"], p["slow"]))
+    return pd.DataFrame({"adosc": ta.ADOSC(df, fastperiod=fast, slowperiod=slow)}, index=df.index)

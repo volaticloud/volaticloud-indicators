@@ -37,6 +37,10 @@ ORDER = {
     "CMO": 196,
     "TRIX": 198,
     "ATR": 200,
+    # Wave 1 (#5113).
+    "NATR": 202,
+    "STDDEV": 204,
+    "ZSCORE": 206,
     "BB": 210,
     "KC": 220,
     "OBV": 230,
@@ -45,6 +49,7 @@ ORDER = {
     "VWAP_SESSION": 255,
     "CMF": 260,
     "AD": 270,
+    "ADOSC": 275,
     # Candle Patterns (#5104 in the monorepo).
     "CDL_ENGULFING": 300,
     "CDL_HAMMER": 310,

@@ -118,6 +118,8 @@ LEVELS = {
     ("PPO", "histogram"): [0],
     ("CMO", "cmo"): [-50, 50],
     ("TRIX", "trix"): [0],
+    ("ADOSC", "adosc"): [0],
+    ("ZSCORE", "zscore"): [-2, 2],
 }
 
 # The order the builder's palette has always listed the original blocks in,
@@ -153,6 +155,9 @@ PALETTE = [
     "CMO",
     "TRIX",
     "ATR",
+    "NATR",
+    "STDDEV",
+    "ZSCORE",
     "BB",
     "KC",
     "OBV",
@@ -161,6 +166,7 @@ PALETTE = [
     "VWAP_SESSION",
     "CMF",
     "AD",
+    "ADOSC",
     "CDL_ENGULFING",
     "CDL_HAMMER",
     "CDL_SHOOTING_STAR",
@@ -243,7 +249,7 @@ def test_source_is_an_optimisable_categorical_parameter():
             seen += 1
             assert p["optimisable"] is True, b["id"]
             assert p["hyperopt"] == {"choices": ["open", "high", "low", "close"]}, b["id"]
-    assert seen == 9  # SMA, EMA, WMA, DEMA, TEMA, KAMA, MA, LINREG, KC
+    assert seen == 11  # SMA, EMA, WMA, DEMA, TEMA, KAMA, MA, LINREG, STDDEV, ZSCORE, KC
 
 
 def test_a_categorical_hyperopt_offers_only_the_parameters_options():

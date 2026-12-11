@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.10.0
+
+Wave 1c: volatility and volume blocks (VolatiCloud #5113).
+
+- `NATR`: Wilder's average true range as a percent of the close, so one
+  threshold reads the same on every pair.
+- `STDDEV`: the population standard deviation of a source over the period,
+  computed two-pass per window. TA-Lib's STDDEV is not used: its running
+  sums of squares cancel at crypto prices, 5% off on a near-flat window of BTC
+  near 94,000, and differently on x86 and arm.
+- `ZSCORE`: a source's distance from its simple average in standard
+  deviations, the deviation as `STDDEV` computes it; 0 where the window is
+  flat.
+- `ADOSC`: the Chaikin oscillator, the fast minus the slow EMA of the
+  accumulation/distribution line.
+- `NATR` at period 1 is 100 * true range / close, computed here: TA-Lib's
+  NATR returns the raw true range at period 1, in price units.
+- `ZSCORE` starts at period 3: over two values the z-score is always +-1.
+- `STDDEV` and `ZSCORE` read exactly 0 on a flat window (every value equal),
+  where an average an ulp off the value made the deviation 1e-12.
+- `ADOSC` takes the shorter period as the fast one whatever order they are
+  given in: TA-Lib subtracts its averages as given, so a swap flipped the
+  sign.
+- Golden values: ULTOSC gains a 2/2/2 case. PPO's 2/2/2 case, which read 0
+  everywhere (fast equal to slow), is replaced by 2/3/2. 0.9.0 was never
+  tagged, so no published release carried the removed cases.
+- All four run on every supported engine. Golden values on both engines,
+  captured on x86_64. No existing block computes anything differently.
+
 ## 0.9.0
 
 Wave 1b: momentum and oscillator blocks (VolatiCloud #5112).

@@ -1,8 +1,8 @@
 # volaticloud-indicators
 
 Building blocks for [Freqtrade](https://www.freqtrade.io) strategies. Today that
-is 28 technical indicators and 6 candle patterns. Counted as distinct
-calculations, the indicators are 35: the Moving Average is one block with
+is 32 technical indicators and 6 candle patterns. Counted as distinct
+calculations, the indicators are 39: the Moving Average is one block with
 eight types. Nine more indicators are legacy (frozen; pickers offer their
 replacement): the three corrected in wave 0, and the six single averages the
 Moving Average now computes; market events are planned. Every block is
@@ -123,7 +123,7 @@ Then add its parameter sets to `tools/block_golden_params.json`, capture its
 golden values with `tools/capture_block_goldens.py` (see tools/README.md), and
 re-export `catalog.json`.
 
-Library policy: TA-Lib where it has the calculation; otherwise our own code.
+Library policy: TA-Lib where it has the calculation; otherwise our own code. TA-Lib's calculation is not used where it is not the published one (its CMO is 2 * RSI - 100, not Chande's) or loses precision at crypto prices (its STDDEV's running sums); the block's `source` says which, and a test pins the difference.
 Implementations of indicators that only exist in GPL-licensed code are written
 from the published formula, and the block cites that source. No GPL, LGPL or
 Commons-Clause code is used.
