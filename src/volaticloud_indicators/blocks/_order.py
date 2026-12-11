@@ -1,7 +1,8 @@
 """Every block's place in the builder's palette (Entry.order).
 
 The original 27 keep the order the builder always listed them in, ten apart so
-a new block can go between two without renumbering.
+a new block can go between two without renumbering. A correction sits right
+after the legacy block it replaces.
 """
 
 ORDER = {
@@ -16,7 +17,9 @@ ORDER = {
     "ICHIMOKU": 90,
     "SAR": 100,
     "SUPERTREND": 110,
+    "SUPERTREND_TRAILING": 115,
     "PIVOT": 120,
+    "PIVOT_SESSION": 125,
     "RSI": 130,
     "STOCH": 140,
     "STOCH_RSI": 150,
@@ -30,6 +33,7 @@ ORDER = {
     "OBV": 230,
     "MFI": 240,
     "VWAP": 250,
+    "VWAP_SESSION": 255,
     "CMF": 260,
     "AD": 270,
 }

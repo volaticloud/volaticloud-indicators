@@ -5,6 +5,7 @@ package existed (tools/legacy_snippets.json); its golden values hold it to
 that code's output.
 """
 
+import numpy as np
 import pandas as pd
 import talib.abstract as ta
 
@@ -144,6 +145,9 @@ def sar(df: pd.DataFrame, p: dict) -> pd.DataFrame:
         params=(period("period", 10, 1, 100), factor("multiplier", 3.0, 0.1, 10, decimals=1)),
         outputs=(Output("upper", "upper", pane="price"), Output("lower", "lower", pane="price")),
         source="ATR bands around the candle midpoint, without Supertrend's trailing logic or direction",
+        # Frozen (ADR-0135): strategies that use it keep these bands.
+        legacy=True,
+        replaced_by="SUPERTREND_TRAILING",
     )
 )
 def supertrend(df: pd.DataFrame, p: dict) -> pd.DataFrame:
@@ -155,6 +159,83 @@ def supertrend(df: pd.DataFrame, p: dict) -> pd.DataFrame:
 
 @block(
     Entry(
+        id="SUPERTREND_TRAILING",
+        order=ORDER["SUPERTREND_TRAILING"],
+        kind="indicator",
+        category="trend",
+        params=(period("period", 10, 1, 100), factor("multiplier", 3.0, 0.1, 10, decimals=1)),
+        outputs=(
+            Output("line", "", pane="price"),
+            Output("direction", "direction", range=(-1, 1), levels=(0,)),
+        ),
+        source=(
+            "Supertrend (Olivier Seban), computed as TradingView's ta.supertrend computes it, warm-up "
+            "included: true range and Wilder's RMA seeded as Pine seeds them, bands around (high + low) / 2 "
+            "that move only toward price, and the line following the band of the current trend. direction "
+            "is +1 in an uptrend and -1 in a downtrend: the inverse of Pine's sign"
+        ),
+    )
+)
+def supertrend_trailing(df: pd.DataFrame, p: dict) -> pd.DataFrame:
+    """Pine's ta.supertrend, line by line (see tests/test_wave0.py for the Pine
+    source). Pine's direction is -1 up; this block's is +1 up, so a condition
+    `direction > 0` reads "uptrend". Before the ATR exists Pine's direction is
+    already defined (down) while the line is missing; so is this block's."""
+    n_period, m = int(p["period"]), float(p["multiplier"])
+    high, low, close = (df[c].to_numpy(dtype=float) for c in ("high", "low", "close"))
+    n = len(df)
+    atr = _pine_atr(high, low, close, n_period)
+    line = np.full(n, np.nan)
+    direction = np.full(n, np.nan)
+    upper = np.full(n, np.nan)
+    lower = np.full(n, np.nan)
+    for i in range(n):
+        if not np.isnan(atr[i]):
+            hl2 = (high[i] + low[i]) / 2
+            ub, lb = hl2 + m * atr[i], hl2 - m * atr[i]
+            # nz(): a previous band that does not exist counts as 0. A
+            # comparison with NaN is false, as one with Pine's na is.
+            prev_ub = 0.0 if i == 0 or np.isnan(upper[i - 1]) else upper[i - 1]
+            prev_lb = 0.0 if i == 0 or np.isnan(lower[i - 1]) else lower[i - 1]
+            prev_close = close[i - 1] if i > 0 else np.nan
+            lower[i] = lb if lb > prev_lb or prev_close < prev_lb else prev_lb
+            upper[i] = ub if ub < prev_ub or prev_close > prev_ub else prev_ub
+        if i == 0 or np.isnan(atr[i - 1]):
+            d = -1.0
+        elif line[i - 1] == (0.0 if np.isnan(upper[i - 1]) else upper[i - 1]):
+            # Following the upper band: turn up when close breaks above it.
+            d = 1.0 if close[i] > upper[i] else -1.0
+        else:
+            # Following the lower band: turn down when close breaks below it.
+            d = -1.0 if close[i] < lower[i] else 1.0
+        direction[i] = d
+        line[i] = lower[i] if d == 1 else upper[i]
+    return pd.DataFrame({"line": line, "direction": direction}, index=df.index)
+
+
+def _pine_atr(high: np.ndarray, low: np.ndarray, close: np.ndarray, length: int) -> np.ndarray:
+    """Pine's ta.atr: ta.rma(ta.tr(true), length). The true range of the first
+    candle is high - low; the RMA is seeded with the simple mean of the first
+    `length` true ranges (so it exists from candle length - 1, one candle
+    before TA-Lib's ATR), and re-seeded that way after any missing value."""
+    n = len(high)
+    tr = high - low
+    if n > 1:
+        prev = close[:-1]
+        tr[1:] = np.maximum(np.maximum(high[1:] - low[1:], np.abs(high[1:] - prev)), np.abs(low[1:] - prev))
+        # Pine's max with na is na; numpy's maximum propagates NaN the same way.
+    atr = np.full(n, np.nan)
+    alpha = 1.0 / length
+    for i in range(n):
+        if i > 0 and not np.isnan(atr[i - 1]):
+            atr[i] = alpha * tr[i] + (1 - alpha) * atr[i - 1]
+        elif i + 1 >= length:
+            atr[i] = tr[i - length + 1 : i + 1].sum() / length
+    return atr
+
+
+@block(
+    Entry(
         id="PIVOT",
         order=ORDER["PIVOT"],
         kind="indicator",
@@ -162,6 +243,9 @@ def supertrend(df: pd.DataFrame, p: dict) -> pd.DataFrame:
         params=(),
         outputs=(Output("pivot", "", pane="price"), Output("r1", "r1", pane="price"), Output("s1", "s1", pane="price")),
         source="Floor-trader pivot of the previous candle",
+        # Frozen (ADR-0135): strategies that use it keep this pivot.
+        legacy=True,
+        replaced_by="PIVOT_SESSION",
     )
 )
 def pivot(df: pd.DataFrame, p: dict) -> pd.DataFrame:

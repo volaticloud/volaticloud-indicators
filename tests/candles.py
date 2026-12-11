@@ -15,6 +15,12 @@ GOLDEN_ROOT = Path(__file__).parent / "golden"
 
 CANDLE_SETS = ("btc_usdt_1h", "edge", "zero_volume")
 
+# A block admitted after the package began (tools/capture_block_goldens.py) is
+# also captured on these: month_cross crosses month and week boundaries, which
+# the original sets never do. The original blocks' goldens come from code that
+# ran on CANDLE_SETS only, and stay as published.
+ADMISSION_CANDLE_SETS = CANDLE_SETS + ("month_cross",)
+
 
 def load_candles(name: str) -> pd.DataFrame:
     """Load a fixed candle set as Freqtrade hands it to a strategy."""

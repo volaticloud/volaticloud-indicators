@@ -14,7 +14,16 @@ import json
 
 import numpy as np
 import pytest
-from candles import CANDLE_SETS, CAPTURE_ARCH, GOLDEN_ROOT, golden_dir, golden_engines, load_candles, machine_arch
+from candles import (
+    ADMISSION_CANDLE_SETS,
+    CANDLE_SETS,
+    CAPTURE_ARCH,
+    GOLDEN_ROOT,
+    golden_dir,
+    golden_engines,
+    load_candles,
+    machine_arch,
+)
 
 import volaticloud_indicators as vci
 
@@ -75,7 +84,9 @@ def test_every_golden_case_covers_every_candle_set(engine):
     for path in (GOLDEN_ROOT / engine).glob("*.json"):
         doc = json.loads(path.read_text())
         assert doc["engine"] == engine, path
-        assert {c["candles"] for c in doc["cases"]} == set(CANDLE_SETS), path.name
+        legacy = doc["captured_from"].startswith("legacy generated code")
+        want = CANDLE_SETS if legacy else ADMISSION_CANDLE_SETS
+        assert {c["candles"] for c in doc["cases"]} == set(want), path.name
 
 
 @pytest.mark.parametrize("engine", golden_engines())

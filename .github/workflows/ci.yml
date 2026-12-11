@@ -80,7 +80,7 @@ jobs:
         run: |
           mkdir -p out && chmod 777 out  # the image runs as ftuser
           docker run --rm -v "$PWD:/src:ro" -v "$PWD/out:/out" -w /tmp --entrypoint sh ${{ matrix.image }} -c \
-            'cp -r /src /tmp/pkg && cd /tmp/pkg && python tools/capture_legacy_goldens.py --recapture && cp -r tests/golden/${{ matrix.engine }} /out/'
+            'cp -r /src /tmp/pkg && cd /tmp/pkg && python tools/capture_legacy_goldens.py --recapture && python tools/capture_block_goldens.py --recapture && cp -r tests/golden/${{ matrix.engine }} /out/'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: goldens-${{ matrix.engine }}

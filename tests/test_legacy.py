@@ -2,8 +2,9 @@
 
 A correction ships under a new id. The old id is marked legacy: strategies
 that use it keep computing exactly what they computed, and pickers hide it in
-favour of replaced_by. These tests use a fixture legacy block, since no real
-block is legacy yet.
+favour of replaced_by. These tests use a fixture legacy block, so they hold
+whichever real blocks are legacy; the wave 0 ones (SUPERTREND, VWAP, PIVOT) are
+checked in tests/test_wave0.py, and their golden values never changed.
 """
 
 import json

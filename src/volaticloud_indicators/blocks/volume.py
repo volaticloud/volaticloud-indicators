@@ -55,6 +55,9 @@ VWAP_WINDOW = 200
             "Rolling volume-weighted average of the typical price (high + low + close) / 3 over "
             f"{VWAP_WINDOW} candles; not anchored to a session"
         ),
+        # Frozen (ADR-0135): strategies that use it keep this rolling VWAP.
+        legacy=True,
+        replaced_by="VWAP_SESSION",
     )
 )
 def vwap(df: pd.DataFrame, p: dict) -> pd.DataFrame:

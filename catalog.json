@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "package_version": "0.3.0",
+  "package_version": "0.4.0",
   "blocks": [
     {
       "id": "SMA",
@@ -62,6 +62,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.SMA.name",
         "description": "buildingBlocks.SMA.description",
@@ -135,6 +136,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.EMA.name",
         "description": "buildingBlocks.EMA.description",
@@ -208,6 +210,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.WMA.name",
         "description": "buildingBlocks.WMA.description",
@@ -281,6 +284,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.DEMA.name",
         "description": "buildingBlocks.DEMA.description",
@@ -354,6 +358,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.TEMA.name",
         "description": "buildingBlocks.TEMA.description",
@@ -427,6 +432,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.KAMA.name",
         "description": "buildingBlocks.KAMA.description",
@@ -535,6 +541,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.MACD.name",
         "description": "buildingBlocks.MACD.description",
@@ -615,6 +622,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.ADX.name",
         "description": "buildingBlocks.ADX.description",
@@ -727,6 +735,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.ICHIMOKU.name",
         "description": "buildingBlocks.ICHIMOKU.description",
@@ -804,6 +813,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.SAR.name",
         "description": "buildingBlocks.SAR.description",
@@ -880,9 +890,10 @@
         }
       ],
       "min_engine": "2025.10",
-      "legacy": false,
-      "replaced_by": null,
+      "legacy": true,
+      "replaced_by": "SUPERTREND_TRAILING",
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.SUPERTREND.name",
         "description": "buildingBlocks.SUPERTREND.description",
@@ -896,6 +907,92 @@
         }
       },
       "source": "ATR bands around the candle midpoint, without Supertrend's trailing logic or direction"
+    },
+    {
+      "id": "SUPERTREND_TRAILING",
+      "order": 115,
+      "kind": "indicator",
+      "category": "trend",
+      "params": [
+        {
+          "name": "period",
+          "type": "int",
+          "default": 10,
+          "min": 1,
+          "max": 100,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              5,
+              20
+            ],
+            "safe_max": [
+              1,
+              100
+            ]
+          }
+        },
+        {
+          "name": "multiplier",
+          "type": "float",
+          "default": 3.0,
+          "min": 0.1,
+          "max": 10,
+          "step": 0.1,
+          "decimals": 1,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              1.5,
+              6.0
+            ],
+            "safe_max": [
+              0.1,
+              10
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "line",
+          "field": "",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        },
+        {
+          "key": "direction",
+          "field": "direction",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [
+            0
+          ],
+          "pane": "own"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "warmup": null,
+      "i18n": {
+        "name": "buildingBlocks.SUPERTREND_TRAILING.name",
+        "description": "buildingBlocks.SUPERTREND_TRAILING.description",
+        "params": {
+          "period": "buildingBlocks.SUPERTREND_TRAILING.params.period",
+          "multiplier": "buildingBlocks.SUPERTREND_TRAILING.params.multiplier"
+        },
+        "outputs": {
+          "line": "buildingBlocks.SUPERTREND_TRAILING.outputs.line",
+          "direction": "buildingBlocks.SUPERTREND_TRAILING.outputs.direction"
+        }
+      },
+      "source": "Supertrend (Olivier Seban), computed as TradingView's ta.supertrend computes it, warm-up included: true range and Wilder's RMA seeded as Pine seeds them, bands around (high + low) / 2 that move only toward price, and the line following the band of the current trend. direction is +1 in an uptrend and -1 in a downtrend: the inverse of Pine's sign"
     },
     {
       "id": "PIVOT",
@@ -927,9 +1024,10 @@
         }
       ],
       "min_engine": "2025.10",
-      "legacy": false,
-      "replaced_by": null,
+      "legacy": true,
+      "replaced_by": "PIVOT_SESSION",
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.PIVOT.name",
         "description": "buildingBlocks.PIVOT.description",
@@ -941,6 +1039,101 @@
         }
       },
       "source": "Floor-trader pivot of the previous candle"
+    },
+    {
+      "id": "PIVOT_SESSION",
+      "order": 125,
+      "kind": "indicator",
+      "category": "trend",
+      "params": [
+        {
+          "name": "anchor",
+          "type": "select",
+          "default": "day",
+          "options": [
+            "day",
+            "week",
+            "month"
+          ],
+          "optimisable": false
+        }
+      ],
+      "outputs": [
+        {
+          "key": "pivot",
+          "field": "",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        },
+        {
+          "key": "r1",
+          "field": "r1",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        },
+        {
+          "key": "s1",
+          "field": "s1",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        },
+        {
+          "key": "r2",
+          "field": "r2",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        },
+        {
+          "key": "s2",
+          "field": "s2",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        },
+        {
+          "key": "r3",
+          "field": "r3",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        },
+        {
+          "key": "s3",
+          "field": "s3",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "warmup": {
+        "sessions": 2,
+        "param": "anchor"
+      },
+      "i18n": {
+        "name": "buildingBlocks.PIVOT_SESSION.name",
+        "description": "buildingBlocks.PIVOT_SESSION.description",
+        "params": {
+          "anchor": "buildingBlocks.PIVOT_SESSION.params.anchor"
+        },
+        "outputs": {
+          "pivot": "buildingBlocks.PIVOT_SESSION.outputs.pivot",
+          "r1": "buildingBlocks.PIVOT_SESSION.outputs.r1",
+          "s1": "buildingBlocks.PIVOT_SESSION.outputs.s1",
+          "r2": "buildingBlocks.PIVOT_SESSION.outputs.r2",
+          "s2": "buildingBlocks.PIVOT_SESSION.outputs.s2",
+          "r3": "buildingBlocks.PIVOT_SESSION.outputs.r3",
+          "s3": "buildingBlocks.PIVOT_SESSION.outputs.s3"
+        }
+      },
+      "source": "Classic floor-trader pivot points of the previous complete UTC day, week (Monday) or month: P = (H + L + C) / 3, R1 = 2P - L, S1 = 2P - H, R2 = P + (H - L), S2 = P - (H - L), R3 = H + 2(P - L), S3 = L - 2(H - P); missing when that session is not in the data whole"
     },
     {
       "id": "RSI",
@@ -987,6 +1180,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.RSI.name",
         "description": "buildingBlocks.RSI.description",
@@ -1095,6 +1289,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.STOCH.name",
         "description": "buildingBlocks.STOCH.description",
@@ -1206,6 +1401,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.STOCH_RSI.name",
         "description": "buildingBlocks.STOCH_RSI.description",
@@ -1263,6 +1459,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.CCI.name",
         "description": "buildingBlocks.CCI.description",
@@ -1320,6 +1517,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.WILLR.name",
         "description": "buildingBlocks.WILLR.description",
@@ -1373,6 +1571,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.MOM.name",
         "description": "buildingBlocks.MOM.description",
@@ -1426,6 +1625,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.ROC.name",
         "description": "buildingBlocks.ROC.description",
@@ -1477,6 +1677,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.ATR.name",
         "description": "buildingBlocks.ATR.description",
@@ -1569,6 +1770,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.BB.name",
         "description": "buildingBlocks.BB.description",
@@ -1698,6 +1900,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.KC.name",
         "description": "buildingBlocks.KC.description",
@@ -1734,6 +1937,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.OBV.name",
         "description": "buildingBlocks.OBV.description",
@@ -1789,6 +1993,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.MFI.name",
         "description": "buildingBlocks.MFI.description",
@@ -1817,9 +2022,10 @@
         }
       ],
       "min_engine": "2025.10",
-      "legacy": false,
-      "replaced_by": null,
+      "legacy": true,
+      "replaced_by": "VWAP_SESSION",
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.VWAP.name",
         "description": "buildingBlocks.VWAP.description",
@@ -1829,6 +2035,53 @@
         }
       },
       "source": "Rolling volume-weighted average of the typical price (high + low + close) / 3 over 200 candles; not anchored to a session"
+    },
+    {
+      "id": "VWAP_SESSION",
+      "order": 255,
+      "kind": "indicator",
+      "category": "volume",
+      "params": [
+        {
+          "name": "anchor",
+          "type": "select",
+          "default": "day",
+          "options": [
+            "day",
+            "week",
+            "month"
+          ],
+          "optimisable": false
+        }
+      ],
+      "outputs": [
+        {
+          "key": "vwap",
+          "field": "",
+          "range": null,
+          "levels": [],
+          "pane": "price"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "warmup": {
+        "sessions": 1,
+        "param": "anchor"
+      },
+      "i18n": {
+        "name": "buildingBlocks.VWAP_SESSION.name",
+        "description": "buildingBlocks.VWAP_SESSION.description",
+        "params": {
+          "anchor": "buildingBlocks.VWAP_SESSION.params.anchor"
+        },
+        "outputs": {
+          "vwap": "buildingBlocks.VWAP_SESSION.outputs.vwap"
+        }
+      },
+      "source": "Volume-weighted average of the typical price (high + low + close) / 3, restarting at each UTC day, week (Monday) or month"
     },
     {
       "id": "CMF",
@@ -1874,6 +2127,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.CMF.name",
         "description": "buildingBlocks.CMF.description",
@@ -1905,6 +2159,7 @@
       "legacy": false,
       "replaced_by": null,
       "confirmation_delay": null,
+      "warmup": null,
       "i18n": {
         "name": "buildingBlocks.AD.name",
         "description": "buildingBlocks.AD.description",

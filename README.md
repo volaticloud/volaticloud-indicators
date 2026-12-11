@@ -1,8 +1,9 @@
 # volaticloud-indicators
 
 Building blocks for [Freqtrade](https://www.freqtrade.io) strategies. Today that
-is 27 technical indicators; candle patterns and market events are planned. Every
-block is called the same way, and every block is tested for look-ahead.
+is 30 technical indicators, 3 of them legacy (frozen, each replaced by a
+correction); candle patterns and market events are planned. Every block is
+called the same way, and every block is tested for look-ahead.
 
 ```python
 import volaticloud_indicators as vci
@@ -71,7 +72,10 @@ block:
   chart draws them in (`price` over the candles, or `own`);
 - the oldest Freqtrade release it runs on;
 - i18n keys for its texts;
-- for legacy blocks, the id of the replacement.
+- for legacy blocks, the id of the replacement;
+- for session-anchored blocks, their `warmup`: how many whole sessions of the
+  length their anchor parameter chooses (a UTC day, a week from Monday, or a
+  month, counted as 31 days) must be loaded before their first value.
 
 The committed `catalog.json` is checked against the export in CI.
 
@@ -93,7 +97,10 @@ ruff check . && ruff format --check .
 ```
 
 To add a block, register its function together with its catalog `Entry` in
-`src/volaticloud_indicators/blocks/`. Then commit golden values for it and
+`src/volaticloud_indicators/blocks/`, with tests that check it against its
+published definition (by hand-worked values or an independent reference).
+Then add its parameter sets to `tools/block_golden_params.json`, capture its
+golden values with `tools/capture_block_goldens.py` (see tools/README.md), and
 re-export `catalog.json`.
 
 Library policy: TA-Lib where it has the calculation; otherwise our own code.

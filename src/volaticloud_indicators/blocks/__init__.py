@@ -2,6 +2,7 @@
 
 from . import (
     momentum,  # noqa: F401
+    sessions,  # noqa: F401
     trend,  # noqa: F401  (first: the palette lists trend first)
     volatility,  # noqa: F401
     volume,  # noqa: F401
