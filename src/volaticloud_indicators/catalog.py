@@ -10,7 +10,8 @@ from ._version import __version__
 # Bumped when the shape of catalog.json changes, not when a block is added.
 # 3: a lookback may choose by a select parameter (param, options); a reader of
 # 2 would read such a block's need as 0 candles.
-# 4: confirmation_delay is {candles, param}, not a number (#9).
+# 4: confirmation_delay is {candles, param}, not a number (#9); a lookback
+# carries scales, and an entry its convergence and whether it is cumulative (#11).
 SCHEMA_VERSION = 4
 
 
@@ -47,7 +48,11 @@ def _output(o: registry.Output) -> dict:
 
 
 def _lookback(lb: registry.Lookback) -> dict:
-    d = {"stages": [list(st) for st in lb.stages], "candles": lb.candles}
+    d = {
+        "stages": [list(st) for st in lb.stages],
+        "scales": [[lb.scale_of(i, j) for j in range(len(st))] for i, st in enumerate(lb.stages)],
+        "candles": lb.candles,
+    }
     if lb.param is not None:
         d["param"] = lb.param
         d["options"] = {name: _lookback(option) for name, option in lb.options}
@@ -73,6 +78,8 @@ def _entry(e: registry.Entry) -> dict:
         "directions": list(e.directions),
         "warmup": {"sessions": e.warmup.sessions, "param": e.warmup.param} if e.warmup else None,
         "lookback": _lookback(e.lookback) if e.lookback else None,
+        "convergence": _lookback(e.convergence) if e.convergence else None,
+        "cumulative": e.cumulative,
         "i18n": e.i18n(),
         "source": e.source,
     }

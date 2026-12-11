@@ -15,9 +15,10 @@ from ._order import ORDER
 from ._params import factor, period, source
 
 
-def _moving_average(block_id: str, fn, default_period: int, name: str, chained: int = 1):
+def _moving_average(block_id: str, fn, default_period: int, name: str, chained: int = 1, convergence=None):
     """chained is how many of the period's windows run one after another
-    (DEMA smooths an EMA once more, TEMA twice).
+    (DEMA smooths an EMA once more, TEMA twice). convergence is a recursive
+    average's, measured (tests/test_convergence.py).
 
     Each is legacy since 0.7.0 (decision 35 of VolatiCloud #5081): the Moving
     Average family, MA, computes all six with a type, so pickers offer that
@@ -33,6 +34,7 @@ def _moving_average(block_id: str, fn, default_period: int, name: str, chained: 
             params=(period("period", default_period, 1, 500), source()),
             outputs=(Output(block_id.lower(), "", pane="price"),),
             lookback=Lookback(stages=(("period",),) * chained),
+            convergence=convergence,
             source=f"TA-Lib {block_id} ({name})",
             legacy=True,
             replaced_by="MA",
@@ -45,11 +47,35 @@ def _moving_average(block_id: str, fn, default_period: int, name: str, chained: 
 
 
 sma = _moving_average("SMA", ta.SMA, 20, "simple moving average")
-ema = _moving_average("EMA", ta.EMA, 20, "exponential moving average")
+ema = _moving_average(
+    "EMA", ta.EMA, 20, "exponential moving average", convergence=Lookback(stages=(("period",),), scales=((7,),))
+)
 wma = _moving_average("WMA", ta.WMA, 20, "weighted moving average")
-dema = _moving_average("DEMA", ta.DEMA, 20, "double exponential moving average", chained=2)
-tema = _moving_average("TEMA", ta.TEMA, 20, "triple exponential moving average", chained=3)
-kama = _moving_average("KAMA", ta.KAMA, 10, "Kaufman adaptive moving average")
+dema = _moving_average(
+    "DEMA",
+    ta.DEMA,
+    20,
+    "double exponential moving average",
+    chained=2,
+    convergence=Lookback(stages=(("period",), ("period",)), scales=((5,), (4,))),
+)
+tema = _moving_average(
+    "TEMA",
+    ta.TEMA,
+    20,
+    "triple exponential moving average",
+    chained=3,
+    convergence=Lookback(stages=(("period",), ("period",), ("period",)), scales=((4,), (3,), (3,))),
+)
+# KAMA's smoothing adapts between fixed fast and slow constants, so part of
+# its settling does not grow with the period.
+kama = _moving_average(
+    "KAMA",
+    ta.KAMA,
+    10,
+    "Kaufman adaptive moving average",
+    convergence=Lookback(stages=(("period",),), scales=((6.5,),), candles=90),
+)
 
 
 @block(
@@ -65,6 +91,7 @@ kama = _moving_average("KAMA", ta.KAMA, 10, "Kaufman adaptive moving average")
             Output("histogram", "histogram", levels=(0,)),
         ),
         lookback=Lookback(stages=(("fast", "slow"), ("signal",))),
+        convergence=Lookback(stages=(("fast", "slow"), ("signal",)), scales=((8, 8), (5,))),
         source="TA-Lib MACD (Appel)",
     )
 )
@@ -89,6 +116,7 @@ def macd(df: pd.DataFrame, p: dict) -> pd.DataFrame:
             Output("minus_di", "minus_di", range=(0, 100)),
         ),
         lookback=Lookback(stages=(("period",), ("period",))),
+        convergence=Lookback(stages=(("period",), ("period",)), scales=((9,), (8,))),
         source="TA-Lib ADX, PLUS_DI, MINUS_DI (Wilder)",
     )
 )
@@ -142,6 +170,9 @@ def ichimoku(df: pd.DataFrame, p: dict) -> pd.DataFrame:
         params=(factor("acceleration", 0.02, 0.001, 0.5, decimals=3), factor("maximum", 0.2, 0.01, 1.0, decimals=2)),
         outputs=(Output("sar", "", pane="price"),),
         lookback=Lookback(candles=1),
+        # SAR settles at a trend reversal, not after a period: about 30 candles
+        # at its defaults, up to about 650 at its slowest settings (measured).
+        convergence=Lookback(candles=800),
         source="TA-Lib SAR (Wilder's parabolic stop and reverse)",
     )
 )
@@ -161,6 +192,7 @@ def sar(df: pd.DataFrame, p: dict) -> pd.DataFrame:
         params=(period("period", 10, 1, 100), factor("multiplier", 3.0, 0.1, 10, decimals=1)),
         outputs=(Output("upper", "upper", pane="price"), Output("lower", "lower", pane="price")),
         lookback=Lookback(stages=(("period",),)),
+        convergence=Lookback(stages=(("period",),), scales=((9,),)),
         source="ATR bands around the candle midpoint, without Supertrend's trailing logic or direction",
         # Frozen (ADR-0135): strategies that use it keep these bands.
         legacy=True,
@@ -186,6 +218,8 @@ def supertrend(df: pd.DataFrame, p: dict) -> pd.DataFrame:
             Output("direction", "direction", range=(-1, 1), levels=(0,)),
         ),
         lookback=Lookback(stages=(("period",),)),
+        # Its trailing line carries state from before the period too.
+        convergence=Lookback(stages=(("period",),), scales=((8,),), candles=60),
         source=(
             "Supertrend (Olivier Seban), computed as TradingView's ta.supertrend computes it, warm-up "
             "included: true range and Wilder's RMA seeded as Pine seeds them, bands around (high + low) / 2 "

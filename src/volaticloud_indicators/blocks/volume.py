@@ -18,6 +18,7 @@ from ._params import period
         params=(),
         outputs=(Output("obv", ""),),
         lookback=Lookback(),
+        cumulative=True,
         source="TA-Lib OBV (Granville's on-balance volume)",
     )
 )
@@ -102,6 +103,7 @@ def cmf(df: pd.DataFrame, p: dict) -> pd.DataFrame:
         params=(),
         outputs=(Output("ad", ""),),
         lookback=Lookback(),
+        cumulative=True,
         source="TA-Lib AD (Chaikin accumulation/distribution line)",
     )
 )

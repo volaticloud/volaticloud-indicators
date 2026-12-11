@@ -8,6 +8,7 @@ the block's function, so the two cannot drift.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Literal
@@ -147,13 +148,26 @@ class Lookback:
     # order. Such a lookback has no stages or candles of its own.
     param: str | None = None
     options: tuple[tuple[str, Lookback], ...] = ()
+    # A multiplier per name of each stage, in the stages' shape; 1 when left
+    # out. A convergence declaration needs them: an EMA of n settles within
+    # 1e-6 after about 6n candles, not n.
+    scales: tuple[tuple[float, ...], ...] = ()
+
+    def scale_of(self, i: int, j: int) -> float:
+        return self.scales[i][j] if self.scales else 1
 
     def need(self, params: dict) -> int:
         """The candles needed with params (each period parameter's value, and
         the chosen option of param)."""
         if self.param is not None:
             return dict(self.options)[params[self.param]].need(params)
-        return sum(max(int(params[name]) for name in stage) for stage in self.stages) + self.candles
+        return (
+            sum(
+                math.ceil(max(self.scale_of(i, j) * int(params[name]) for j, name in enumerate(stage)))
+                for i, stage in enumerate(self.stages)
+            )
+            + self.candles
+        )
 
 
 @dataclass(frozen=True)
@@ -184,6 +198,15 @@ class Entry:
     # Every other block: the candles it needs before its first value, from
     # its period parameters. A block declares exactly one of the two.
     lookback: Lookback | None = None
+    # A recursive block's convergence (#11): the candles after which its
+    # value no longer depends on where the loaded history starts, within
+    # warmup.TOLERANCE. None for a block that has converged at its lookback (a
+    # window: SMA, Bollinger Bands). A host must load the lookback, and loads
+    # the convergence too where the exchange has that much history.
+    convergence: Lookback | None = None
+    # A running total from the first candle loaded (OBV, A/D): its level never
+    # converges, whatever the history; only its changes do, at its lookback.
+    cumulative: bool = False
     source: str = ""
 
     def __post_init__(self):
@@ -207,32 +230,53 @@ class Entry:
         if (self.warmup is None) == (self.lookback is None):
             raise ValueError(f"block {self.id}: declare exactly one of warmup and lookback")
         if self.lookback is None:
+            if self.convergence is not None or self.cumulative:
+                raise ValueError(f"block {self.id}: a session block converges at its warmup")
             return
-        lb = self.lookback
+        for name, lb in (("lookback", self.lookback), ("convergence", self.convergence)):
+            if lb is not None:
+                self._check_declaration(name, lb)
+
+    def _check_declaration(self, name: str, lb: Lookback):
+        """A lookback or convergence: stages of period parameters, or one
+        declaration per option of the select parameter that chooses."""
         if lb.param is None:
             if lb.options:
-                raise ValueError(f"block {self.id}: lookback options need the select parameter that chooses them")
-            self._check_stages(lb)
+                raise ValueError(f"block {self.id}: {name} options need the select parameter that chooses them")
+            self._check_stages(name, lb)
             return
         if lb.stages or lb.candles:
-            raise ValueError(f"block {self.id}: a lookback has stages or options, not both")
+            raise ValueError(f"block {self.id}: a {name} has stages or options, not both")
         chooser = next((p for p in self.params if p.name == lb.param), None)
         if chooser is None or chooser.type != "select" or chooser.column:
-            raise ValueError(f"block {self.id}: lookback.param must name a select parameter, got {lb.param}")
-        if [name for name, _ in lb.options] != list(chooser.options):
-            raise ValueError(f"block {self.id}: a lookback by {lb.param} declares every option, in its order")
+            raise ValueError(f"block {self.id}: {name}.param must name a select parameter, got {lb.param}")
+        if [option for option, _ in lb.options] != list(chooser.options):
+            raise ValueError(f"block {self.id}: a {name} by {lb.param} declares every option, in its order")
         for _, option in lb.options:
             if option.param is not None:
-                raise ValueError(f"block {self.id}: a lookback option cannot choose again")
-            self._check_stages(option)
+                raise ValueError(f"block {self.id}: a {name} option cannot choose again")
+            self._check_stages(name, option)
 
-    def _check_stages(self, lb: Lookback):
+    def _check_stages(self, name: str, lb: Lookback):
         periods = {p.name for p in self.params if p.period}
         for stage in lb.stages:
             if not stage or not set(stage) <= periods:
-                raise ValueError(f"block {self.id}: a lookback stage names period parameters, got {stage}")
+                raise ValueError(f"block {self.id}: a {name} stage names period parameters, got {stage}")
         if lb.candles < 0:
-            raise ValueError(f"block {self.id}: lookback.candles must not be negative")
+            raise ValueError(f"block {self.id}: {name}.candles must not be negative")
+        if lb.scales and (
+            len(lb.scales) != len(lb.stages)
+            or any(len(sc) != len(st) for sc, st in zip(lb.scales, lb.stages, strict=True))
+            or any(v < 1 for sc in lb.scales for v in sc)
+        ):
+            raise ValueError(f"block {self.id}: {name}.scales must match its stages, each at least 1")
+
+    def converged_need(self, params: dict) -> int:
+        """The candles after which the block's value no longer depends on
+        where its history starts: its convergence, never less than its
+        lookback."""
+        need = self.lookback.need(params) if self.lookback else 0
+        return max(need, self.convergence.need(params)) if self.convergence else need
 
     def _check_kind(self):
         """Each kind's contract: what a condition may do with the block depends

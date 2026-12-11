@@ -87,6 +87,19 @@ block:
   shift. A block whose calculation a select parameter chooses (the Moving
   Average's `type`) declares a lookback per option instead (`param`,
   `options`). The tests measure every declaration against the block's output;
+- for a recursive block, its `convergence`: the candles after which its value
+  no longer depends on where the loaded history starts, within 1e-6 of the
+  output's typical size (`warmup.TOLERANCE`). An EMA has a value after its
+  period but settles only after about 6 periods, Wilder's RSI and ATR after
+  about 11; a live bot with short history and a backtest with long history
+  disagree until then. Same shape as `lookback`, whose stages may carry
+  `scales`, a multiplier per period (EMA: 7). `null` for a block that has
+  converged at its lookback (a window: SMA, Bollinger Bands). A host must load
+  the `lookback`, and loads the convergence where the exchange has that much
+  history. `warmup.measure_convergence` measures it; the tests hold every
+  declaration to it on fresh data, never short and never more than twice the
+  need. `cumulative` marks a running total (OBV, A/D): its level depends on
+  the first candle loaded whatever the history, and only its changes converge;
 - for patterns and market events, the `directions` their one `signal` output
   fires in. `signal` is +1 on a candle where a bullish form completes, -1
   where a bearish one does, and 0 elsewhere, never NaN: a Pattern reads 0, not

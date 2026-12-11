@@ -1,7 +1,6 @@
 """The catalog: every building block's typed contract, exported as catalog.json."""
 
 import json
-import random
 from pathlib import Path
 
 import numpy as np
@@ -282,13 +281,15 @@ def _random_walk(n: int = 3000):
     )
 
 
-def _period_samples(entry, count: int = 12):
-    """The defaults, each period's bounds, and random values in between."""
+def _period_samples(entry):
+    """The defaults, every period at its minimum and at its maximum together,
+    then each period at its minimum, midpoint and maximum with the others at
+    their defaults: deterministic corners, not random draws (#11)."""
     periods = [p for p in entry.params if p.period]
-    rng = random.Random(f"{entry.id}-5081")
-    samples = [{p.name: int(p.default) for p in periods}]
-    samples += [{p.name: int(p.min) for p in periods}, {p.name: int(p.max) for p in periods}]
-    samples += [{p.name: rng.randint(int(p.min), int(p.max)) for p in periods} for _ in range(count)]
+    base = {p.name: int(p.default) for p in periods}
+    samples = [base, {p.name: int(p.min) for p in periods}, {p.name: int(p.max) for p in periods}]
+    for p in periods:
+        samples += [{**base, p.name: v} for v in (int(p.min), (int(p.min) + int(p.max)) // 2, int(p.max))]
     return samples if periods else samples[:1]
 
 
@@ -302,6 +303,9 @@ def _choice_samples(entry):
     for option, _ in lb.options:
         for params in _period_samples(entry):
             yield {**params, lb.param: option}
+
+
+TALIB_08 = tuple(int(x) for x in __import__("talib").__version__.split(".")[:2]) >= (0, 8)
 
 
 @pytest.mark.parametrize("block_id", [b.entry.id for b in registry.all_blocks() if b.entry.kind == "indicator"])
@@ -320,7 +324,11 @@ def test_a_declared_lookback_is_what_the_block_needs(block_id):
         need = entry.lookback.need(params)
         try:
             out = vci.compute(df, block_id, params)
-        except Exception:  # noqa: BLE001 - an engine refuses some bounds (2025.10: period 1); nothing to warm up
+        except Exception:
+            # Only an engine older than the platform's refuses a bound: 2025.10's
+            # TA-Lib refuses a period of 1 (#11: the default sample always runs).
+            if TALIB_08 or params == _period_samples(entry)[0] or 1 not in params.values():
+                raise
             continue
         valid = out.notna().all(axis=1).to_numpy()
         assert valid[need:].all(), f"{block_id} {params}: NaN after its declared {need} candles"

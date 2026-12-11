@@ -18,6 +18,7 @@ from ._params import factor, period, source
         params=(period("period", 14, 1, 100),),
         outputs=(Output("atr", ""),),
         lookback=Lookback(stages=(("period",),)),
+        convergence=Lookback(stages=(("period",),), scales=((13,),)),
         source="TA-Lib ATR (Wilder's average true range)",
     )
 )
@@ -74,6 +75,7 @@ def bollinger(df: pd.DataFrame, p: dict) -> pd.DataFrame:
             Output("lower", "lower", pane="price"),
         ),
         lookback=Lookback(stages=(("period", "atr_period"),)),
+        convergence=Lookback(stages=(("period", "atr_period"),), scales=((7, 9),)),
         source="Keltner channels: an EMA of the source with TA-Lib ATR bands",
     )
 )

@@ -177,4 +177,8 @@ def test_a_pattern_declares_ta_libs_own_lookback(block_id):
     cannot be measured from its output: it is TA-Lib's own lookback, which a
     host loads before reading the pattern (VolatiCloud #5104 review)."""
     function, _ = PATTERNS[block_id]
-    assert _entries()[block_id]["lookback"] == {"stages": [], "candles": talib.abstract.Function(function).lookback}
+    assert _entries()[block_id]["lookback"] == {
+        "stages": [],
+        "scales": [],
+        "candles": talib.abstract.Function(function).lookback,
+    }

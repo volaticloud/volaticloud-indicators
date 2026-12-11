@@ -70,8 +70,15 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.SMA.name",
         "description": "buildingBlocks.SMA.description",
@@ -153,8 +160,27 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": {
+        "stages": [
+          [
+            "period"
+          ]
+        ],
+        "scales": [
+          [
+            7
+          ]
+        ],
+        "candles": 0
+      },
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.EMA.name",
         "description": "buildingBlocks.EMA.description",
@@ -236,8 +262,15 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.WMA.name",
         "description": "buildingBlocks.WMA.description",
@@ -322,8 +355,36 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": {
+        "stages": [
+          [
+            "period"
+          ],
+          [
+            "period"
+          ]
+        ],
+        "scales": [
+          [
+            5
+          ],
+          [
+            4
+          ]
+        ],
+        "candles": 0
+      },
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.DEMA.name",
         "description": "buildingBlocks.DEMA.description",
@@ -411,8 +472,45 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": {
+        "stages": [
+          [
+            "period"
+          ],
+          [
+            "period"
+          ],
+          [
+            "period"
+          ]
+        ],
+        "scales": [
+          [
+            4
+          ],
+          [
+            3
+          ],
+          [
+            3
+          ]
+        ],
+        "candles": 0
+      },
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.TEMA.name",
         "description": "buildingBlocks.TEMA.description",
@@ -494,8 +592,27 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": {
+        "stages": [
+          [
+            "period"
+          ]
+        ],
+        "scales": [
+          [
+            6.5
+          ]
+        ],
+        "candles": 90
+      },
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.KAMA.name",
         "description": "buildingBlocks.KAMA.description",
@@ -601,6 +718,7 @@
       "warmup": null,
       "lookback": {
         "stages": [],
+        "scales": [],
         "candles": 0,
         "param": "type",
         "options": {
@@ -608,6 +726,11 @@
             "stages": [
               [
                 "period"
+              ]
+            ],
+            "scales": [
+              [
+                1
               ]
             ],
             "candles": 0
@@ -618,12 +741,22 @@
                 "period"
               ]
             ],
+            "scales": [
+              [
+                1
+              ]
+            ],
             "candles": 0
           },
           "WMA": {
             "stages": [
               [
                 "period"
+              ]
+            ],
+            "scales": [
+              [
+                1
               ]
             ],
             "candles": 0
@@ -635,6 +768,14 @@
               ],
               [
                 "period"
+              ]
+            ],
+            "scales": [
+              [
+                1
+              ],
+              [
+                1
               ]
             ],
             "candles": 0
@@ -651,6 +792,17 @@
                 "period"
               ]
             ],
+            "scales": [
+              [
+                1
+              ],
+              [
+                1
+              ],
+              [
+                1
+              ]
+            ],
             "candles": 0
           },
           "TRIMA": {
@@ -659,12 +811,22 @@
                 "period"
               ]
             ],
+            "scales": [
+              [
+                1
+              ]
+            ],
             "candles": 0
           },
           "KAMA": {
             "stages": [
               [
                 "period"
+              ]
+            ],
+            "scales": [
+              [
+                1
               ]
             ],
             "candles": 0
@@ -690,10 +852,32 @@
                 "period"
               ]
             ],
+            "scales": [
+              [
+                1
+              ],
+              [
+                1
+              ],
+              [
+                1
+              ],
+              [
+                1
+              ],
+              [
+                1
+              ],
+              [
+                1
+              ]
+            ],
             "candles": 0
           }
         }
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.MA.name",
         "description": "buildingBlocks.MA.description",
@@ -792,8 +976,15 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.LINREG.name",
         "description": "buildingBlocks.LINREG.description",
@@ -916,8 +1107,39 @@
             "signal"
           ]
         ],
+        "scales": [
+          [
+            1,
+            1
+          ],
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": {
+        "stages": [
+          [
+            "fast",
+            "slow"
+          ],
+          [
+            "signal"
+          ]
+        ],
+        "scales": [
+          [
+            8,
+            8
+          ],
+          [
+            5
+          ]
+        ],
+        "candles": 0
+      },
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.MACD.name",
         "description": "buildingBlocks.MACD.description",
@@ -1009,8 +1231,36 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": {
+        "stages": [
+          [
+            "period"
+          ],
+          [
+            "period"
+          ]
+        ],
+        "scales": [
+          [
+            9
+          ],
+          [
+            8
+          ]
+        ],
+        "candles": 0
+      },
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.ADX.name",
         "description": "buildingBlocks.ADX.description",
@@ -1103,8 +1353,15 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 1
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.AROON.name",
         "description": "buildingBlocks.AROON.description",
@@ -1230,8 +1487,20 @@
             "base"
           ]
         ],
+        "scales": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.ICHIMOKU.name",
         "description": "buildingBlocks.ICHIMOKU.description",
@@ -1313,8 +1582,15 @@
       "warmup": null,
       "lookback": {
         "stages": [],
+        "scales": [],
         "candles": 1
       },
+      "convergence": {
+        "stages": [],
+        "scales": [],
+        "candles": 800
+      },
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.SAR.name",
         "description": "buildingBlocks.SAR.description",
@@ -1402,8 +1678,27 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": {
+        "stages": [
+          [
+            "period"
+          ]
+        ],
+        "scales": [
+          [
+            9
+          ]
+        ],
+        "candles": 0
+      },
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.SUPERTREND.name",
         "description": "buildingBlocks.SUPERTREND.description",
@@ -1497,8 +1792,27 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": {
+        "stages": [
+          [
+            "period"
+          ]
+        ],
+        "scales": [
+          [
+            8
+          ]
+        ],
+        "candles": 60
+      },
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.SUPERTREND_TRAILING.name",
         "description": "buildingBlocks.SUPERTREND_TRAILING.description",
@@ -1550,8 +1864,11 @@
       "warmup": null,
       "lookback": {
         "stages": [],
+        "scales": [],
         "candles": 1
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.PIVOT.name",
         "description": "buildingBlocks.PIVOT.description",
@@ -1643,6 +1960,8 @@
         "param": "anchor"
       },
       "lookback": null,
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.PIVOT_SESSION.name",
         "description": "buildingBlocks.PIVOT_SESSION.description",
@@ -1714,8 +2033,27 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": {
+        "stages": [
+          [
+            "period"
+          ]
+        ],
+        "scales": [
+          [
+            14
+          ]
+        ],
+        "candles": 0
+      },
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.RSI.name",
         "description": "buildingBlocks.RSI.description",
@@ -1838,8 +2176,21 @@
             "d"
           ]
         ],
+        "scales": [
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.STOCH.name",
         "description": "buildingBlocks.STOCH.description",
@@ -1965,8 +2316,45 @@
             "d"
           ]
         ],
+        "scales": [
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": {
+        "stages": [
+          [
+            "period"
+          ],
+          [
+            "k"
+          ],
+          [
+            "d"
+          ]
+        ],
+        "scales": [
+          [
+            14
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ],
+        "candles": 0
+      },
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.STOCH_RSI.name",
         "description": "buildingBlocks.STOCH_RSI.description",
@@ -2032,8 +2420,15 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.CCI.name",
         "description": "buildingBlocks.CCI.description",
@@ -2099,8 +2494,15 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.WILLR.name",
         "description": "buildingBlocks.WILLR.description",
@@ -2162,8 +2564,15 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.MOM.name",
         "description": "buildingBlocks.MOM.description",
@@ -2225,8 +2634,15 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.ROC.name",
         "description": "buildingBlocks.ROC.description",
@@ -2332,8 +2748,17 @@
             "slow"
           ]
         ],
+        "scales": [
+          [
+            1,
+            1,
+            1
+          ]
+        ],
         "candles": 1
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.ULTOSC.name",
         "description": "buildingBlocks.ULTOSC.description",
@@ -2455,8 +2880,39 @@
             "signal"
           ]
         ],
+        "scales": [
+          [
+            1,
+            1
+          ],
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": {
+        "stages": [
+          [
+            "fast",
+            "slow"
+          ],
+          [
+            "signal"
+          ]
+        ],
+        "scales": [
+          [
+            8,
+            8
+          ],
+          [
+            5
+          ]
+        ],
+        "candles": 0
+      },
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.PPO.name",
         "description": "buildingBlocks.PPO.description",
@@ -2526,8 +2982,15 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 1
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.CMO.name",
         "description": "buildingBlocks.CMO.description",
@@ -2595,8 +3058,45 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ],
         "candles": 1
       },
+      "convergence": {
+        "stages": [
+          [
+            "period"
+          ],
+          [
+            "period"
+          ],
+          [
+            "period"
+          ]
+        ],
+        "scales": [
+          [
+            4
+          ],
+          [
+            4
+          ],
+          [
+            3
+          ]
+        ],
+        "candles": 1
+      },
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.TRIX.name",
         "description": "buildingBlocks.TRIX.description",
@@ -2656,8 +3156,27 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": {
+        "stages": [
+          [
+            "period"
+          ]
+        ],
+        "scales": [
+          [
+            13
+          ]
+        ],
+        "candles": 0
+      },
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.ATR.name",
         "description": "buildingBlocks.ATR.description",
@@ -2717,8 +3236,15 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.NATR.name",
         "description": "buildingBlocks.NATR.description",
@@ -2799,8 +3325,15 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.STDDEV.name",
         "description": "buildingBlocks.STDDEV.description",
@@ -2885,8 +3418,15 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.ZSCORE.name",
         "description": "buildingBlocks.ZSCORE.description",
@@ -2988,8 +3528,15 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.BB.name",
         "description": "buildingBlocks.BB.description",
@@ -3128,8 +3675,30 @@
             "atr_period"
           ]
         ],
+        "scales": [
+          [
+            1,
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": {
+        "stages": [
+          [
+            "period",
+            "atr_period"
+          ]
+        ],
+        "scales": [
+          [
+            7,
+            9
+          ]
+        ],
+        "candles": 0
+      },
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.KC.name",
         "description": "buildingBlocks.KC.description",
@@ -3170,8 +3739,11 @@
       "warmup": null,
       "lookback": {
         "stages": [],
+        "scales": [],
         "candles": 0
       },
+      "convergence": null,
+      "cumulative": true,
       "i18n": {
         "name": "buildingBlocks.OBV.name",
         "description": "buildingBlocks.OBV.description",
@@ -3235,8 +3807,15 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.MFI.name",
         "description": "buildingBlocks.MFI.description",
@@ -3272,8 +3851,11 @@
       "warmup": null,
       "lookback": {
         "stages": [],
+        "scales": [],
         "candles": 199
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.VWAP.name",
         "description": "buildingBlocks.VWAP.description",
@@ -3321,6 +3903,8 @@
         "param": "anchor"
       },
       "lookback": null,
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.VWAP_SESSION.name",
         "description": "buildingBlocks.VWAP_SESSION.description",
@@ -3385,8 +3969,15 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.CMF.name",
         "description": "buildingBlocks.CMF.description",
@@ -3422,8 +4013,11 @@
       "warmup": null,
       "lookback": {
         "stages": [],
+        "scales": [],
         "candles": 0
       },
+      "convergence": null,
+      "cumulative": true,
       "i18n": {
         "name": "buildingBlocks.AD.name",
         "description": "buildingBlocks.AD.description",
@@ -3503,8 +4097,16 @@
             "slow"
           ]
         ],
+        "scales": [
+          [
+            1,
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.ADOSC.name",
         "description": "buildingBlocks.ADOSC.description",
@@ -3547,8 +4149,11 @@
       "warmup": null,
       "lookback": {
         "stages": [],
+        "scales": [],
         "candles": 2
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.CDL_ENGULFING.name",
         "description": "buildingBlocks.CDL_ENGULFING.description",
@@ -3587,8 +4192,11 @@
       "warmup": null,
       "lookback": {
         "stages": [],
+        "scales": [],
         "candles": 11
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.CDL_HAMMER.name",
         "description": "buildingBlocks.CDL_HAMMER.description",
@@ -3627,8 +4235,11 @@
       "warmup": null,
       "lookback": {
         "stages": [],
+        "scales": [],
         "candles": 11
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.CDL_SHOOTING_STAR.name",
         "description": "buildingBlocks.CDL_SHOOTING_STAR.description",
@@ -3667,8 +4278,11 @@
       "warmup": null,
       "lookback": {
         "stages": [],
+        "scales": [],
         "candles": 12
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.CDL_MORNING_STAR.name",
         "description": "buildingBlocks.CDL_MORNING_STAR.description",
@@ -3707,8 +4321,11 @@
       "warmup": null,
       "lookback": {
         "stages": [],
+        "scales": [],
         "candles": 12
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.CDL_EVENING_STAR.name",
         "description": "buildingBlocks.CDL_EVENING_STAR.description",
@@ -3745,8 +4362,11 @@
       "warmup": null,
       "lookback": {
         "stages": [],
+        "scales": [],
         "candles": 10
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.CDL_DOJI.name",
         "description": "buildingBlocks.CDL_DOJI.description",
