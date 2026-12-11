@@ -17,6 +17,6 @@
   "TRIX": [{}, {"period": 30}, {"period": 2}],
   "NATR": [{}, {"period": 30}, {"period": 1}],
   "STDDEV": [{}, {"period": 50, "source": "high"}, {"period": 2}],
-  "ZSCORE": [{}, {"period": 50, "source": "low"}, {"period": 2}],
+  "ZSCORE": [{}, {"period": 50, "source": "low"}, {"period": 3}],
   "ADOSC": [{}, {"fast": 2, "slow": 20}]
 }

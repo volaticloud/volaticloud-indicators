@@ -49,7 +49,7 @@ def _wilder_atr(df, n):
     return atr
 
 
-@pytest.mark.parametrize("n", [2, 14, 30])
+@pytest.mark.parametrize("n", [1, 2, 14, 30])
 def test_natr_is_the_average_true_range_in_percent_of_the_close(n):
     df = _frame()
     got = vci.compute(df, "NATR", {"period": n})["natr"].to_numpy()
@@ -156,3 +156,13 @@ def test_the_chaikin_oscillator_takes_the_shorter_period_as_the_fast_one():
     a = vci.compute(df, "ADOSC", {"fast": 10, "slow": 3})
     b = vci.compute(df, "ADOSC", {"fast": 3, "slow": 10})
     pd.testing.assert_frame_equal(a, b)
+
+
+def test_a_zscore_of_two_values_says_nothing_so_the_minimum_is_three():
+    """Over two values each sits exactly one deviation from their mean."""
+    df = _frame()
+    x = df["close"]
+    z2 = ((x - x.rolling(2).mean()) / x.rolling(2).std(ddof=0)).dropna()
+    assert set(np.round(z2.abs(), 9)) == {1.0}
+    zscore = _entry("ZSCORE")
+    assert zscore["params"][0]["min"] == 3

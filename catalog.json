@@ -2729,7 +2729,7 @@
           "natr": "buildingBlocks.NATR.outputs.natr"
         }
       },
-      "source": "TA-Lib NATR: Wilder's average true range as a percent of the close"
+      "source": "TA-Lib NATR: Wilder's average true range as a percent of the close. At period 1 the average is the true range itself, 100 * TRANGE / close: TA-Lib's NATR returns the raw true range there, in price units"
     },
     {
       "id": "STDDEV",
@@ -2824,7 +2824,7 @@
           "name": "period",
           "type": "int",
           "default": 20,
-          "min": 2,
+          "min": 3,
           "max": 500,
           "period": true,
           "optimisable": true,
@@ -2834,7 +2834,7 @@
               40
             ],
             "safe_max": [
-              2,
+              3,
               500
             ]
           }
