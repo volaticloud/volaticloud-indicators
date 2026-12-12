@@ -10,6 +10,15 @@ A session is the UTC day, week (from Monday) or month a candle opens in. A
 block reads only the candles of the current session and of sessions already
 over, so it never uses a future candle. A session the data starts inside is
 only partly known: what it would give is missing (NaN), never wrong.
+
+A session is whole once its first candle is in the data, unless the data
+starts inside it. Candles missing inside a session (an exchange outage, a
+delisting pause) are not detected: a block computes over the candles that are
+there, so a VWAP accumulates without them and a pivot takes the high, low and
+close of the candles present. A session missing entirely is a missing session:
+what reads it as the previous one is missing. tests/test_session_gaps.py pins
+this; detecting interior gaps would change published values, so it waits for
+2.0 (#6).
 """
 
 import pandas as pd
@@ -20,6 +29,12 @@ from ._order import ORDER
 from ._params import factor
 
 ANCHORS = ("day", "week", "month")
+
+# What every session block's source says a whole session is (#6).
+WHOLE = (
+    "; a session is whole once its first candle is in the data, unless the data starts inside it, and "
+    "candles missing inside a session are not detected: it reads the candles that are there"
+)
 
 
 def anchor(default: str = "day") -> Param:
@@ -36,7 +51,8 @@ def previous_start(start: pd.DatetimeIndex, anchor: str) -> pd.DatetimeIndex:
 
 def sessions(df: pd.DataFrame, anchor: str) -> tuple[pd.Series, pd.Series]:
     """Each candle's session start, and whether the data holds that session
-    from its start."""
+    from its start. Only that is checked: a session with candles missing
+    inside it counts as whole (see the module docstring)."""
     if "date" not in df.columns:
         raise BuildingBlockError("a session block needs the candles' date column")
     date = pd.to_datetime(df["date"], utc=True)
@@ -68,7 +84,7 @@ def sessions(df: pd.DataFrame, anchor: str) -> tuple[pd.Series, pd.Series]:
         warmup=SessionWarmup(sessions=1),
         source=(
             "Volume-weighted average of the typical price (high + low + close) / 3, "
-            "restarting at each UTC day, week (Monday) or month"
+            "restarting at each UTC day, week (Monday) or month" + WHOLE
         ),
     )
 )
@@ -135,7 +151,7 @@ def per_candle(per_session: pd.DataFrame, keys: pd.Series, index) -> pd.DataFram
             "Classic floor-trader pivot points of the previous complete UTC day, week (Monday) or "
             "month: P = (H + L + C) / 3, R1 = 2P - L, S1 = 2P - H, R2 = P + (H - L), "
             "S2 = P - (H - L), R3 = H + 2(P - L), S3 = L - 2(H - P); missing when that session is not in "
-            "the data whole"
+            "the data whole" + WHOLE
         ),
     )
 )
@@ -177,7 +193,7 @@ def pivot_session(df: pd.DataFrame, p: dict) -> pd.DataFrame:
         source=(
             "Session levels of the UTC day, week (Monday) or month: the current session's open and its high and "
             "low so far (through this candle), and the previous complete session's high, low and close; "
-            "missing for a session the data does not hold from its start"
+            "missing for a session the data does not hold from its start" + WHOLE
         ),
     )
 )
@@ -215,7 +231,7 @@ def session_levels(df: pd.DataFrame, p: dict) -> pd.DataFrame:
         warmup=SessionWarmup(sessions=1),
         source=(
             "VWAP_SESSION with bands at multiplier volume-weighted standard deviations of the typical price "
-            "from the session start: sigma^2 = sum(v * tp^2) / sum(v) - vwap^2"
+            "from the session start: sigma^2 = sum(v * tp^2) / sum(v) - vwap^2" + WHOLE
         ),
     )
 )
