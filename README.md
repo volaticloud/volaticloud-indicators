@@ -78,7 +78,7 @@ answers differently from TA-Lib 0.6 (2025.10) by up to 100;
 - from 1.1, its `categories` (each one's key, `order`, `icon` and `i18n`
   keys; the English `label` and `description` are texts) and every block's
   `ordered` windows, as `tests/contract/1.1.json` records them;
-- from 1.2, each category's `color`, as `tests/contract/1.2.json` records it;
+- from 1.2, each category's `palette` slot, as `tests/contract/1.2.json` records it;
 - every published block: its id, kind, `min_engine`, `directions`, the
   kind of its convergence,
   parameters (name, type, default, bounds, select options, `step`,
@@ -107,7 +107,7 @@ called), and everything under `tools/`.
 - raise `schema_version`;
 - change a value a block computes on a supported engine;
 - remove a category, or change its key, `order`, `icon`, `i18n` keys or
-  `color`;
+  `palette` slot;
 - change an existing block's `ordered` windows, adding a chain included: a
   host refuses saves by them.
 
@@ -159,8 +159,10 @@ regeneration.
 `key` (what a block's `category` names), `order`, an `icon` key (a host draws
 its generic glyph for one it does not know), and the English `label` and
 `description`, and `i18n`, the keys a host's locales hold their texts at.
-From 1.2 each also names its `color` (`#RRGGBB`), which a host draws it in
-rather than picking one by its place, so a new category recolours none.
+From 1.2 each also names its `palette` slot (`categorical-1` to
+`categorical-12`): the entry of the host's categorical palette it is drawn
+in, resolved per theme and mode by the host, never picked by its place, so a
+new category recolours none.
 A minor version may add a
 category, so a host lists the ones the catalog publishes, never its own.
 

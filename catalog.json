@@ -17,7 +17,7 @@
         "label": "indicators.categories.trend.label",
         "description": "indicators.categories.trend.description"
       },
-      "color": "#2196F3"
+      "palette": "categorical-1"
     },
     {
       "key": "momentum",
@@ -29,7 +29,7 @@
         "label": "indicators.categories.momentum.label",
         "description": "indicators.categories.momentum.description"
       },
-      "color": "#FF9800"
+      "palette": "categorical-2"
     },
     {
       "key": "volatility",
@@ -41,7 +41,7 @@
         "label": "indicators.categories.volatility.label",
         "description": "indicators.categories.volatility.description"
       },
-      "color": "#9C27B0"
+      "palette": "categorical-3"
     },
     {
       "key": "volume",
@@ -53,7 +53,7 @@
         "label": "indicators.categories.volume.label",
         "description": "indicators.categories.volume.description"
       },
-      "color": "#00BCD4"
+      "palette": "categorical-4"
     },
     {
       "key": "patterns",
@@ -65,7 +65,7 @@
         "label": "indicators.categories.patterns.label",
         "description": "indicators.categories.patterns.description"
       },
-      "color": "#8D6E63"
+      "palette": "categorical-5"
     },
     {
       "key": "market_events",
@@ -77,7 +77,7 @@
         "label": "indicators.categories.market_events.label",
         "description": "indicators.categories.market_events.description"
       },
-      "color": "#5C6BC0"
+      "palette": "categorical-6"
     }
   ],
   "blocks": [

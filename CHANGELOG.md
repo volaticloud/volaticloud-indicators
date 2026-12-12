@@ -5,15 +5,18 @@
 Additive: `schema_version` stays 4, no frozen field changes, and no golden
 value moves.
 
-- `color` on every category (VolatiCloud #5224): the category's own colour,
-  `#RRGGBB` in upper-case hex. A host coloured categories by their place in
-  the list, so inserting or moving one recoloured every category after it;
-  it now reads the catalog's colour. The six are the colours VolatiCloud's
-  console already drew them in. The registry refuses a malformed colour and
-  two categories in one colour.
-- `color` is frozen for the rest of 1.x: `tests/contract/1.2.json` records
-  each category's colour as 1.2.0 publishes it, its sha256 pinned. A later
-  1.x may add a category with a colour of its own, never change one.
+- `palette` on every category (VolatiCloud #5224): the slot of the host's
+  categorical palette the category is drawn in, `categorical-1` to
+  `categorical-12`. A host coloured categories by their place in the list, so
+  inserting or moving one recoloured every category after it; it now reads
+  the category's slot. The slot is semantic, not a colour: the host resolves
+  it in its own design system, per theme and light or dark mode. The six take
+  slots 1 to 6, the colours VolatiCloud's console already drew them in. The
+  registry refuses a malformed or out-of-range slot and two categories in one
+  slot.
+- `palette` is frozen for the rest of 1.x: `tests/contract/1.2.json` records
+  each category's slot as 1.2.0 publishes it, its sha256 pinned. A later 1.x
+  may add a category in a free slot, never move one.
 
 ## 1.1.2
 

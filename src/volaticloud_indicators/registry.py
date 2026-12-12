@@ -40,9 +40,11 @@ class Category:
     order is its place in the palette, lowest first. icon names a glyph the
     host draws; a host draws its generic one for a key it does not know.
     label and description are the English texts, which a host shows where its
-    locale has no text at the i18n keys. color (1.2.0, VolatiCloud #5224) is
-    the category's own colour, "#RRGGBB": a host reads it instead of deriving
-    one from the category's place, so a new or moved category recolours none.
+    locale has no text at the i18n keys. palette (1.2.0, VolatiCloud #5224)
+    is the slot of the host's categorical palette the category is drawn in,
+    "categorical-1" to "categorical-12": a semantic slot, not a colour, so the
+    host resolves it per theme and mode, and a new or moved category takes no
+    other category's slot.
     """
 
     key: str
@@ -50,7 +52,7 @@ class Category:
     icon: str
     label: str
     description: str
-    color: str
+    palette: str
 
     def i18n(self) -> dict:
         # The keys VolatiCloud's console already holds its 13 locales' texts at.
@@ -61,17 +63,17 @@ class Category:
 # The sections, in palette order. A Pattern is in patterns and a Market event
 # in market_events, so each kind has its own section.
 CATEGORY_SPECS = (
-    Category("trend", 10, "trend", "Trend", "Identify market direction", "#2196F3"),
-    Category("momentum", 20, "momentum", "Momentum", "Measure speed of price changes", "#FF9800"),
-    Category("volatility", 30, "volatility", "Volatility", "Measure price variability", "#9C27B0"),
-    Category("volume", 40, "volume", "Volume", "Analyze trading volume", "#00BCD4"),
+    Category("trend", 10, "trend", "Trend", "Identify market direction", "categorical-1"),
+    Category("momentum", 20, "momentum", "Momentum", "Measure speed of price changes", "categorical-2"),
+    Category("volatility", 30, "volatility", "Volatility", "Measure price variability", "categorical-3"),
+    Category("volume", 40, "volume", "Volume", "Analyze trading volume", "categorical-4"),
     Category(
         "patterns",
         50,
         "patterns",
         "Patterns",
         "Candle patterns, detected on a candle or within the last few",
-        "#8D6E63",
+        "categorical-5",
     ),
     Category(
         "market_events",
@@ -79,28 +81,37 @@ CATEGORY_SPECS = (
         "market_events",
         "Market events",
         "Structure in price, confirmed once its candles have closed: swings, breaks, gaps and divergences",
-        "#5C6BC0",
+        "categorical-6",
     ),
 )
 
 
+# The slots of a host's categorical palette a category may take: VolatiCloud's
+# design system defines categorical-1 to categorical-12 in each mode. A host
+# palette that grows lets a later minor widen this; narrowing it is a break.
+PALETTE_SLOTS = 12
+
+
 def check_categories(specs: tuple[Category, ...]) -> None:
-    """Each category once, each in a palette place and a colour of its own:
-    two at one order would leave a host's palette to the order it happened to
-    read them in, and two in one colour cannot be told apart in it."""
-    keys, orders, colors = set(), set(), set()
+    """Each category once, each in a palette place and a palette slot of its
+    own: two at one order would leave a host's palette to the order it
+    happened to read them in, and two in one slot cannot be told apart."""
+    keys, orders, slots = set(), set(), set()
     for c in specs:
         if c.key in keys:
             raise ValueError(f"category {c.key} is declared twice")
         if c.order in orders:
             raise ValueError(f"category {c.key}: another category already has order {c.order}")
-        if not re.fullmatch(r"#[0-9A-F]{6}", c.color):
-            raise ValueError(f"category {c.key}: color {c.color!r} is not #RRGGBB (upper-case hex)")
-        if c.color in colors:
-            raise ValueError(f"category {c.key}: another category already has colour {c.color}")
+        m = re.fullmatch(r"categorical-([1-9][0-9]*)", c.palette)
+        if not m or int(m.group(1)) > PALETTE_SLOTS:
+            raise ValueError(
+                f"category {c.key}: palette {c.palette!r} is not categorical-1 to categorical-{PALETTE_SLOTS}"
+            )
+        if c.palette in slots:
+            raise ValueError(f"category {c.key}: another category already has palette slot {c.palette}")
         keys.add(c.key)
         orders.add(c.order)
-        colors.add(c.color)
+        slots.add(c.palette)
 
 
 check_categories(CATEGORY_SPECS)

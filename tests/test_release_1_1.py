@@ -129,9 +129,9 @@ def test_adding_a_category_or_changing_its_text_is_not_a_break():
 
 
 def test_the_registry_refuses_two_categories_in_one_palette_place():
-    specs = (*registry.CATEGORY_SPECS, Category("lunar", 10, "moon", "Lunar", "Moon phases", "#000001"))
+    specs = (*registry.CATEGORY_SPECS, Category("lunar", 10, "moon", "Lunar", "Moon phases", "categorical-7"))
     with pytest.raises(ValueError, match="order 10"):
         registry.check_categories(specs)
     with pytest.raises(ValueError, match="trend"):
-        registry.check_categories((*registry.CATEGORY_SPECS, Category("trend", 70, "t", "T", "D", "#000002")))
+        registry.check_categories((*registry.CATEGORY_SPECS, Category("trend", 70, "t", "T", "D", "categorical-8")))
     registry.check_categories(registry.CATEGORY_SPECS)
