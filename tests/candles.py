@@ -29,10 +29,24 @@ ADMISSION_CANDLE_SETS = CANDLE_SETS + ("month_cross", "patterns")
 DETECTION_CANDLE_SETS = ADMISSION_CANDLE_SETS + ("forms",)
 
 
-def admission_candle_sets(kind: str) -> tuple[str, ...]:
+# Candles whose close is missing, high and low present
+# (tools/make_missing_close.py). A block is captured on them once its handling
+# of a missing close has been checked against a documented reference, and its
+# values there are pinned from then on: SUPERTREND_TRAILING from 1.3.0, against
+# Pine's ta.tr(true) (#7). Candles with no high or low are pinned nowhere: Pine
+# does not document how its ta.rma resumes after one (#30). Adding a block here
+# adds cases and changes none.
+MISSING_CLOSE = "missing_close"
+MISSING_CLOSE_PINNED = ("SUPERTREND_TRAILING",)
+
+
+def admission_candle_sets(kind: str, block_id: str | None = None) -> tuple[str, ...]:
     """The candle sets a block of kind admitted after the package began is
-    captured on."""
-    return ADMISSION_CANDLE_SETS if kind == "indicator" else DETECTION_CANDLE_SETS
+    captured on; with its id, missing_close too where that is pinned."""
+    sets = ADMISSION_CANDLE_SETS if kind == "indicator" else DETECTION_CANDLE_SETS
+    if block_id in MISSING_CLOSE_PINNED:
+        sets += (MISSING_CLOSE,)
+    return sets
 
 
 def load_candles(name: str) -> pd.DataFrame:

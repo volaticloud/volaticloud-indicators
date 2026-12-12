@@ -10,7 +10,7 @@ back from the package.
 import numpy as np
 import pandas as pd
 import pytest
-from candles import load_candles
+from candles import MISSING_CLOSE, load_candles
 
 import volaticloud_indicators as vci
 
@@ -65,11 +65,18 @@ def pine_supertrend(df, factor, atr_period):
             direction := close < lowerBand ? 1 : -1
         superTrend := direction == -1 ? lowerBand : upperBand
 
-    ta.tr(true) is high - low where close[1] is na; ta.rma(src, n) is
-    na(sum[1]) ? ta.sma(src, n) : src / n + (1 - 1 / n) * nz(sum[1]).
+    ta.tr(true) is high - low where close[1] is na, and na where high or low
+    is; ta.rma(src, n) is
+    na(sum[1]) ? ta.sma(src, n) : src / n + (1 - 1 / n) * nz(sum[1]), so an na
+    source makes the RMA na, and the next bar re-seeds it from ta.sma, which is
+    na while any of its n sources is. Arithmetic with na is na. A missing
+    candle value (NaN) is Pine's na. The ta.tr(true) rule is the user
+    manual's. The RMA's na handling is the documented pine_rma equivalent,
+    not a verified run of the built-in, whose reference remarks say it
+    ignores na sources (#30).
     Returns Pine's (superTrend, direction): direction -1 is an uptrend."""
     na = None
-    high, low, close = (df[c].tolist() for c in ("high", "low", "close"))
+    high, low, close = ([na if x != x else x for x in df[c].tolist()] for c in ("high", "low", "close"))
 
     def nz(x):
         return 0.0 if x is na else x
@@ -84,16 +91,21 @@ def pine_supertrend(df, factor, atr_period):
             return series[i - 1] if i > 0 else na
 
         c1 = prev(close)
-        tr.append(high[i] - low[i] if c1 is na else max(high[i] - low[i], abs(high[i] - c1), abs(low[i] - c1)))
+        if high[i] is na or low[i] is na:
+            tr.append(na)
+        elif c1 is na:
+            tr.append(high[i] - low[i])
+        else:
+            tr.append(max(high[i] - low[i], abs(high[i] - c1), abs(low[i] - c1)))
         if prev(atr) is na:
             window = tr[i - atr_period + 1 : i + 1] if i + 1 >= atr_period else []
-            a = sum(window) / atr_period if window else na
+            a = sum(window) / atr_period if window and na not in window else na
         else:
-            a = tr[i] / atr_period + (1 - 1 / atr_period) * nz(prev(atr))
+            a = na if tr[i] is na else tr[i] / atr_period + (1 - 1 / atr_period) * nz(prev(atr))
         atr.append(a)
-        hl2 = (high[i] + low[i]) / 2
-        ub = na if a is na else hl2 + factor * a
-        lb = na if a is na else hl2 - factor * a
+        hl2 = na if high[i] is na or low[i] is na else (high[i] + low[i]) / 2
+        ub = na if a is na or hl2 is na else hl2 + factor * a
+        lb = na if a is na or hl2 is na else hl2 - factor * a
         prev_lb, prev_ub = nz(prev(lower)), nz(prev(upper))
         lb = lb if gt(lb, prev_lb) or gt(prev_lb, prev(close)) else prev_lb
         ub = ub if gt(prev_ub, ub) or gt(prev(close), prev_ub) else prev_ub
@@ -121,6 +133,46 @@ def test_supertrend_is_tradingviews_including_warm_up(candle_set, period, multip
     line, pine_direction = pine_supertrend(df, multiplier, period)
     np.testing.assert_allclose(out["line"].to_numpy(float), line, rtol=1e-12, atol=1e-9, equal_nan=True)
     # The block's direction is +1 up, -1 down: Pine's sign, inverted.
+    np.testing.assert_array_equal(out["direction"].to_numpy(float), -pine_direction)
+
+
+@pytest.mark.parametrize("period", [1, 10, 100])
+def test_supertrend_full_hole_re_seed_is_current_behaviour_not_promised(period):
+    """CURRENT BEHAVIOUR, NOT PART OF THE 1.x VALUE PROMISE (#30): no golden
+    holds a candle with no high or low, and these values may move in a later
+    1.x once a real Pine run settles how the built-in ta.rma resumes. Its
+    reference remarks say it ignores na sources.
+
+    One candle with no OHLC, and later a run of `period` of them: the RMA
+    goes na and re-seeds from the SMA of the next `period` true ranges, as
+    the documented pine_rma equivalent does. The band ratchet and direction
+    read the missing bars through nz (#7)."""
+    df = load_candles("patterns")
+    ohlc = ["open", "high", "low", "close"]
+    df.loc[400, ohlc] = np.nan
+    df.loc[900 : 900 + period - 1, ohlc] = np.nan
+    out = vci.compute(df, "SUPERTREND_TRAILING", {"period": period, "multiplier": 3.0})
+    line, pine_direction = pine_supertrend(df, 3.0, period)
+    # The case reaches the re-seed: the line is missing at each gap and back after it.
+    assert np.isnan(line[400]) and not np.isnan(line[400 + period + 1])
+    assert np.isnan(line[900 + period - 1]) and not np.isnan(line[900 + 2 * period + 1])
+    np.testing.assert_allclose(out["line"].to_numpy(float), line, rtol=1e-12, atol=1e-9, equal_nan=True)
+    np.testing.assert_array_equal(out["direction"].to_numpy(float), -pine_direction)
+
+
+@pytest.mark.parametrize(("period", "multiplier"), [(10, 3.0), (7, 2.0), (1, 0.5)])
+def test_supertrend_is_tradingviews_on_the_pinned_missing_close(period, multiplier):
+    """The parameter sets its goldens pin on missing_close (from 1.3.0) are
+    Pine's values there: ta.tr(true) is high - low after a missing close, so
+    the RMA's source is never na and nothing re-seeds."""
+    df = load_candles(MISSING_CLOSE)
+    # The pinned set holds only what Pine documents: no candle lacks its high
+    # or low (#30), and the close is missing alone and in a run.
+    assert not df[["open", "high", "low", "volume"]].isna().any().any()
+    assert df.index[df["close"].isna()].tolist() == [150, *range(300, 310), 450]
+    out = vci.compute(df, "SUPERTREND_TRAILING", {"period": period, "multiplier": multiplier})
+    line, pine_direction = pine_supertrend(df, multiplier, period)
+    np.testing.assert_allclose(out["line"].to_numpy(float), line, rtol=1e-12, atol=1e-9, equal_nan=True)
     np.testing.assert_array_equal(out["direction"].to_numpy(float), -pine_direction)
 
 

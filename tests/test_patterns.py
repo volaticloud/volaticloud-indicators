@@ -268,15 +268,69 @@ def test_a_pattern_cites_its_ta_lib_function_and_any_penetration():
         assert f"penetration {pen}" in entries[block_id]["source"], block_id
 
 
-def test_a_confirmed_hikkake_reads_as_its_direction():
+def test_three_line_strike_states_its_direction_convention():
+    """TA-Lib reads +1 for three white candles then a black strike, and -1 for
+    three black then a white one; Bulkowski names these the other way round,
+    so the catalog text says which one a signal means (#18)."""
+    source = _entries()["CDL_THREE_LINE_STRIKE"]["source"]
+    assert "+1 is three white candles then a black strike" in source
+    assert "-1 is three black candles then a white strike" in source
+    assert "Bulkowski" in source
+
+
+def test_three_line_strike_fires_as_its_source_says():
+    """The convention the text states, on the windows that fire it."""
+    df = load_candles("patterns")
+    signal = vci.compute(df, "CDL_THREE_LINE_STRIKE", {})["signal"].to_numpy()
+    white = (df["close"] > df["open"]).to_numpy()
+    black = (df["close"] < df["open"]).to_numpy()
+    for i in np.flatnonzero(signal):
+        three = slice(i - 3, i)
+        if signal[i] > 0:
+            assert white[three].all() and black[i], i
+        else:
+            assert black[three].all() and white[i], i
+
+
+def confirmed_after_each_formation(df, function):
+    """For each direction, the candles up to the first hikkake function forms
+    in, then one candle that closes 1% past every high (bullish) or low
+    (bearish) before it, which confirms it. On patterns.csv Hikkake Modified
+    forms in both directions but is never confirmed (#18)."""
+    raw = getattr(talib, function)(df["open"], df["high"], df["low"], df["close"]).to_numpy()
+    for sign in (1, -1):
+        f = int(np.flatnonzero(np.sign(raw) == sign)[0])
+        head = df.iloc[: f + 1]
+        last = head["close"].iloc[-1]
+        target = head["high"].max() * 1.01 if sign > 0 else head["low"].min() * 0.99
+        confirm = {
+            "date": head["date"].iloc[-1] + pd.Timedelta(hours=1),
+            "open": last,
+            "high": max(last, target),
+            "low": min(last, target),
+            "close": target,
+            "volume": 1.0,
+        }
+        yield sign, pd.concat([head, pd.DataFrame([confirm])], ignore_index=True)
+
+
+@pytest.mark.parametrize(
+    ("block_id", "function"), [("CDL_HIKKAKE", "CDLHIKKAKE"), ("CDL_HIKKAKE_MODIFIED", "CDLHIKKAKEMOD")]
+)
+def test_a_confirmed_hikkake_reads_as_its_direction(block_id, function):
     """TA-Lib marks a hikkake +-100 where it forms and +-200 on the candle that
     confirms it; both read as their direction, on the candle TA-Lib marks."""
-    df = load_candles("patterns")
-    for block_id, function in (("CDL_HIKKAKE", "CDLHIKKAKE"),):
+    frames = [("patterns", load_candles("patterns"))]
+    frames += [
+        (f"confirmed {s:+d}", df) for s, df in confirmed_after_each_formation(load_candles("patterns"), function)
+    ]
+    confirmed = set()
+    for name, df in frames:
         raw = getattr(talib, function)(df["open"], df["high"], df["low"], df["close"]).to_numpy()
-        assert set(np.abs(raw[raw != 0])) == {100.0, 200.0}, f"fixture: a {function} forms and is confirmed"
+        confirmed |= set(raw[np.abs(raw) == 200])
         got = vci.compute(df, block_id, {})["signal"].to_numpy()
-        np.testing.assert_array_equal(got, np.sign(raw))
+        np.testing.assert_array_equal(got, np.sign(raw), err_msg=f"{block_id} on {name}")
+    assert confirmed == {200.0, -200.0}, f"fixture: a {function} is confirmed in both directions"
 
 
 @pytest.mark.parametrize("block_id", PATTERNS)

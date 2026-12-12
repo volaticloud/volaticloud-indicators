@@ -15,7 +15,12 @@ never recomputed, so a new candle set or parameter set cannot change a published
 value. `make_zero_volume_candles.py` wrote `tests/data/zero_volume.csv`, and
 `make_month_cross_candles.py` wrote `tests/data/month_cross.csv`, and
 `make_forms_candles.py` wrote `tests/data/forms.csv`, where every candle
-Pattern completes.
+Pattern completes, and `make_missing_close.py` wrote
+`tests/data/missing_close.csv`, candles whose close is missing (high and low
+present). A block in `MISSING_CLOSE_PINNED` (`tests/candles.py`) is also
+captured on it once its handling of a missing close has been checked against a
+documented reference: SUPERTREND_TRAILING from 1.3.0, against Pine's
+`ta.tr(true)`. No set pins a candle with no high or low (#30).
 
 A block admitted after the package began has no legacy code to be compared
 with. Its maths is proven by its own tests against its published definition;

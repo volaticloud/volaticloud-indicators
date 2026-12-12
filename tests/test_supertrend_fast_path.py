@@ -3,7 +3,8 @@ for bit, as the per-row numpy loop 1.0 published, in a fraction of the time.
 
 Hyperopt computes the block once per candidate (up to 50 per pair) on 1m
 candles; 1.0's loop indexed numpy arrays one element at a time. The reference
-below is that loop, kept verbatim so the fast path is held to it."""
+below is that loop, kept verbatim so the fast path is held to it, except for
+1.3.0's fix to the true range after a missing close (marked in place)."""
 
 import time
 
@@ -20,6 +21,10 @@ def _reference_atr(high, low, close, length):
     if n > 1:
         prev = close[:-1]
         tr[1:] = np.maximum(np.maximum(high[1:] - low[1:], np.abs(high[1:] - prev)), np.abs(low[1:] - prev))
+        # The one change since 1.0 (1.3.0, issue #7): after a candle with no
+        # close the true range is high - low, as Pine's ta.tr(true) gives it.
+        # Frames without a missing close are unaffected and stay 1.0's bits.
+        tr[1:] = np.where(np.isnan(prev), high[1:] - low[1:], tr[1:])
     atr = np.full(n, np.nan)
     alpha = 1.0 / length
     for i in range(n):

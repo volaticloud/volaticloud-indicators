@@ -1,5 +1,58 @@
 # Changelog
 
+## 1.3.0
+
+A value fix confined to candles no golden held, plus tests and texts:
+`schema_version` stays 4, no frozen field changes, and no published golden
+value moves.
+
+- `SUPERTREND_TRAILING` after a missing close (#7). Pine's `ta.atr` reads
+  `ta.tr(true)`, whose true range after a candle with no close is
+  high - low. The block gave NaN there, so its RMA re-seeded `period` candles
+  later than it should have. It now uses high - low. Both `line` and
+  `direction` can change, and only on frames with a missing close, from the
+  candle after it onward. On `missing_close`, `line` moves by more than 0.1%
+  for about `period` candles after each hole and by more than 1e-6 relative
+  for several times `period`. A smaller difference decays from there and
+  lasts until the frame ends. `direction` changes where the moved line
+  crosses close, or where 1.2.0 had no ATR yet: rows 310–341 at period 10,
+  302–340 at period 7, and 151, 302–309 and 451–452 at period 1. No golden
+  held a missing value, so no published value moves. The Pine emulator in
+  `tests/test_wave0.py` now models Pine's `na`. A new candle set,
+  `missing_close` (`tools/make_missing_close.py`), has its close missing
+  alone and in a run of ten, with high and low always present. It pins the
+  block's values there from 1.3.0. Three cases on it are appended to each
+  engine's existing `tests/golden/<engine>/SUPERTREND_TRAILING.json`,
+  captured on x86_64 by the capture-goldens job, and the 15 cases already
+  there are byte-identical. A candle with no high or low is not pinned. The
+  RMA goes na there and re-seeds from the SMA of the next `period` true
+  ranges, as the documented `pine_rma` equivalent does. The built-in's
+  reference says it ignores na sources, so that is outside the 1.x value
+  promise until a real Pine run settles it (#30). A test marked as current
+  behaviour holds it at periods 1, 10 and 100.
+- Session blocks state what a whole session is (#6). A session counts as
+  whole once its first candle is in the data, unless the data starts inside
+  it. Candles missing inside a session are not detected, and `VWAP_SESSION`,
+  `VWAP_BANDS`, `PIVOT_SESSION` and `SESSION_LEVELS` compute over the candles
+  that are there. Each block's `source`, the module docstring and the README
+  say so, and `tests/test_session_gaps.py` pins it on month_cross's gapped
+  week and month. Detecting such gaps would move published values, so it
+  waits for 2.0.
+- `CDL_THREE_LINE_STRIKE`'s `source` states its direction (#18): TA-Lib's,
+  +1 for three white candles then a black strike and -1 for three black then
+  a white one, the opposite of Bulkowski's names. A test holds the signal to
+  that text on the pattern candles.
+- `CDL_HIKKAKE_MODIFIED`'s confirmation (±200 in TA-Lib) is now exercised
+  (#18). It never fired on the pattern candles, so the test adds one
+  confirming candle after each formation and checks that both directions read
+  as their sign.
+- `CMO` is held to TA-Lib's `CMOU` (#28), Chande's unsmoothed original, which
+  TA-Lib added in 0.8.1 (its `CMO` smooths as RSI does). The two agree to
+  1e-9, NaN for NaN, on every candle set CMO's goldens hold, at periods 2, 9,
+  14 and 100. The test runs where TA-Lib has `CMOU` and must run in the
+  2026.11 engine image. Delegating to `CMOU` waits for the engine floor to
+  pass 2025.10, whose TA-Lib 0.6.8 lacks it.
+
 ## 1.2.0
 
 Additive: `schema_version` stays 4, no frozen field changes, and no golden

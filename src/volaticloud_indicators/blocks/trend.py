@@ -296,13 +296,18 @@ def _pine_atr(high: np.ndarray, low: np.ndarray, close: np.ndarray, length: int)
     """Pine's ta.atr: ta.rma(ta.tr(true), length). The true range of the first
     candle is high - low; the RMA is seeded with the simple mean of the first
     `length` true ranges (so it exists from candle length - 1, one candle
-    before TA-Lib's ATR), and re-seeded that way after any missing value."""
+    before TA-Lib's ATR), and re-seeded that way after any missing value, as
+    the documented pine_rma equivalent does. The reference says the built-in
+    ignores na sources; whether it re-seeds after a hole is unverified (#30)."""
     n = len(high)
     tr = high - low
     if n > 1:
         prev = close[:-1]
         tr[1:] = np.maximum(np.maximum(high[1:] - low[1:], np.abs(high[1:] - prev)), np.abs(low[1:] - prev))
         # Pine's max with na is na; numpy's maximum propagates NaN the same way.
+        # But ta.tr(true) handles na: after a candle with no close, the true
+        # range is high - low, as on the first candle.
+        tr[1:] = np.where(np.isnan(prev), high[1:] - low[1:], tr[1:])
     # Over Python floats, as supertrend_trailing's loop. A seed keeps numpy's
     # sum (pairwise, not Python's left-to-right), so its bits are 1.0's.
     alpha = 1.0 / length

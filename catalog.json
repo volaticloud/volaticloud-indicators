@@ -1,6 +1,6 @@
 {
   "schema_version": 4,
-  "package_version": "1.2.0",
+  "package_version": "1.3.0",
   "counts": {
     "indicators": 46,
     "patterns": 61,
@@ -2286,7 +2286,7 @@
           "s3": "buildingBlocks.PIVOT_SESSION.outputs.s3"
         }
       },
-      "source": "Classic floor-trader pivot points of the previous complete UTC day, week (Monday) or month: P = (H + L + C) / 3, R1 = 2P - L, S1 = 2P - H, R2 = P + (H - L), S2 = P - (H - L), R3 = H + 2(P - L), S3 = L - 2(H - P); missing when that session is not in the data whole"
+      "source": "Classic floor-trader pivot points of the previous complete UTC day, week (Monday) or month: P = (H + L + C) / 3, R1 = 2P - L, S1 = 2P - H, R2 = P + (H - L), S2 = P - (H - L), R3 = H + 2(P - L), S3 = L - 2(H - P); missing when that session is not in the data whole; a session is whole once its first candle is in the data, unless the data starts inside it, and candles missing inside a session are not detected: it reads the candles that are there"
     },
     {
       "id": "SESSION_LEVELS",
@@ -2384,7 +2384,7 @@
           "prev_close": "buildingBlocks.SESSION_LEVELS.outputs.prev_close"
         }
       },
-      "source": "Session levels of the UTC day, week (Monday) or month: the current session's open and its high and low so far (through this candle), and the previous complete session's high, low and close; missing for a session the data does not hold from its start"
+      "source": "Session levels of the UTC day, week (Monday) or month: the current session's open and its high and low so far (through this candle), and the previous complete session's high, low and close; missing for a session the data does not hold from its start; a session is whole once its first candle is in the data, unless the data starts inside it, and candles missing inside a session are not detected: it reads the candles that are there"
     },
     {
       "id": "RSI",
@@ -4475,7 +4475,7 @@
           "vwap": "buildingBlocks.VWAP_SESSION.outputs.vwap"
         }
       },
-      "source": "Volume-weighted average of the typical price (high + low + close) / 3, restarting at each UTC day, week (Monday) or month"
+      "source": "Volume-weighted average of the typical price (high + low + close) / 3, restarting at each UTC day, week (Monday) or month; a session is whole once its first candle is in the data, unless the data starts inside it, and candles missing inside a session are not detected: it reads the candles that are there"
     },
     {
       "id": "VWAP_BANDS",
@@ -4567,7 +4567,7 @@
           "lower": "buildingBlocks.VWAP_BANDS.outputs.lower"
         }
       },
-      "source": "VWAP_SESSION with bands at multiplier volume-weighted standard deviations of the typical price from the session start: sigma^2 = sum(v * tp^2) / sum(v) - vwap^2"
+      "source": "VWAP_SESSION with bands at multiplier volume-weighted standard deviations of the typical price from the session start: sigma^2 = sum(v * tp^2) / sum(v) - vwap^2; a session is whole once its first candle is in the data, unless the data starts inside it, and candles missing inside a session are not detected: it reads the candles that are there"
     },
     {
       "id": "CMF",
@@ -5247,7 +5247,7 @@
           "signal": "buildingBlocks.CDL_THREE_LINE_STRIKE.outputs.signal"
         }
       },
-      "source": "TA-Lib CDL3LINESTRIKE"
+      "source": "TA-Lib CDL3LINESTRIKE, in TA-Lib's direction: +1 is three white candles then a black strike, -1 is three black candles then a white strike (Bulkowski names these the other way round)"
     },
     {
       "id": "CDL_THREE_OUTSIDE",
