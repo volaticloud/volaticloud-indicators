@@ -8,15 +8,24 @@ value moves.
 
 - `SUPERTREND_TRAILING` after a missing close (#7). Pine's `ta.atr` reads
   `ta.tr(true)`, whose true range after a candle with no close is
-  high - low. The block gave NaN there, so its RMA re-seeded one candle late
-  and its `line` differed from TradingView's for about `period` candles after
-  each missing candle. It now follows Pine. Only `line` changes, never
-  `direction`, and only on frames with a missing close. No golden held such a
-  frame, so no published value moves. The Pine emulator in
-  `tests/test_wave0.py` now models Pine's `na` and checks the re-seed at
-  periods 1, 10 and 100. A new candle set, `missing_candles`
+  high - low. The block gave NaN there, so its RMA re-seeded `period` candles
+  later than it should have. It now uses high - low. Both `line` and
+  `direction` can change, and only on frames with a missing close, from the
+  candle after it onward. On `missing_candles`, `line` moves by more than
+  0.1% for about `period` candles after each hole and by more than 1e-6
+  relative for several times `period`. A smaller decaying difference lasts
+  until the frame's next full hole or its end. `direction` changes where the
+  moved line crosses close: rows 335–341 at period 7 and rows 451–452 at
+  period 1. No golden held a missing value, so no published value moves. The
+  Pine emulator in `tests/test_wave0.py` now models Pine's `na` and checks
+  the re-seed at periods 1, 10 and 100. A new candle set, `missing_candles`
   (`tools/make_missing_candles.py`), pins the block's values on missing data
-  from 1.3.0, on both engines, captured on x86_64 by the capture-goldens job.
+  from 1.3.0. Three cases on it are appended to each engine's existing
+  `tests/golden/<engine>/SUPERTREND_TRAILING.json`, captured on x86_64 by the
+  capture-goldens job. The 15 cases already there are byte-identical. After
+  a candle with no high or low, the RMA re-seeds as the documented
+  `pine_rma` equivalent does. Whether TradingView's built-in `ta.rma` does
+  the same is unverified (#30).
 - Session blocks state what a whole session is (#6). A session counts as
   whole once its first candle is in the data, unless the data starts inside
   it. Candles missing inside a session are not detected, and `VWAP_SESSION`,

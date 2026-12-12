@@ -296,7 +296,9 @@ def _pine_atr(high: np.ndarray, low: np.ndarray, close: np.ndarray, length: int)
     """Pine's ta.atr: ta.rma(ta.tr(true), length). The true range of the first
     candle is high - low; the RMA is seeded with the simple mean of the first
     `length` true ranges (so it exists from candle length - 1, one candle
-    before TA-Lib's ATR), and re-seeded that way after any missing value."""
+    before TA-Lib's ATR), and re-seeded that way after any missing value, as
+    the documented pine_rma equivalent does. The reference says the built-in
+    ignores na sources; whether it re-seeds after a hole is unverified (#30)."""
     n = len(high)
     tr = high - low
     if n > 1:

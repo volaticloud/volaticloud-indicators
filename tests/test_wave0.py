@@ -70,7 +70,10 @@ def pine_supertrend(df, factor, atr_period):
     na(sum[1]) ? ta.sma(src, n) : src / n + (1 - 1 / n) * nz(sum[1]), so an na
     source makes the RMA na, and the next bar re-seeds it from ta.sma, which is
     na while any of its n sources is. Arithmetic with na is na. A missing
-    candle value (NaN) is Pine's na.
+    candle value (NaN) is Pine's na. The ta.tr(true) rule is the user
+    manual's. The RMA's na handling is the documented pine_rma equivalent,
+    not a verified run of the built-in, whose reference remarks say it
+    ignores na sources (#30).
     Returns Pine's (superTrend, direction): direction -1 is an uptrend."""
     na = None
     high, low, close = ([na if x != x else x for x in df[c].tolist()] for c in ("high", "low", "close"))
@@ -135,9 +138,11 @@ def test_supertrend_is_tradingviews_including_warm_up(candle_set, period, multip
 
 @pytest.mark.parametrize("period", [1, 10, 100])
 def test_supertrend_re_seeds_as_tradingview_after_missing_candles(period):
-    """One candle with no OHLC, and later a run of `period` of them: Pine's RMA
-    goes na, re-seeds from the SMA of the next `period` true ranges, and the
-    band ratchet and direction read the missing bars through nz (#7)."""
+    """One candle with no OHLC, and later a run of `period` of them: the RMA
+    goes na and re-seeds from the SMA of the next `period` true ranges, as
+    the documented pine_rma equivalent does (the built-in is unverified,
+    #30). The band ratchet and direction read the missing bars through nz
+    (#7)."""
     df = load_candles("patterns")
     ohlc = ["open", "high", "low", "close"]
     df.loc[400, ohlc] = np.nan
@@ -154,7 +159,8 @@ def test_supertrend_re_seeds_as_tradingview_after_missing_candles(period):
 @pytest.mark.parametrize(("period", "multiplier"), [(10, 3.0), (7, 2.0), (1, 0.5)])
 def test_supertrend_is_tradingviews_on_the_pinned_missing_candles(period, multiplier):
     """The parameter sets its goldens pin on missing_candles (from 1.3.0) are
-    Pine's values there, close-only hole included."""
+    the emulator's values there: Pine's ta.tr(true) on the close-only hole,
+    the pine_rma re-seed after the full holes (#30)."""
     df = load_candles("missing_candles")
     out = vci.compute(df, "SUPERTREND_TRAILING", {"period": period, "multiplier": multiplier})
     line, pine_direction = pine_supertrend(df, multiplier, period)

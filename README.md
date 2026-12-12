@@ -60,7 +60,10 @@ answers differently from TA-Lib 0.6 (2025.10) by up to 100;
 `python tools/golden_drift.py 2025.10 2026.11` shows it. VolatiCloud runs
 2026.11. Candles with missing values (NaN open, high, low or close) are
 pinned only where a block's goldens hold the `missing_candles` set:
-SUPERTREND_TRAILING from 1.3.0, whose values there are Pine's. Two cases fall
+SUPERTREND_TRAILING from 1.3.0. Its true range there follows Pine's
+documented `ta.tr(handle_na)` rule. After a candle with no high or low, its
+RMA re-seeds as the documented `pine_rma` equivalent does. Whether
+TradingView's built-in `ta.rma` does the same is unverified (#30). Two cases fall
 outside the promise:
 
 - **A plain `pip install`** outside an engine image runs on whatever pandas
