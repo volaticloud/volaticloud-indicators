@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.1.0
+
+Additive: `schema_version` stays 4, no frozen field changes, and no golden
+value moves.
+
+- `categories` in catalog.json (VolatiCloud #5187): the picker's sections in
+  palette order, each with its `order`, `icon` key and English `label` and
+  `description`. A host lists them from the catalog, so a new category needs
+  no change to its code.
+- `ordered` on every block (VolatiCloud #5204): the windows whose meaning
+  depends on their order. MACD, PPO and ADOSC declare `[["fast", "slow"]]`,
+  ULTOSC `[["fast", "medium", "slow"]]`. A host refuses values and hyperopt
+  ranges out of that order when a strategy is saved; `compute()` still runs
+  any stored value as before. The registry refuses a chain that names a
+  missing or non-int parameter, or whose defaults do not strictly increase.
+- `SUPERTREND_TRAILING` runs its trailing recursion over Python floats instead
+  of indexing numpy arrays row by row: about 8.6 times faster on a month of 1m
+  candles (127 ms to 15 ms per compute, so 6.4 s to 0.7 s for 50 hyperopt
+  candidates). The values are bit-identical to 1.0.0's, held to the 1.0 loop
+  by `tests/test_supertrend_fast_path.py` with missing candles included.
+
 ## 1.0.0
 
 The interface is stable (VolatiCloud #5120). No block computes anything

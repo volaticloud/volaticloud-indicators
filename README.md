@@ -145,8 +145,14 @@ regeneration.
 
 ## The catalog
 
-`python -m volaticloud_indicators` prints `catalog.json`. It describes every
-block:
+`python -m volaticloud_indicators` prints `catalog.json`. Its `categories`
+(1.1) are the sections a picker lists blocks under, in palette order: each a
+`key` (what a block's `category` names), `order`, an `icon` key (a host draws
+its generic glyph for one it does not know), and the English `label` and
+`description` (a host translates them by key). A minor version may add a
+category, so a host lists the ones the catalog publishes, never its own.
+
+It describes every block:
 
 - its id, kind (`indicator`, `pattern` or `market_event`), category, and
   `order`, its place in a palette;
@@ -163,6 +169,15 @@ block:
 - the oldest Freqtrade release it runs on;
 - i18n keys for its texts;
 - for legacy blocks, the id of the replacement;
+- `ordered` (1.1): the windows whose meaning depends on their order, each a
+  chain of int parameters that must strictly increase: MACD, PPO and ADOSC
+  `[["fast", "slow"]]`, ULTOSC `[["fast", "medium", "slow"]]`, `[]` for every
+  other block. A host refuses a value out of order, and a hyperopt range whose
+  maximum is not below the next window's minimum, when a strategy is saved:
+  each such epoch duplicates an ordered one or computes a flat line.
+  `compute()` never refuses: a strategy stored with `fast >= slow` keeps
+  computing what it did. The hyperopt default ranges are frozen and overlap,
+  so a host narrows them before it offers them;
 - for session-anchored blocks, their `warmup`: how many whole sessions of the
   length their anchor parameter chooses (a UTC day, a week from Monday, or a
   month, counted as 31 days) must be loaded before their first value;

@@ -122,6 +122,8 @@ def ad(df: pd.DataFrame, p: dict) -> pd.DataFrame:
         category="volume",
         params=(period("fast", 3, 2, 50), period("slow", 10, 2, 100)),
         outputs=(Output("adosc", "", levels=(0,)),),
+        # The windows mean their order (#5204): the host refuses a value out of it.
+        ordered=(("fast", "slow"),),
         lookback=Lookback(stages=(("fast", "slow"),)),
         # The difference of two EMAs of A/D: the running total's offset cancels,
         # the EMAs' start does not (measured up to about 9.2 periods of the
