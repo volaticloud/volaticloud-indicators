@@ -43,7 +43,7 @@ def main(wanted, recapture):
             continue
         kind = vci.registry.get(block_id).entry.kind
         for params in param_sets:
-            for name in admission_candle_sets(kind):
+            for name in admission_candle_sets(kind, block_id):
                 files.capture(block_id, name, params, lambda b=block_id, p=params, n=name: compute(b, p, n))
     files.write()
 

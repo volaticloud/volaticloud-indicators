@@ -29,10 +29,22 @@ ADMISSION_CANDLE_SETS = CANDLE_SETS + ("month_cross", "patterns")
 DETECTION_CANDLE_SETS = ADMISSION_CANDLE_SETS + ("forms",)
 
 
-def admission_candle_sets(kind: str) -> tuple[str, ...]:
+# Candles with missing values (tools/make_missing_candles.py). A block is
+# captured on them once its handling of a missing candle has been checked
+# against an independent reference, and its values there are pinned from then
+# on: SUPERTREND_TRAILING from 1.3.0 (#7). Adding a block here adds cases and
+# changes none.
+MISSING_CANDLES = "missing_candles"
+MISSING_CANDLES_PINNED = ("SUPERTREND_TRAILING",)
+
+
+def admission_candle_sets(kind: str, block_id: str | None = None) -> tuple[str, ...]:
     """The candle sets a block of kind admitted after the package began is
-    captured on."""
-    return ADMISSION_CANDLE_SETS if kind == "indicator" else DETECTION_CANDLE_SETS
+    captured on; with its id, missing_candles too where that is pinned."""
+    sets = ADMISSION_CANDLE_SETS if kind == "indicator" else DETECTION_CANDLE_SETS
+    if block_id in MISSING_CANDLES_PINNED:
+        sets += (MISSING_CANDLES,)
+    return sets
 
 
 def load_candles(name: str) -> pd.DataFrame:

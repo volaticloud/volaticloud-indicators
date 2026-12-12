@@ -86,7 +86,7 @@ def test_every_golden_case_covers_every_candle_set(engine):
         doc = json.loads(path.read_text())
         assert doc["engine"] == engine, path
         legacy = doc["captured_from"].startswith("legacy generated code")
-        want = CANDLE_SETS if legacy else admission_candle_sets(vci.registry.get(doc["id"]).entry.kind)
+        want = CANDLE_SETS if legacy else admission_candle_sets(vci.registry.get(doc["id"]).entry.kind, doc["id"])
         assert {c["candles"] for c in doc["cases"]} == set(want), path.name
 
 

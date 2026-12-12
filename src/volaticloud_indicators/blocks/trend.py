@@ -303,6 +303,9 @@ def _pine_atr(high: np.ndarray, low: np.ndarray, close: np.ndarray, length: int)
         prev = close[:-1]
         tr[1:] = np.maximum(np.maximum(high[1:] - low[1:], np.abs(high[1:] - prev)), np.abs(low[1:] - prev))
         # Pine's max with na is na; numpy's maximum propagates NaN the same way.
+        # But ta.tr(true) handles na: after a candle with no close, the true
+        # range is high - low, as on the first candle.
+        tr[1:] = np.where(np.isnan(prev), high[1:] - low[1:], tr[1:])
     # Over Python floats, as supertrend_trailing's loop. A seed keeps numpy's
     # sum (pairwise, not Python's left-to-right), so its bits are 1.0's.
     alpha = 1.0 / length
