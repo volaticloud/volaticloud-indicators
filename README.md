@@ -44,12 +44,29 @@ pip install "volaticloud-indicators>=1,<2"
 
 ## Stability and versioning
 
-From 1.0 the package follows [semantic versioning](https://semver.org). A
-strategy written against 1.x keeps computing the same values on every later
-1.x, on the same Freqtrade engine: values are published per engine (see
-Guarantees), and a new engine's pandas and TA-Lib can move them, as TA-Lib 0.8
-moved STOCH_RSI on candles with no range. Such a difference is named in the
-changelog and visible with `tools/golden_drift.py`.
+From 1.0 the package follows [semantic versioning](https://semver.org).
+
+**Same values** means this, and nothing looser: on each supported Freqtrade
+engine, every block reproduces its golden values for that engine
+(`tests/golden/<engine>/`) to a relative and absolute tolerance of 1e-9, on
+x86_64, inside that engine's image as CI pins it by digest
+(`freqtradeorg/freqtrade:2025.10` and `:2026.11`). Every 1.x computes the same
+values as 1.0 in that sense, on both engines, for every block 1.0 published.
+
+Values are published per engine: each engine's golden values are that
+engine's published values. They agree to float noise everywhere except
+STOCH_RSI on candles with no range, where TA-Lib 0.8 (Freqtrade 2026.11)
+answers differently from TA-Lib 0.6 (2025.10) by up to 100;
+`python tools/golden_drift.py 2025.10 2026.11` shows it. VolatiCloud runs
+2026.11. Two cases fall outside the promise:
+
+- **A plain `pip install`** outside an engine image runs on whatever pandas
+  and TA-Lib pip resolves. CI checks that against the newest engine's golden
+  values (Python 3.11 to 3.13), so with TA-Lib 0.8 or later the values are
+  2026.11's. With an older TA-Lib, STOCH_RSI on candles with no range gives
+  2025.10's values instead.
+- **Another architecture** (an arm64 laptop) rounds the last bits differently:
+  up to 1e-7 relative and 1e-6 absolute on long recursive blocks.
 
 **The public interface** is what the promise covers:
 
@@ -58,36 +75,51 @@ changelog and visible with `tools/golden_drift.py`.
   `BuildingBlockError`, `ParameterError` and `UnknownBlockError`;
 - `python -m volaticloud_indicators`, which prints catalog.json;
 - catalog.json at its `schema_version`;
-- every published block: its id, kind, parameters (name, type, default),
-  outputs (key, role) and the values it computes, which its golden values
-  record.
+- every published block: its id, kind, `min_engine`, `directions`,
+  parameters (name, type, default, bounds, select options, `step`,
+  `decimals`, `column`, `optimisable` and its hyperopt choices, default range
+  and `safe_max`), outputs (key, role) and the values it computes, as above;
+- the engines it runs on, Freqtrade 2025.10 and 2026.11, and its dependency
+  floors: Python 3.11, numpy 1.26, pandas 2.2 and TA-Lib 0.6.8, the oldest a
+  supported engine image ships. A strategy pinned to `>=1,<2` keeps installing
+  wherever 1.0 installed.
 
 Everything else is internal and may change in any release: the modules
 `registry`, `blocks`, `lookahead`, `events` and `warmup` (the last three are
 the test harness this README cites, documented so its checks can be read, not
 called), and everything under `tools/`.
 
-**A major release (2.0)** is the only one that may remove or rename a block,
-a parameter, a select option or an output, change a parameter's type or
-default, change an output's role, narrow a parameter's bounds, raise
-`schema_version`, or change a value a block computes on an engine it already
-supports. In practice a value never changes: a wrong block is
-fixed under a new id and the old one is frozen as legacy (see Guarantees), and
-legacy is one-way.
+**A major release (2.0)** is the only one that may:
+
+- remove or rename a block, a parameter, a select option, a hyperopt choice
+  or an output;
+- change a parameter's type, default, step, decimals, column flag,
+  optimisable flag or hyperopt default range, or an output's role, or a
+  Pattern's or Market event's directions;
+- narrow a parameter's bounds or a hyperopt `safe_max`;
+- raise any block's `min_engine`, drop a supported engine, or raise the
+  Python or any dependency floor;
+- raise `schema_version`;
+- change a value a block computes on a supported engine.
+
+In practice a value never changes: a wrong block is fixed under a new id and
+the old one is frozen as legacy (see Guarantees), and legacy is one-way.
 
 **A minor release** may add blocks, parameters whose default keeps every
-existing value, outputs and catalog keys; widen bounds or hyperopt ranges;
-mark a block legacy; make a declared `lookback`, `warmup` or `convergence`
-more accurate; and support a new Freqtrade engine or drop an old one, Python
-and dependency floors with it, named in the changelog. A reader of
-catalog.json ignores keys it does not know.
+existing value, select options, outputs and catalog keys; widen bounds or a
+hyperopt `safe_max`; mark a block legacy; make a declared `lookback`,
+`warmup` or `convergence` more accurate; and support a new Freqtrade engine,
+whose golden values are captured and whose differences from the others are
+named in the changelog. A reader of catalog.json ignores keys it does not
+know.
 
 **A patch release** fixes documentation, texts (`i18n`, `source`) and tests,
 and never changes a value.
 
-`tests/contract/1.0.json` records every block, parameter (type, default,
-bounds or options) and output 1.0 published, and the tests hold every later
-catalog to it.
+`tests/contract/1.0.json` records all of the above as 1.0 published it, and
+the tests hold every 1.x to it, each rule mutation-checked. The tests pin the
+file's sha256: changing it is an explicit act a review sees, never a
+regeneration.
 
 ## Guarantees
 
@@ -102,7 +134,8 @@ catalog to it.
   a block computes on the engine's pandas and TA-Lib, and those can change its
   values. Between 2025.10 and 2026.11 that is float noise everywhere except
   STOCH_RSI on candles with no range, where TA-Lib 0.8 answers differently
-  (by up to 100). The 2026.11 values are the published ones; see the
+  (by up to 100). Each engine's golden values are its published values
+  (Stability and versioning says to what precision); see the
   [changelog](CHANGELOG.md). `python tools/golden_drift.py 2025.10 2026.11` shows where two
   engines differ. When a block turns out to be wrong, the fix ships under a new
   id. The old id stays frozen and is marked
@@ -204,9 +237,9 @@ The committed `catalog.json` is checked against the export in CI.
 ## Compatibility
 
 Python 3.11+, pandas 2.2+, TA-Lib 0.6.8+ (the oldest TA-Lib a supported
-Freqtrade image ships, 2025.10's). The published STOCH_RSI values on candles
-with no range need TA-Lib 0.8+, as Freqtrade 2026.11 has; every other value is
-the same on both. CI also runs the full suite inside the Freqtrade images
+Freqtrade image ships, 2025.10's). STOCH_RSI on candles with no range gives
+2026.11's published values with TA-Lib 0.8+ and 2025.10's with an older one;
+every other value is the same on both. CI also runs the full suite inside the Freqtrade images
 VolatiCloud runs (`freqtradeorg/freqtrade:2025.10` and `:2026.11`, pinned by
 digest).
 

@@ -5,22 +5,33 @@
 The interface is stable (VolatiCloud #5120). No block computes anything
 differently from 0.13.0, and no golden value moves.
 
-- Semantic versioning from here: README's "Stability and versioning" says
-  what the promise covers (the exported names, `python -m
-  volaticloud_indicators`, catalog.json at its `schema_version`, and every
-  block's id, kind, parameters, outputs and values) and what each kind of
-  release may change. `registry`, `blocks`, `lookahead`, `events`, `warmup`
-  and `tools/` are internal.
-- `tests/contract/1.0.json` freezes the 114 blocks 1.0 publishes: their ids,
-  kinds, parameters (type and default), outputs (key and role) and which are
-  legacy. A later 1.x may add to them and never take away.
+- Semantic versioning from here. README's "Stability and versioning" says
+  what "same values" means: each engine's golden values at 1e-9, on x86_64,
+  in the engine images CI pins (Freqtrade 2025.10 and 2026.11). It names the
+  two cases outside the promise: STOCH_RSI on candles with no range under a
+  plain pip install with TA-Lib older than 0.8, and last-bit differences on
+  other architectures. It also says what each kind of release may change.
+  Raising a block's `min_engine`, dropping 2025.10 or 2026.11, or raising the
+  Python, numpy, pandas or TA-Lib floor is a major release. `registry`,
+  `blocks`, `lookahead`, `events`, `warmup` and `tools/` are internal.
+- `tests/contract/1.0.json` freezes everything 1.0 publishes:
+  - the 114 blocks, with their kinds, `min_engine`, directions and legacy
+    flags;
+  - every parameter's type, default, bounds, options, step, decimals,
+    column and optimisable flags, and hyperopt ranges and choices;
+  - outputs, with their keys and roles;
+  - the engines and the dependency floors.
+  Each of its 23 rules is mutation-checked, and the tests pin the file's
+  sha256.
 - `counts()`, and `counts` in catalog.json: distinct calculations per kind,
   legacy left out, so a page states "46 indicators, 61 candle patterns and 5
   market events" from the catalog and never one blended total. The Moving
   Average counts as its eight types. Additive: `schema_version` stays 4.
 - On PyPI: `pip install "volaticloud-indicators>=1,<2"`. A `vX.Y.Z` tag
-  publishes through PyPI trusted publishing once the tag, the package version
-  and this changelog agree; CI builds and installs the wheel on every change.
+  publishes through PyPI trusted publishing. Publishing waits until the
+  tagged commit is on main, every CI job on that commit has passed, and the
+  tag, `_version.py` and this changelog agree. CI builds and installs the
+  wheel on every change.
 - Development Status is Production/Stable.
 
 ## 0.13.0

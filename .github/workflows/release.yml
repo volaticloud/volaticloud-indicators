@@ -22,6 +22,9 @@ jobs:
   build:
     name: Build and check the distribution
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: read
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
@@ -29,10 +32,30 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.12"
-      # Only a commit main holds: one that passed CI as a pull request and on
-      # its push to main. The tests are not run again here.
+      # Only a commit main holds, and only once CI's run on that very commit
+      # (its push to main) passed every job: the tests are not run again here,
+      # so their result on this SHA is the gate. A job still running, failed,
+      # cancelled or skipped refuses the release; re-push the tag after it is
+      # green.
       - name: The tagged commit is on main
         run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "${GITHUB_REF_NAME} is not on main"; exit 1; }
+      - name: CI passed on the tagged commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          runs=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/check-runs?per_page=100" \
+            --jq '.check_runs[] | [.name, .status, (.conclusion // "none")] | @tsv')
+          fail=0
+          for job in "Tests (Python 3.11)" "Tests (Python 3.12)" "Tests (Python 3.13)" \
+                     "Tests in freqtrade 2025.10" "Tests in freqtrade 2026.11" "Build the distribution"; do
+            if printf '%s\n' "$runs" | grep -qxF "${job}	completed	success"; then
+              echo "ok   ${job}"
+            else
+              echo "FAIL ${job}: $(printf '%s\n' "$runs" | grep -F "${job}	" | tr '\t' ' ' | paste -sd ';' - || true)"
+              fail=1
+            fi
+          done
+          exit "$fail"
       - name: The tag names the package version and the changelog's first entry
         run: |
           version=$(python -c 'import re; print(re.search(r"\"(.+)\"", open("src/volaticloud_indicators/_version.py").read()).group(1))')

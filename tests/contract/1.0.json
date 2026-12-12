@@ -1,26 +1,60 @@
 {
-  "_comment": "Written once from the 1.0.0 catalog export and never regenerated. tests/test_release_1_0.py holds every later catalog to it: before 2.0 a block, parameter, select option or output listed here may not disappear, a kind, type, default or role may not change, a bound may only widen, and a legacy block stays legacy. Add nothing here: a block published after 1.0 is covered by its golden values.",
+  "_comment": "Written once from the 1.0.0 catalog export and never regenerated. tests/test_release_1_0.py holds every 1.x to it and pins this file's sha256, so changing it is an explicit act that a review sees. Before 2.0: no block, parameter, select option, hyperopt choice or output listed here may go; a kind, type, default, step, decimals, column flag, optimisable flag, hyperopt default, role, direction or min_engine may not change; a bound or a hyperopt safe_max may only widen; a legacy block stays legacy; every engine listed stays supported and no dependency floor rises. Add nothing here: a block published after 1.0 is held by its golden values.",
+  "version": "1.0.0",
   "schema_version": 4,
+  "engines": [
+    "2025.10",
+    "2026.11"
+  ],
+  "requires_python": ">=3.11",
+  "dependencies": [
+    "numpy>=1.26",
+    "pandas>=2.2",
+    "TA-Lib>=0.6.8"
+  ],
   "blocks": {
     "SMA": {
       "kind": "indicator",
       "legacy": true,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "period": {
           "type": "int",
           "default": 20,
+          "optimisable": true,
           "min": 1,
-          "max": 500
+          "max": 500,
+          "hyperopt": {
+            "default": [
+              10,
+              40
+            ],
+            "safe_max": [
+              1,
+              500
+            ]
+          }
         },
         "source": {
           "type": "select",
           "default": "close",
+          "optimisable": true,
           "options": [
             "open",
             "high",
             "low",
             "close"
-          ]
+          ],
+          "column": true,
+          "hyperopt": {
+            "choices": [
+              "open",
+              "high",
+              "low",
+              "close"
+            ]
+          }
         }
       },
       "outputs": {
@@ -30,22 +64,45 @@
     "EMA": {
       "kind": "indicator",
       "legacy": true,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "period": {
           "type": "int",
           "default": 20,
+          "optimisable": true,
           "min": 1,
-          "max": 500
+          "max": 500,
+          "hyperopt": {
+            "default": [
+              10,
+              40
+            ],
+            "safe_max": [
+              1,
+              500
+            ]
+          }
         },
         "source": {
           "type": "select",
           "default": "close",
+          "optimisable": true,
           "options": [
             "open",
             "high",
             "low",
             "close"
-          ]
+          ],
+          "column": true,
+          "hyperopt": {
+            "choices": [
+              "open",
+              "high",
+              "low",
+              "close"
+            ]
+          }
         }
       },
       "outputs": {
@@ -55,22 +112,45 @@
     "WMA": {
       "kind": "indicator",
       "legacy": true,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "period": {
           "type": "int",
           "default": 20,
+          "optimisable": true,
           "min": 1,
-          "max": 500
+          "max": 500,
+          "hyperopt": {
+            "default": [
+              10,
+              40
+            ],
+            "safe_max": [
+              1,
+              500
+            ]
+          }
         },
         "source": {
           "type": "select",
           "default": "close",
+          "optimisable": true,
           "options": [
             "open",
             "high",
             "low",
             "close"
-          ]
+          ],
+          "column": true,
+          "hyperopt": {
+            "choices": [
+              "open",
+              "high",
+              "low",
+              "close"
+            ]
+          }
         }
       },
       "outputs": {
@@ -80,22 +160,45 @@
     "DEMA": {
       "kind": "indicator",
       "legacy": true,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "period": {
           "type": "int",
           "default": 20,
+          "optimisable": true,
           "min": 1,
-          "max": 500
+          "max": 500,
+          "hyperopt": {
+            "default": [
+              10,
+              40
+            ],
+            "safe_max": [
+              1,
+              500
+            ]
+          }
         },
         "source": {
           "type": "select",
           "default": "close",
+          "optimisable": true,
           "options": [
             "open",
             "high",
             "low",
             "close"
-          ]
+          ],
+          "column": true,
+          "hyperopt": {
+            "choices": [
+              "open",
+              "high",
+              "low",
+              "close"
+            ]
+          }
         }
       },
       "outputs": {
@@ -105,22 +208,45 @@
     "TEMA": {
       "kind": "indicator",
       "legacy": true,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "period": {
           "type": "int",
           "default": 20,
+          "optimisable": true,
           "min": 1,
-          "max": 500
+          "max": 500,
+          "hyperopt": {
+            "default": [
+              10,
+              40
+            ],
+            "safe_max": [
+              1,
+              500
+            ]
+          }
         },
         "source": {
           "type": "select",
           "default": "close",
+          "optimisable": true,
           "options": [
             "open",
             "high",
             "low",
             "close"
-          ]
+          ],
+          "column": true,
+          "hyperopt": {
+            "choices": [
+              "open",
+              "high",
+              "low",
+              "close"
+            ]
+          }
         }
       },
       "outputs": {
@@ -130,22 +256,45 @@
     "KAMA": {
       "kind": "indicator",
       "legacy": true,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "period": {
           "type": "int",
           "default": 10,
+          "optimisable": true,
           "min": 1,
-          "max": 500
+          "max": 500,
+          "hyperopt": {
+            "default": [
+              5,
+              20
+            ],
+            "safe_max": [
+              1,
+              500
+            ]
+          }
         },
         "source": {
           "type": "select",
           "default": "close",
+          "optimisable": true,
           "options": [
             "open",
             "high",
             "low",
             "close"
-          ]
+          ],
+          "column": true,
+          "hyperopt": {
+            "choices": [
+              "open",
+              "high",
+              "low",
+              "close"
+            ]
+          }
         }
       },
       "outputs": {
@@ -155,16 +304,30 @@
     "MA": {
       "kind": "indicator",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "period": {
           "type": "int",
           "default": 20,
+          "optimisable": true,
           "min": 2,
-          "max": 500
+          "max": 500,
+          "hyperopt": {
+            "default": [
+              10,
+              40
+            ],
+            "safe_max": [
+              2,
+              500
+            ]
+          }
         },
         "type": {
           "type": "select",
           "default": "SMA",
+          "optimisable": true,
           "options": [
             "SMA",
             "EMA",
@@ -174,17 +337,40 @@
             "TRIMA",
             "KAMA",
             "T3"
-          ]
+          ],
+          "column": false,
+          "hyperopt": {
+            "choices": [
+              "SMA",
+              "EMA",
+              "WMA",
+              "DEMA",
+              "TEMA",
+              "TRIMA",
+              "KAMA",
+              "T3"
+            ]
+          }
         },
         "source": {
           "type": "select",
           "default": "close",
+          "optimisable": true,
           "options": [
             "open",
             "high",
             "low",
             "close"
-          ]
+          ],
+          "column": true,
+          "hyperopt": {
+            "choices": [
+              "open",
+              "high",
+              "low",
+              "close"
+            ]
+          }
         }
       },
       "outputs": {
@@ -194,22 +380,45 @@
     "LINREG": {
       "kind": "indicator",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "period": {
           "type": "int",
           "default": 14,
+          "optimisable": true,
           "min": 2,
-          "max": 500
+          "max": 500,
+          "hyperopt": {
+            "default": [
+              7,
+              28
+            ],
+            "safe_max": [
+              2,
+              500
+            ]
+          }
         },
         "source": {
           "type": "select",
           "default": "close",
+          "optimisable": true,
           "options": [
             "open",
             "high",
             "low",
             "close"
-          ]
+          ],
+          "column": true,
+          "hyperopt": {
+            "choices": [
+              "open",
+              "high",
+              "low",
+              "close"
+            ]
+          }
         }
       },
       "outputs": {
@@ -221,24 +430,59 @@
     "MACD": {
       "kind": "indicator",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "fast": {
           "type": "int",
           "default": 12,
+          "optimisable": true,
           "min": 2,
-          "max": 100
+          "max": 100,
+          "hyperopt": {
+            "default": [
+              6,
+              24
+            ],
+            "safe_max": [
+              2,
+              100
+            ]
+          }
         },
         "slow": {
           "type": "int",
           "default": 26,
+          "optimisable": true,
           "min": 2,
-          "max": 200
+          "max": 200,
+          "hyperopt": {
+            "default": [
+              13,
+              52
+            ],
+            "safe_max": [
+              2,
+              200
+            ]
+          }
         },
         "signal": {
           "type": "int",
           "default": 9,
+          "optimisable": true,
           "min": 1,
-          "max": 50
+          "max": 50,
+          "hyperopt": {
+            "default": [
+              4,
+              18
+            ],
+            "safe_max": [
+              1,
+              50
+            ]
+          }
         }
       },
       "outputs": {
@@ -250,12 +494,25 @@
     "ADX": {
       "kind": "indicator",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "period": {
           "type": "int",
           "default": 14,
+          "optimisable": true,
           "min": 2,
-          "max": 100
+          "max": 100,
+          "hyperopt": {
+            "default": [
+              7,
+              28
+            ],
+            "safe_max": [
+              2,
+              100
+            ]
+          }
         }
       },
       "outputs": {
@@ -267,12 +524,25 @@
     "AROON": {
       "kind": "indicator",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "period": {
           "type": "int",
           "default": 14,
+          "optimisable": true,
           "min": 2,
-          "max": 200
+          "max": 200,
+          "hyperopt": {
+            "default": [
+              7,
+              28
+            ],
+            "safe_max": [
+              2,
+              200
+            ]
+          }
         }
       },
       "outputs": {
@@ -284,24 +554,59 @@
     "ICHIMOKU": {
       "kind": "indicator",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "conv": {
           "type": "int",
           "default": 9,
+          "optimisable": true,
           "min": 1,
-          "max": 100
+          "max": 100,
+          "hyperopt": {
+            "default": [
+              4,
+              18
+            ],
+            "safe_max": [
+              1,
+              100
+            ]
+          }
         },
         "base": {
           "type": "int",
           "default": 26,
+          "optimisable": true,
           "min": 1,
-          "max": 200
+          "max": 200,
+          "hyperopt": {
+            "default": [
+              13,
+              52
+            ],
+            "safe_max": [
+              1,
+              200
+            ]
+          }
         },
         "span": {
           "type": "int",
           "default": 52,
+          "optimisable": true,
           "min": 1,
-          "max": 500
+          "max": 500,
+          "hyperopt": {
+            "default": [
+              26,
+              104
+            ],
+            "safe_max": [
+              1,
+              500
+            ]
+          }
         }
       },
       "outputs": {
@@ -314,18 +619,46 @@
     "SAR": {
       "kind": "indicator",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "acceleration": {
           "type": "float",
           "default": 0.02,
+          "optimisable": true,
           "min": 0.001,
-          "max": 0.5
+          "max": 0.5,
+          "step": 0.001,
+          "decimals": 3,
+          "hyperopt": {
+            "default": [
+              0.01,
+              0.04
+            ],
+            "safe_max": [
+              0.001,
+              0.5
+            ]
+          }
         },
         "maximum": {
           "type": "float",
           "default": 0.2,
+          "optimisable": true,
           "min": 0.01,
-          "max": 1.0
+          "max": 1.0,
+          "step": 0.01,
+          "decimals": 2,
+          "hyperopt": {
+            "default": [
+              0.1,
+              0.4
+            ],
+            "safe_max": [
+              0.01,
+              1.0
+            ]
+          }
         }
       },
       "outputs": {
@@ -335,18 +668,44 @@
     "SUPERTREND": {
       "kind": "indicator",
       "legacy": true,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "period": {
           "type": "int",
           "default": 10,
+          "optimisable": true,
           "min": 1,
-          "max": 100
+          "max": 100,
+          "hyperopt": {
+            "default": [
+              5,
+              20
+            ],
+            "safe_max": [
+              1,
+              100
+            ]
+          }
         },
         "multiplier": {
           "type": "float",
           "default": 3.0,
+          "optimisable": true,
           "min": 0.1,
-          "max": 10
+          "max": 10,
+          "step": 0.1,
+          "decimals": 1,
+          "hyperopt": {
+            "default": [
+              1.5,
+              6.0
+            ],
+            "safe_max": [
+              0.1,
+              10
+            ]
+          }
         }
       },
       "outputs": {
@@ -357,18 +716,44 @@
     "SUPERTREND_TRAILING": {
       "kind": "indicator",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "period": {
           "type": "int",
           "default": 10,
+          "optimisable": true,
           "min": 1,
-          "max": 100
+          "max": 100,
+          "hyperopt": {
+            "default": [
+              5,
+              20
+            ],
+            "safe_max": [
+              1,
+              100
+            ]
+          }
         },
         "multiplier": {
           "type": "float",
           "default": 3.0,
+          "optimisable": true,
           "min": 0.1,
-          "max": 10
+          "max": 10,
+          "step": 0.1,
+          "decimals": 1,
+          "hyperopt": {
+            "default": [
+              1.5,
+              6.0
+            ],
+            "safe_max": [
+              0.1,
+              10
+            ]
+          }
         }
       },
       "outputs": {
@@ -379,6 +764,8 @@
     "PIVOT": {
       "kind": "indicator",
       "legacy": true,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {},
       "outputs": {
         "pivot": "line",
@@ -389,15 +776,19 @@
     "PIVOT_SESSION": {
       "kind": "indicator",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "anchor": {
           "type": "select",
           "default": "day",
+          "optimisable": false,
           "options": [
             "day",
             "week",
             "month"
-          ]
+          ],
+          "column": false
         }
       },
       "outputs": {
@@ -413,15 +804,19 @@
     "SESSION_LEVELS": {
       "kind": "indicator",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "anchor": {
           "type": "select",
           "default": "day",
+          "optimisable": false,
           "options": [
             "day",
             "week",
             "month"
-          ]
+          ],
+          "column": false
         }
       },
       "outputs": {
@@ -436,12 +831,25 @@
     "RSI": {
       "kind": "indicator",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "period": {
           "type": "int",
           "default": 14,
+          "optimisable": true,
           "min": 2,
-          "max": 100
+          "max": 100,
+          "hyperopt": {
+            "default": [
+              7,
+              28
+            ],
+            "safe_max": [
+              2,
+              100
+            ]
+          }
         }
       },
       "outputs": {
@@ -451,24 +859,59 @@
     "STOCH": {
       "kind": "indicator",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "k": {
           "type": "int",
           "default": 14,
+          "optimisable": true,
           "min": 1,
-          "max": 100
+          "max": 100,
+          "hyperopt": {
+            "default": [
+              7,
+              28
+            ],
+            "safe_max": [
+              1,
+              100
+            ]
+          }
         },
         "d": {
           "type": "int",
           "default": 3,
+          "optimisable": true,
           "min": 1,
-          "max": 50
+          "max": 50,
+          "hyperopt": {
+            "default": [
+              1,
+              6
+            ],
+            "safe_max": [
+              1,
+              50
+            ]
+          }
         },
         "smooth": {
           "type": "int",
           "default": 3,
+          "optimisable": true,
           "min": 1,
-          "max": 50
+          "max": 50,
+          "hyperopt": {
+            "default": [
+              1,
+              6
+            ],
+            "safe_max": [
+              1,
+              50
+            ]
+          }
         }
       },
       "outputs": {
@@ -479,24 +922,59 @@
     "STOCH_RSI": {
       "kind": "indicator",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "period": {
           "type": "int",
           "default": 14,
+          "optimisable": true,
           "min": 2,
-          "max": 100
+          "max": 100,
+          "hyperopt": {
+            "default": [
+              7,
+              28
+            ],
+            "safe_max": [
+              2,
+              100
+            ]
+          }
         },
         "k": {
           "type": "int",
           "default": 3,
+          "optimisable": true,
           "min": 1,
-          "max": 50
+          "max": 50,
+          "hyperopt": {
+            "default": [
+              1,
+              6
+            ],
+            "safe_max": [
+              1,
+              50
+            ]
+          }
         },
         "d": {
           "type": "int",
           "default": 3,
+          "optimisable": true,
           "min": 1,
-          "max": 50
+          "max": 50,
+          "hyperopt": {
+            "default": [
+              1,
+              6
+            ],
+            "safe_max": [
+              1,
+              50
+            ]
+          }
         }
       },
       "outputs": {
@@ -507,12 +985,25 @@
     "CCI": {
       "kind": "indicator",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "period": {
           "type": "int",
           "default": 20,
+          "optimisable": true,
           "min": 2,
-          "max": 200
+          "max": 200,
+          "hyperopt": {
+            "default": [
+              10,
+              40
+            ],
+            "safe_max": [
+              2,
+              200
+            ]
+          }
         }
       },
       "outputs": {
@@ -522,12 +1013,25 @@
     "WILLR": {
       "kind": "indicator",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "period": {
           "type": "int",
           "default": 14,
+          "optimisable": true,
           "min": 2,
-          "max": 100
+          "max": 100,
+          "hyperopt": {
+            "default": [
+              7,
+              28
+            ],
+            "safe_max": [
+              2,
+              100
+            ]
+          }
         }
       },
       "outputs": {
@@ -537,12 +1041,25 @@
     "MOM": {
       "kind": "indicator",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "period": {
           "type": "int",
           "default": 10,
+          "optimisable": true,
           "min": 1,
-          "max": 100
+          "max": 100,
+          "hyperopt": {
+            "default": [
+              5,
+              20
+            ],
+            "safe_max": [
+              1,
+              100
+            ]
+          }
         }
       },
       "outputs": {
@@ -552,12 +1069,25 @@
     "ROC": {
       "kind": "indicator",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "period": {
           "type": "int",
           "default": 10,
+          "optimisable": true,
           "min": 1,
-          "max": 100
+          "max": 100,
+          "hyperopt": {
+            "default": [
+              5,
+              20
+            ],
+            "safe_max": [
+              1,
+              100
+            ]
+          }
         }
       },
       "outputs": {
@@ -567,24 +1097,59 @@
     "ULTOSC": {
       "kind": "indicator",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "fast": {
           "type": "int",
           "default": 7,
+          "optimisable": true,
           "min": 2,
-          "max": 100
+          "max": 100,
+          "hyperopt": {
+            "default": [
+              3,
+              14
+            ],
+            "safe_max": [
+              2,
+              100
+            ]
+          }
         },
         "medium": {
           "type": "int",
           "default": 14,
+          "optimisable": true,
           "min": 2,
-          "max": 100
+          "max": 100,
+          "hyperopt": {
+            "default": [
+              7,
+              28
+            ],
+            "safe_max": [
+              2,
+              100
+            ]
+          }
         },
         "slow": {
           "type": "int",
           "default": 28,
+          "optimisable": true,
           "min": 2,
-          "max": 200
+          "max": 200,
+          "hyperopt": {
+            "default": [
+              14,
+              56
+            ],
+            "safe_max": [
+              2,
+              200
+            ]
+          }
         }
       },
       "outputs": {
@@ -594,24 +1159,59 @@
     "PPO": {
       "kind": "indicator",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "fast": {
           "type": "int",
           "default": 12,
+          "optimisable": true,
           "min": 2,
-          "max": 100
+          "max": 100,
+          "hyperopt": {
+            "default": [
+              6,
+              24
+            ],
+            "safe_max": [
+              2,
+              100
+            ]
+          }
         },
         "slow": {
           "type": "int",
           "default": 26,
+          "optimisable": true,
           "min": 2,
-          "max": 200
+          "max": 200,
+          "hyperopt": {
+            "default": [
+              13,
+              52
+            ],
+            "safe_max": [
+              2,
+              200
+            ]
+          }
         },
         "signal": {
           "type": "int",
           "default": 9,
+          "optimisable": true,
           "min": 2,
-          "max": 50
+          "max": 50,
+          "hyperopt": {
+            "default": [
+              4,
+              18
+            ],
+            "safe_max": [
+              2,
+              50
+            ]
+          }
         }
       },
       "outputs": {
@@ -623,12 +1223,25 @@
     "CMO": {
       "kind": "indicator",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "period": {
           "type": "int",
           "default": 14,
+          "optimisable": true,
           "min": 2,
-          "max": 100
+          "max": 100,
+          "hyperopt": {
+            "default": [
+              7,
+              28
+            ],
+            "safe_max": [
+              2,
+              100
+            ]
+          }
         }
       },
       "outputs": {
@@ -638,12 +1251,25 @@
     "TRIX": {
       "kind": "indicator",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "period": {
           "type": "int",
           "default": 15,
+          "optimisable": true,
           "min": 2,
-          "max": 100
+          "max": 100,
+          "hyperopt": {
+            "default": [
+              7,
+              30
+            ],
+            "safe_max": [
+              2,
+              100
+            ]
+          }
         }
       },
       "outputs": {
@@ -653,12 +1279,25 @@
     "ATR": {
       "kind": "indicator",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "period": {
           "type": "int",
           "default": 14,
+          "optimisable": true,
           "min": 1,
-          "max": 100
+          "max": 100,
+          "hyperopt": {
+            "default": [
+              7,
+              28
+            ],
+            "safe_max": [
+              1,
+              100
+            ]
+          }
         }
       },
       "outputs": {
@@ -668,12 +1307,25 @@
     "NATR": {
       "kind": "indicator",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "period": {
           "type": "int",
           "default": 14,
+          "optimisable": true,
           "min": 1,
-          "max": 100
+          "max": 100,
+          "hyperopt": {
+            "default": [
+              7,
+              28
+            ],
+            "safe_max": [
+              1,
+              100
+            ]
+          }
         }
       },
       "outputs": {
@@ -683,22 +1335,45 @@
     "STDDEV": {
       "kind": "indicator",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "period": {
           "type": "int",
           "default": 20,
+          "optimisable": true,
           "min": 2,
-          "max": 500
+          "max": 500,
+          "hyperopt": {
+            "default": [
+              10,
+              40
+            ],
+            "safe_max": [
+              2,
+              500
+            ]
+          }
         },
         "source": {
           "type": "select",
           "default": "close",
+          "optimisable": true,
           "options": [
             "open",
             "high",
             "low",
             "close"
-          ]
+          ],
+          "column": true,
+          "hyperopt": {
+            "choices": [
+              "open",
+              "high",
+              "low",
+              "close"
+            ]
+          }
         }
       },
       "outputs": {
@@ -708,12 +1383,25 @@
     "ATH_DRAWDOWN": {
       "kind": "indicator",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "period": {
           "type": "int",
           "default": 500,
+          "optimisable": true,
           "min": 2,
-          "max": 2000
+          "max": 2000,
+          "hyperopt": {
+            "default": [
+              250,
+              1000
+            ],
+            "safe_max": [
+              2,
+              2000
+            ]
+          }
         }
       },
       "outputs": {
@@ -723,22 +1411,45 @@
     "ZSCORE": {
       "kind": "indicator",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "period": {
           "type": "int",
           "default": 20,
+          "optimisable": true,
           "min": 3,
-          "max": 500
+          "max": 500,
+          "hyperopt": {
+            "default": [
+              10,
+              40
+            ],
+            "safe_max": [
+              3,
+              500
+            ]
+          }
         },
         "source": {
           "type": "select",
           "default": "close",
+          "optimisable": true,
           "options": [
             "open",
             "high",
             "low",
             "close"
-          ]
+          ],
+          "column": true,
+          "hyperopt": {
+            "choices": [
+              "open",
+              "high",
+              "low",
+              "close"
+            ]
+          }
         }
       },
       "outputs": {
@@ -748,18 +1459,44 @@
     "BB": {
       "kind": "indicator",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "period": {
           "type": "int",
           "default": 20,
+          "optimisable": true,
           "min": 2,
-          "max": 200
+          "max": 200,
+          "hyperopt": {
+            "default": [
+              10,
+              40
+            ],
+            "safe_max": [
+              2,
+              200
+            ]
+          }
         },
         "std_dev": {
           "type": "float",
           "default": 2.0,
+          "optimisable": true,
           "min": 0.1,
-          "max": 5.0
+          "max": 5.0,
+          "step": 0.1,
+          "decimals": 1,
+          "hyperopt": {
+            "default": [
+              1.0,
+              4.0
+            ],
+            "safe_max": [
+              0.1,
+              5.0
+            ]
+          }
         }
       },
       "outputs": {
@@ -772,34 +1509,81 @@
     "KC": {
       "kind": "indicator",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "period": {
           "type": "int",
           "default": 20,
+          "optimisable": true,
           "min": 1,
-          "max": 200
+          "max": 200,
+          "hyperopt": {
+            "default": [
+              10,
+              40
+            ],
+            "safe_max": [
+              1,
+              200
+            ]
+          }
         },
         "multiplier": {
           "type": "float",
           "default": 2.0,
+          "optimisable": true,
           "min": 0.1,
-          "max": 5.0
+          "max": 5.0,
+          "step": 0.1,
+          "decimals": 1,
+          "hyperopt": {
+            "default": [
+              1.0,
+              4.0
+            ],
+            "safe_max": [
+              0.1,
+              5.0
+            ]
+          }
         },
         "atr_period": {
           "type": "int",
           "default": 10,
+          "optimisable": true,
           "min": 1,
-          "max": 100
+          "max": 100,
+          "hyperopt": {
+            "default": [
+              5,
+              20
+            ],
+            "safe_max": [
+              1,
+              100
+            ]
+          }
         },
         "source": {
           "type": "select",
           "default": "close",
+          "optimisable": true,
           "options": [
             "open",
             "high",
             "low",
             "close"
-          ]
+          ],
+          "column": true,
+          "hyperopt": {
+            "choices": [
+              "open",
+              "high",
+              "low",
+              "close"
+            ]
+          }
         }
       },
       "outputs": {
@@ -811,6 +1595,8 @@
     "OBV": {
       "kind": "indicator",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {},
       "outputs": {
         "obv": "line"
@@ -819,12 +1605,25 @@
     "MFI": {
       "kind": "indicator",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "period": {
           "type": "int",
           "default": 14,
+          "optimisable": true,
           "min": 2,
-          "max": 100
+          "max": 100,
+          "hyperopt": {
+            "default": [
+              7,
+              28
+            ],
+            "safe_max": [
+              2,
+              100
+            ]
+          }
         }
       },
       "outputs": {
@@ -834,6 +1633,8 @@
     "VWAP": {
       "kind": "indicator",
       "legacy": true,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {},
       "outputs": {
         "vwap": "line"
@@ -842,15 +1643,19 @@
     "VWAP_SESSION": {
       "kind": "indicator",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "anchor": {
           "type": "select",
           "default": "day",
+          "optimisable": false,
           "options": [
             "day",
             "week",
             "month"
-          ]
+          ],
+          "column": false
         }
       },
       "outputs": {
@@ -860,21 +1665,38 @@
     "VWAP_BANDS": {
       "kind": "indicator",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "anchor": {
           "type": "select",
           "default": "day",
+          "optimisable": false,
           "options": [
             "day",
             "week",
             "month"
-          ]
+          ],
+          "column": false
         },
         "multiplier": {
           "type": "float",
           "default": 2.0,
+          "optimisable": true,
           "min": 0.1,
-          "max": 5.0
+          "max": 5.0,
+          "step": 0.1,
+          "decimals": 1,
+          "hyperopt": {
+            "default": [
+              1.0,
+              4.0
+            ],
+            "safe_max": [
+              0.1,
+              5.0
+            ]
+          }
         }
       },
       "outputs": {
@@ -886,12 +1708,25 @@
     "CMF": {
       "kind": "indicator",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "period": {
           "type": "int",
           "default": 20,
+          "optimisable": true,
           "min": 1,
-          "max": 100
+          "max": 100,
+          "hyperopt": {
+            "default": [
+              10,
+              40
+            ],
+            "safe_max": [
+              1,
+              100
+            ]
+          }
         }
       },
       "outputs": {
@@ -901,6 +1736,8 @@
     "AD": {
       "kind": "indicator",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {},
       "outputs": {
         "ad": "line"
@@ -909,18 +1746,42 @@
     "ADOSC": {
       "kind": "indicator",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "fast": {
           "type": "int",
           "default": 3,
+          "optimisable": true,
           "min": 2,
-          "max": 50
+          "max": 50,
+          "hyperopt": {
+            "default": [
+              2,
+              6
+            ],
+            "safe_max": [
+              2,
+              50
+            ]
+          }
         },
         "slow": {
           "type": "int",
           "default": 10,
+          "optimisable": true,
           "min": 2,
-          "max": 100
+          "max": 100,
+          "hyperopt": {
+            "default": [
+              5,
+              20
+            ],
+            "safe_max": [
+              2,
+              100
+            ]
+          }
         }
       },
       "outputs": {
@@ -930,6 +1791,11 @@
     "CDL_ENGULFING": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -938,6 +1804,10 @@
     "CDL_HAMMER": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -946,6 +1816,10 @@
     "CDL_SHOOTING_STAR": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bearish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -954,6 +1828,10 @@
     "CDL_MORNING_STAR": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -962,6 +1840,10 @@
     "CDL_EVENING_STAR": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bearish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -970,6 +1852,8 @@
     "CDL_DOJI": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -978,6 +1862,10 @@
     "CDL_TWO_CROWS": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bearish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -986,6 +1874,10 @@
     "CDL_THREE_BLACK_CROWS": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bearish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -994,6 +1886,11 @@
     "CDL_THREE_INSIDE": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1002,6 +1899,11 @@
     "CDL_THREE_LINE_STRIKE": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1010,6 +1912,11 @@
     "CDL_THREE_OUTSIDE": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1018,6 +1925,10 @@
     "CDL_THREE_STARS_IN_SOUTH": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1026,6 +1937,10 @@
     "CDL_THREE_WHITE_SOLDIERS": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1034,6 +1949,11 @@
     "CDL_ABANDONED_BABY": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1042,6 +1962,10 @@
     "CDL_ADVANCE_BLOCK": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bearish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1050,6 +1974,11 @@
     "CDL_BELT_HOLD": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1058,6 +1987,11 @@
     "CDL_BREAKAWAY": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1066,6 +2000,8 @@
     "CDL_CLOSING_MARUBOZU": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1074,6 +2010,10 @@
     "CDL_CONCEALING_BABY_SWALLOW": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1082,6 +2022,11 @@
     "CDL_COUNTERATTACK": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1090,6 +2035,10 @@
     "CDL_DARK_CLOUD_COVER": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bearish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1098,6 +2047,11 @@
     "CDL_DOJI_STAR": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1106,6 +2060,8 @@
     "CDL_DRAGONFLY_DOJI": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1114,6 +2070,10 @@
     "CDL_EVENING_DOJI_STAR": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bearish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1122,6 +2082,11 @@
     "CDL_GAP_SIDE_BY_SIDE_WHITE": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1130,6 +2095,8 @@
     "CDL_GRAVESTONE_DOJI": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1138,6 +2105,10 @@
     "CDL_HANGING_MAN": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bearish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1146,6 +2117,11 @@
     "CDL_HARAMI": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1154,6 +2130,11 @@
     "CDL_HARAMI_CROSS": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1162,6 +2143,8 @@
     "CDL_HIGH_WAVE": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1170,6 +2153,11 @@
     "CDL_HIKKAKE": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1178,6 +2166,11 @@
     "CDL_HIKKAKE_MODIFIED": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1186,6 +2179,10 @@
     "CDL_HOMING_PIGEON": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1194,6 +2191,10 @@
     "CDL_IDENTICAL_THREE_CROWS": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bearish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1202,6 +2203,10 @@
     "CDL_IN_NECK": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bearish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1210,6 +2215,10 @@
     "CDL_INVERTED_HAMMER": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1218,6 +2227,11 @@
     "CDL_KICKING": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1226,6 +2240,11 @@
     "CDL_KICKING_BY_LENGTH": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1234,6 +2253,10 @@
     "CDL_LADDER_BOTTOM": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1242,6 +2265,8 @@
     "CDL_LONG_LEGGED_DOJI": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1250,6 +2275,8 @@
     "CDL_LONG_LINE": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1258,6 +2285,8 @@
     "CDL_MARUBOZU": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1266,6 +2295,10 @@
     "CDL_MATCHING_LOW": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1274,6 +2307,10 @@
     "CDL_MAT_HOLD": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1282,6 +2319,10 @@
     "CDL_MORNING_DOJI_STAR": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1290,6 +2331,10 @@
     "CDL_ON_NECK": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bearish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1298,6 +2343,10 @@
     "CDL_PIERCING": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1306,6 +2355,8 @@
     "CDL_RICKSHAW_MAN": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1314,6 +2365,11 @@
     "CDL_RISING_FALLING_THREE_METHODS": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1322,6 +2378,11 @@
     "CDL_SEPARATING_LINES": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1330,6 +2391,8 @@
     "CDL_SHORT_LINE": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1338,6 +2401,8 @@
     "CDL_SPINNING_TOP": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1346,6 +2411,10 @@
     "CDL_STALLED_PATTERN": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bearish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1354,6 +2423,10 @@
     "CDL_STICK_SANDWICH": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1362,6 +2435,10 @@
     "CDL_TAKURI": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1370,6 +2447,11 @@
     "CDL_TASUKI_GAP": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1378,6 +2460,10 @@
     "CDL_THRUSTING": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bearish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1386,6 +2472,11 @@
     "CDL_TRISTAR": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1394,6 +2485,10 @@
     "CDL_UNIQUE_THREE_RIVER": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1402,6 +2497,10 @@
     "CDL_UPSIDE_GAP_TWO_CROWS": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bearish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1410,6 +2509,11 @@
     "CDL_GAP_THREE_METHODS": {
       "kind": "pattern",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
       "params": {},
       "outputs": {
         "signal": "signal"
@@ -1418,10 +2522,16 @@
     "DIVERGENCE": {
       "kind": "market_event",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
       "params": {
         "oscillator": {
           "type": "select",
           "default": "RSI",
+          "optimisable": true,
           "options": [
             "RSI",
             "MFI",
@@ -1430,39 +2540,103 @@
             "ROC",
             "WILLR",
             "CMO"
-          ]
+          ],
+          "column": false,
+          "hyperopt": {
+            "choices": [
+              "RSI",
+              "MFI",
+              "CCI",
+              "MOM",
+              "ROC",
+              "WILLR",
+              "CMO"
+            ]
+          }
         },
         "osc_period": {
           "type": "int",
           "default": 14,
+          "optimisable": true,
           "min": 2,
-          "max": 100
+          "max": 100,
+          "hyperopt": {
+            "default": [
+              7,
+              28
+            ],
+            "safe_max": [
+              2,
+              100
+            ]
+          }
         },
         "form": {
           "type": "select",
           "default": "regular",
+          "optimisable": true,
           "options": [
             "regular",
             "hidden"
-          ]
+          ],
+          "column": false,
+          "hyperopt": {
+            "choices": [
+              "regular",
+              "hidden"
+            ]
+          }
         },
         "left": {
           "type": "int",
           "default": 5,
+          "optimisable": true,
           "min": 1,
-          "max": 50
+          "max": 50,
+          "hyperopt": {
+            "default": [
+              2,
+              10
+            ],
+            "safe_max": [
+              1,
+              50
+            ]
+          }
         },
         "right": {
           "type": "int",
           "default": 5,
+          "optimisable": true,
           "min": 1,
-          "max": 50
+          "max": 50,
+          "hyperopt": {
+            "default": [
+              2,
+              10
+            ],
+            "safe_max": [
+              1,
+              50
+            ]
+          }
         },
         "max_gap": {
           "type": "int",
           "default": 60,
+          "optimisable": true,
           "min": 5,
-          "max": 500
+          "max": 500,
+          "hyperopt": {
+            "default": [
+              30,
+              120
+            ],
+            "safe_max": [
+              5,
+              500
+            ]
+          }
         }
       },
       "outputs": {
@@ -1474,18 +2648,45 @@
     "SWING": {
       "kind": "market_event",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
       "params": {
         "left": {
           "type": "int",
           "default": 5,
+          "optimisable": true,
           "min": 1,
-          "max": 50
+          "max": 50,
+          "hyperopt": {
+            "default": [
+              2,
+              10
+            ],
+            "safe_max": [
+              1,
+              50
+            ]
+          }
         },
         "right": {
           "type": "int",
           "default": 5,
+          "optimisable": true,
           "min": 1,
-          "max": 50
+          "max": 50,
+          "hyperopt": {
+            "default": [
+              2,
+              10
+            ],
+            "safe_max": [
+              1,
+              50
+            ]
+          }
         }
       },
       "outputs": {
@@ -1497,27 +2698,63 @@
     "STRUCTURE": {
       "kind": "market_event",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
       "params": {
         "left": {
           "type": "int",
           "default": 5,
+          "optimisable": true,
           "min": 1,
-          "max": 50
+          "max": 50,
+          "hyperopt": {
+            "default": [
+              2,
+              10
+            ],
+            "safe_max": [
+              1,
+              50
+            ]
+          }
         },
         "right": {
           "type": "int",
           "default": 5,
+          "optimisable": true,
           "min": 1,
-          "max": 50
+          "max": 50,
+          "hyperopt": {
+            "default": [
+              2,
+              10
+            ],
+            "safe_max": [
+              1,
+              50
+            ]
+          }
         },
         "break_type": {
           "type": "select",
           "default": "any",
+          "optimisable": true,
           "options": [
             "any",
             "bos",
             "choch"
-          ]
+          ],
+          "column": false,
+          "hyperopt": {
+            "choices": [
+              "any",
+              "bos",
+              "choch"
+            ]
+          }
         }
       },
       "outputs": {
@@ -1529,12 +2766,20 @@
     "FVG": {
       "kind": "market_event",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
       "params": {
         "min_size": {
           "type": "float",
           "default": 0.0,
+          "optimisable": false,
           "min": 0.0,
-          "max": 5.0
+          "max": 5.0,
+          "step": 0.01,
+          "decimals": 2
         }
       },
       "outputs": {
@@ -1548,30 +2793,82 @@
     "QFL": {
       "kind": "market_event",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [
+        "bullish"
+      ],
       "params": {
         "left": {
           "type": "int",
           "default": 5,
+          "optimisable": true,
           "min": 1,
-          "max": 50
+          "max": 50,
+          "hyperopt": {
+            "default": [
+              2,
+              10
+            ],
+            "safe_max": [
+              1,
+              50
+            ]
+          }
         },
         "right": {
           "type": "int",
           "default": 5,
+          "optimisable": true,
           "min": 1,
-          "max": 50
+          "max": 50,
+          "hyperopt": {
+            "default": [
+              2,
+              10
+            ],
+            "safe_max": [
+              1,
+              50
+            ]
+          }
         },
         "bounce": {
           "type": "float",
           "default": 3.0,
+          "optimisable": true,
           "min": 0.5,
-          "max": 20.0
+          "max": 20.0,
+          "step": 0.1,
+          "decimals": 1,
+          "hyperopt": {
+            "default": [
+              1.5,
+              6.0
+            ],
+            "safe_max": [
+              0.5,
+              20.0
+            ]
+          }
         },
         "crack": {
           "type": "float",
           "default": 3.0,
+          "optimisable": true,
           "min": 0.5,
-          "max": 20.0
+          "max": 20.0,
+          "step": 0.1,
+          "decimals": 1,
+          "hyperopt": {
+            "default": [
+              1.5,
+              6.0
+            ],
+            "safe_max": [
+              0.5,
+              20.0
+            ]
+          }
         }
       },
       "outputs": {
@@ -1582,22 +2879,47 @@
     "LAGUERRE_RSI": {
       "kind": "indicator",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "gamma": {
           "type": "float",
           "default": 0.5,
+          "optimisable": true,
           "min": 0.0,
-          "max": 0.9
+          "max": 0.9,
+          "step": 0.01,
+          "decimals": 2,
+          "hyperopt": {
+            "default": [
+              0.25,
+              0.9
+            ],
+            "safe_max": [
+              0.0,
+              0.9
+            ]
+          }
         },
         "source": {
           "type": "select",
           "default": "close",
+          "optimisable": true,
           "options": [
             "open",
             "high",
             "low",
             "close"
-          ]
+          ],
+          "column": true,
+          "hyperopt": {
+            "choices": [
+              "open",
+              "high",
+              "low",
+              "close"
+            ]
+          }
         }
       },
       "outputs": {
@@ -1607,12 +2929,25 @@
     "SSL": {
       "kind": "indicator",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "period": {
           "type": "int",
           "default": 10,
+          "optimisable": true,
           "min": 2,
-          "max": 200
+          "max": 200,
+          "hyperopt": {
+            "default": [
+              5,
+              20
+            ],
+            "safe_max": [
+              2,
+              200
+            ]
+          }
         }
       },
       "outputs": {
@@ -1624,30 +2959,80 @@
     "VFI": {
       "kind": "indicator",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "length": {
           "type": "int",
           "default": 130,
+          "optimisable": true,
           "min": 30,
-          "max": 500
+          "max": 500,
+          "hyperopt": {
+            "default": [
+              65,
+              260
+            ],
+            "safe_max": [
+              30,
+              500
+            ]
+          }
         },
         "coef": {
           "type": "float",
           "default": 0.2,
+          "optimisable": true,
           "min": 0.0,
-          "max": 1.0
+          "max": 1.0,
+          "step": 0.01,
+          "decimals": 2,
+          "hyperopt": {
+            "default": [
+              0.1,
+              0.4
+            ],
+            "safe_max": [
+              0.0,
+              1.0
+            ]
+          }
         },
         "vcoef": {
           "type": "float",
           "default": 2.5,
+          "optimisable": true,
           "min": 1.0,
-          "max": 10.0
+          "max": 10.0,
+          "step": 0.1,
+          "decimals": 1,
+          "hyperopt": {
+            "default": [
+              1.25,
+              5.0
+            ],
+            "safe_max": [
+              1.0,
+              10.0
+            ]
+          }
         },
         "ma_length": {
           "type": "int",
           "default": 5,
+          "optimisable": true,
           "min": 2,
-          "max": 50
+          "max": 50,
+          "hyperopt": {
+            "default": [
+              2,
+              10
+            ],
+            "safe_max": [
+              2,
+              50
+            ]
+          }
         }
       },
       "outputs": {
@@ -1658,33 +3043,79 @@
     "PMAX": {
       "kind": "indicator",
       "legacy": false,
+      "min_engine": "2025.10",
+      "directions": [],
       "params": {
         "length": {
           "type": "int",
           "default": 10,
+          "optimisable": true,
           "min": 2,
-          "max": 200
+          "max": 200,
+          "hyperopt": {
+            "default": [
+              5,
+              20
+            ],
+            "safe_max": [
+              2,
+              200
+            ]
+          }
         },
         "ma_type": {
           "type": "select",
           "default": "EMA",
+          "optimisable": true,
           "options": [
             "EMA",
             "SMA",
             "WMA"
-          ]
+          ],
+          "column": false,
+          "hyperopt": {
+            "choices": [
+              "EMA",
+              "SMA",
+              "WMA"
+            ]
+          }
         },
         "period": {
           "type": "int",
           "default": 10,
+          "optimisable": true,
           "min": 1,
-          "max": 100
+          "max": 100,
+          "hyperopt": {
+            "default": [
+              5,
+              20
+            ],
+            "safe_max": [
+              1,
+              100
+            ]
+          }
         },
         "multiplier": {
           "type": "float",
           "default": 3.0,
+          "optimisable": true,
           "min": 0.1,
-          "max": 10.0
+          "max": 10.0,
+          "step": 0.1,
+          "decimals": 1,
+          "hyperopt": {
+            "default": [
+              1.5,
+              6.0
+            ],
+            "safe_max": [
+              0.1,
+              10.0
+            ]
+          }
         }
       },
       "outputs": {
