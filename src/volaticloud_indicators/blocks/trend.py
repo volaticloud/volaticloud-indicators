@@ -85,6 +85,7 @@ kama = _moving_average("KAMA", ta.KAMA, 10, "Kaufman adaptive moving average", c
             Output("signal", "signal"),
             Output("histogram", "histogram", levels=(0,)),
         ),
+        ordered=(("fast", "slow"),),
         lookback=Lookback(stages=(("fast", "slow"), ("signal",))),
         # Measured at joint corners: a slow signal over fast averages settles
         # on its own (about 8 signal periods), so both stages carry a scale;
@@ -250,32 +251,44 @@ def supertrend_trailing(df: pd.DataFrame, p: dict) -> pd.DataFrame:
     n_period, m = int(p["period"]), float(p["multiplier"])
     high, low, close = (df[c].to_numpy(dtype=float) for c in ("high", "low", "close"))
     n = len(df)
-    atr = _pine_atr(high, low, close, n_period)
-    line = np.full(n, np.nan)
-    direction = np.full(n, np.nan)
-    upper = np.full(n, np.nan)
-    lower = np.full(n, np.nan)
+    # The recursion is sequential, so it runs over Python floats: indexing a
+    # numpy array one element at a time took about 8.6 times as long, and
+    # hyperopt computes this block once per candidate (#5187). The arithmetic
+    # is the same IEEE double arithmetic, so the values are bit-identical to
+    # 1.0's (tests/test_supertrend_fast_path.py). x != x is a NaN test.
+    atr = _pine_atr(high, low, close, n_period).tolist()
+    hs, ls, cs = high.tolist(), low.tolist(), close.tolist()
+    nan = float("nan")
+    line = [nan] * n
+    direction = [nan] * n
+    upper = [nan] * n
+    lower = [nan] * n
+    prev_atr = prev_ub = prev_lb = prev_line = prev_close = nan
     for i in range(n):
-        if not np.isnan(atr[i]):
-            hl2 = (high[i] + low[i]) / 2
-            ub, lb = hl2 + m * atr[i], hl2 - m * atr[i]
+        a, c = atr[i], cs[i]
+        ub = lb = nan
+        if a == a:
+            hl2 = (hs[i] + ls[i]) / 2
+            ub, lb = hl2 + m * a, hl2 - m * a
             # nz(): a previous band that does not exist counts as 0. A
             # comparison with NaN is false, as one with Pine's na is.
-            prev_ub = 0.0 if i == 0 or np.isnan(upper[i - 1]) else upper[i - 1]
-            prev_lb = 0.0 if i == 0 or np.isnan(lower[i - 1]) else lower[i - 1]
-            prev_close = close[i - 1] if i > 0 else np.nan
-            lower[i] = lb if lb > prev_lb or prev_close < prev_lb else prev_lb
-            upper[i] = ub if ub < prev_ub or prev_close > prev_ub else prev_ub
-        if i == 0 or np.isnan(atr[i - 1]):
+            nz_ub = 0.0 if prev_ub != prev_ub else prev_ub
+            nz_lb = 0.0 if prev_lb != prev_lb else prev_lb
+            lb = lb if lb > nz_lb or prev_close < nz_lb else nz_lb
+            ub = ub if ub < nz_ub or prev_close > nz_ub else nz_ub
+            lower[i], upper[i] = lb, ub
+        if prev_atr != prev_atr:
             d = -1.0
-        elif line[i - 1] == (0.0 if np.isnan(upper[i - 1]) else upper[i - 1]):
+        elif prev_line == (0.0 if prev_ub != prev_ub else prev_ub):
             # Following the upper band: turn up when close breaks above it.
-            d = 1.0 if close[i] > upper[i] else -1.0
+            d = 1.0 if c > ub else -1.0
         else:
             # Following the lower band: turn down when close breaks below it.
-            d = -1.0 if close[i] < lower[i] else 1.0
+            d = -1.0 if c < lb else 1.0
         direction[i] = d
-        line[i] = lower[i] if d == 1 else upper[i]
+        ln = lb if d == 1 else ub
+        line[i] = ln
+        prev_atr, prev_ub, prev_lb, prev_line, prev_close = a, ub, lb, ln, c
     return pd.DataFrame({"line": line, "direction": direction}, index=df.index)
 
 
@@ -290,14 +303,19 @@ def _pine_atr(high: np.ndarray, low: np.ndarray, close: np.ndarray, length: int)
         prev = close[:-1]
         tr[1:] = np.maximum(np.maximum(high[1:] - low[1:], np.abs(high[1:] - prev)), np.abs(low[1:] - prev))
         # Pine's max with na is na; numpy's maximum propagates NaN the same way.
-    atr = np.full(n, np.nan)
+    # Over Python floats, as supertrend_trailing's loop. A seed keeps numpy's
+    # sum (pairwise, not Python's left-to-right), so its bits are 1.0's.
     alpha = 1.0 / length
+    trs = tr.tolist()
+    atr = [float("nan")] * n
+    prev = float("nan")
     for i in range(n):
-        if i > 0 and not np.isnan(atr[i - 1]):
-            atr[i] = alpha * tr[i] + (1 - alpha) * atr[i - 1]
+        if prev == prev:
+            prev = alpha * trs[i] + (1 - alpha) * prev
         elif i + 1 >= length:
-            atr[i] = tr[i - length + 1 : i + 1].sum() / length
-    return atr
+            prev = float(tr[i - length + 1 : i + 1].sum() / length)
+        atr[i] = prev
+    return np.array(atr, dtype=float)
 
 
 @block(

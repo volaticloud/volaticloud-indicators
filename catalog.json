@@ -1,11 +1,79 @@
 {
   "schema_version": 4,
-  "package_version": "1.0.0",
+  "package_version": "1.1.0",
   "counts": {
     "indicators": 46,
     "patterns": 61,
     "market_events": 5
   },
+  "categories": [
+    {
+      "key": "trend",
+      "order": 10,
+      "icon": "trend",
+      "label": "Trend",
+      "description": "Identify market direction",
+      "i18n": {
+        "label": "indicators.categories.trend.label",
+        "description": "indicators.categories.trend.description"
+      }
+    },
+    {
+      "key": "momentum",
+      "order": 20,
+      "icon": "momentum",
+      "label": "Momentum",
+      "description": "Measure speed of price changes",
+      "i18n": {
+        "label": "indicators.categories.momentum.label",
+        "description": "indicators.categories.momentum.description"
+      }
+    },
+    {
+      "key": "volatility",
+      "order": 30,
+      "icon": "volatility",
+      "label": "Volatility",
+      "description": "Measure price variability",
+      "i18n": {
+        "label": "indicators.categories.volatility.label",
+        "description": "indicators.categories.volatility.description"
+      }
+    },
+    {
+      "key": "volume",
+      "order": 40,
+      "icon": "volume",
+      "label": "Volume",
+      "description": "Analyze trading volume",
+      "i18n": {
+        "label": "indicators.categories.volume.label",
+        "description": "indicators.categories.volume.description"
+      }
+    },
+    {
+      "key": "patterns",
+      "order": 50,
+      "icon": "patterns",
+      "label": "Patterns",
+      "description": "Candle patterns, detected on a candle or within the last few",
+      "i18n": {
+        "label": "indicators.categories.patterns.label",
+        "description": "indicators.categories.patterns.description"
+      }
+    },
+    {
+      "key": "market_events",
+      "order": 60,
+      "icon": "market_events",
+      "label": "Market events",
+      "description": "Structure in price, confirmed once its candles have closed: swings, breaks, gaps and divergences",
+      "i18n": {
+        "label": "indicators.categories.market_events.label",
+        "description": "indicators.categories.market_events.description"
+      }
+    }
+  ],
   "blocks": [
     {
       "id": "SMA",
@@ -85,6 +153,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.SMA.name",
         "description": "buildingBlocks.SMA.description",
@@ -189,6 +258,7 @@
         "kind": "bound"
       },
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.EMA.name",
         "description": "buildingBlocks.EMA.description",
@@ -280,6 +350,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.WMA.name",
         "description": "buildingBlocks.WMA.description",
@@ -396,6 +467,7 @@
         "kind": "bound"
       },
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.DEMA.name",
         "description": "buildingBlocks.DEMA.description",
@@ -524,6 +596,7 @@
         "kind": "bound"
       },
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.TEMA.name",
         "description": "buildingBlocks.TEMA.description",
@@ -628,6 +701,7 @@
         "kind": "bound"
       },
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.KAMA.name",
         "description": "buildingBlocks.KAMA.description",
@@ -1054,6 +1128,7 @@
         "kind": "bound"
       },
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.MA.name",
         "description": "buildingBlocks.MA.description",
@@ -1164,6 +1239,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.LINREG.name",
         "description": "buildingBlocks.LINREG.description",
@@ -1323,6 +1399,12 @@
         "kind": "bound"
       },
       "cumulative": false,
+      "ordered": [
+        [
+          "fast",
+          "slow"
+        ]
+      ],
       "i18n": {
         "name": "buildingBlocks.MACD.name",
         "description": "buildingBlocks.MACD.description",
@@ -1448,6 +1530,7 @@
         "kind": "bound"
       },
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.ADX.name",
         "description": "buildingBlocks.ADX.description",
@@ -1552,6 +1635,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.AROON.name",
         "description": "buildingBlocks.AROON.description",
@@ -1695,6 +1779,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.ICHIMOKU.name",
         "description": "buildingBlocks.ICHIMOKU.description",
@@ -1787,6 +1872,7 @@
         "kind": "percentile"
       },
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.SAR.name",
         "description": "buildingBlocks.SAR.description",
@@ -1898,6 +1984,7 @@
         "kind": "bound"
       },
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.SUPERTREND.name",
         "description": "buildingBlocks.SUPERTREND.description",
@@ -2015,6 +2102,7 @@
         "kind": "percentile"
       },
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.SUPERTREND_TRAILING.name",
         "description": "buildingBlocks.SUPERTREND_TRAILING.description",
@@ -2074,6 +2162,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.PIVOT.name",
         "description": "buildingBlocks.PIVOT.description",
@@ -2174,6 +2263,7 @@
       "lookback": null,
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.PIVOT_SESSION.name",
         "description": "buildingBlocks.PIVOT_SESSION.description",
@@ -2272,6 +2362,7 @@
       "lookback": null,
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.SESSION_LEVELS.name",
         "description": "buildingBlocks.SESSION_LEVELS.description",
@@ -2365,6 +2456,7 @@
         "kind": "bound"
       },
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.RSI.name",
         "description": "buildingBlocks.RSI.description",
@@ -2504,6 +2596,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.STOCH.name",
         "description": "buildingBlocks.STOCH.description",
@@ -2671,6 +2764,7 @@
         "kind": "bound"
       },
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.STOCH_RSI.name",
         "description": "buildingBlocks.STOCH_RSI.description",
@@ -2746,6 +2840,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CCI.name",
         "description": "buildingBlocks.CCI.description",
@@ -2821,6 +2916,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.WILLR.name",
         "description": "buildingBlocks.WILLR.description",
@@ -2892,6 +2988,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.MOM.name",
         "description": "buildingBlocks.MOM.description",
@@ -2963,6 +3060,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.ROC.name",
         "description": "buildingBlocks.ROC.description",
@@ -3080,6 +3178,13 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [
+        [
+          "fast",
+          "medium",
+          "slow"
+        ]
+      ],
       "i18n": {
         "name": "buildingBlocks.ULTOSC.name",
         "description": "buildingBlocks.ULTOSC.description",
@@ -3238,6 +3343,12 @@
         "kind": "bound"
       },
       "cumulative": false,
+      "ordered": [
+        [
+          "fast",
+          "slow"
+        ]
+      ],
       "i18n": {
         "name": "buildingBlocks.PPO.name",
         "description": "buildingBlocks.PPO.description",
@@ -3317,6 +3428,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CMO.name",
         "description": "buildingBlocks.CMO.description",
@@ -3425,6 +3537,7 @@
         "kind": "bound"
       },
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.TRIX.name",
         "description": "buildingBlocks.TRIX.description",
@@ -3507,6 +3620,7 @@
         "kind": "bound"
       },
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.ATR.name",
         "description": "buildingBlocks.ATR.description",
@@ -3589,6 +3703,7 @@
         "kind": "bound"
       },
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.NATR.name",
         "description": "buildingBlocks.NATR.description",
@@ -3679,6 +3794,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.STDDEV.name",
         "description": "buildingBlocks.STDDEV.description",
@@ -3752,6 +3868,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.ATH_DRAWDOWN.name",
         "description": "buildingBlocks.ATH_DRAWDOWN.description",
@@ -3845,6 +3962,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.ZSCORE.name",
         "description": "buildingBlocks.ZSCORE.description",
@@ -3959,6 +4077,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.BB.name",
         "description": "buildingBlocks.BB.description",
@@ -4125,6 +4244,7 @@
         "kind": "bound"
       },
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.KC.name",
         "description": "buildingBlocks.KC.description",
@@ -4171,6 +4291,7 @@
       },
       "convergence": null,
       "cumulative": true,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.OBV.name",
         "description": "buildingBlocks.OBV.description",
@@ -4244,6 +4365,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.MFI.name",
         "description": "buildingBlocks.MFI.description",
@@ -4285,6 +4407,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.VWAP.name",
         "description": "buildingBlocks.VWAP.description",
@@ -4335,6 +4458,7 @@
       "lookback": null,
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.VWAP_SESSION.name",
         "description": "buildingBlocks.VWAP_SESSION.description",
@@ -4423,6 +4547,7 @@
       "lookback": null,
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.VWAP_BANDS.name",
         "description": "buildingBlocks.VWAP_BANDS.description",
@@ -4500,6 +4625,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CMF.name",
         "description": "buildingBlocks.CMF.description",
@@ -4541,6 +4667,7 @@
       },
       "convergence": null,
       "cumulative": true,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.AD.name",
         "description": "buildingBlocks.AD.description",
@@ -4646,6 +4773,12 @@
         "kind": "bound"
       },
       "cumulative": false,
+      "ordered": [
+        [
+          "fast",
+          "slow"
+        ]
+      ],
       "i18n": {
         "name": "buildingBlocks.ADOSC.name",
         "description": "buildingBlocks.ADOSC.description",
@@ -4694,6 +4827,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_ENGULFING.name",
         "description": "buildingBlocks.CDL_ENGULFING.description",
@@ -4738,6 +4872,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_HAMMER.name",
         "description": "buildingBlocks.CDL_HAMMER.description",
@@ -4782,6 +4917,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_SHOOTING_STAR.name",
         "description": "buildingBlocks.CDL_SHOOTING_STAR.description",
@@ -4826,6 +4962,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_MORNING_STAR.name",
         "description": "buildingBlocks.CDL_MORNING_STAR.description",
@@ -4870,6 +5007,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_EVENING_STAR.name",
         "description": "buildingBlocks.CDL_EVENING_STAR.description",
@@ -4912,6 +5050,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_DOJI.name",
         "description": "buildingBlocks.CDL_DOJI.description",
@@ -4956,6 +5095,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_TWO_CROWS.name",
         "description": "buildingBlocks.CDL_TWO_CROWS.description",
@@ -5000,6 +5140,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_THREE_BLACK_CROWS.name",
         "description": "buildingBlocks.CDL_THREE_BLACK_CROWS.description",
@@ -5045,6 +5186,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_THREE_INSIDE.name",
         "description": "buildingBlocks.CDL_THREE_INSIDE.description",
@@ -5090,6 +5232,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_THREE_LINE_STRIKE.name",
         "description": "buildingBlocks.CDL_THREE_LINE_STRIKE.description",
@@ -5135,6 +5278,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_THREE_OUTSIDE.name",
         "description": "buildingBlocks.CDL_THREE_OUTSIDE.description",
@@ -5179,6 +5323,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_THREE_STARS_IN_SOUTH.name",
         "description": "buildingBlocks.CDL_THREE_STARS_IN_SOUTH.description",
@@ -5223,6 +5368,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_THREE_WHITE_SOLDIERS.name",
         "description": "buildingBlocks.CDL_THREE_WHITE_SOLDIERS.description",
@@ -5268,6 +5414,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_ABANDONED_BABY.name",
         "description": "buildingBlocks.CDL_ABANDONED_BABY.description",
@@ -5312,6 +5459,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_ADVANCE_BLOCK.name",
         "description": "buildingBlocks.CDL_ADVANCE_BLOCK.description",
@@ -5357,6 +5505,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_BELT_HOLD.name",
         "description": "buildingBlocks.CDL_BELT_HOLD.description",
@@ -5402,6 +5551,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_BREAKAWAY.name",
         "description": "buildingBlocks.CDL_BREAKAWAY.description",
@@ -5444,6 +5594,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_CLOSING_MARUBOZU.name",
         "description": "buildingBlocks.CDL_CLOSING_MARUBOZU.description",
@@ -5488,6 +5639,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_CONCEALING_BABY_SWALLOW.name",
         "description": "buildingBlocks.CDL_CONCEALING_BABY_SWALLOW.description",
@@ -5533,6 +5685,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_COUNTERATTACK.name",
         "description": "buildingBlocks.CDL_COUNTERATTACK.description",
@@ -5577,6 +5730,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_DARK_CLOUD_COVER.name",
         "description": "buildingBlocks.CDL_DARK_CLOUD_COVER.description",
@@ -5622,6 +5776,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_DOJI_STAR.name",
         "description": "buildingBlocks.CDL_DOJI_STAR.description",
@@ -5664,6 +5819,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_DRAGONFLY_DOJI.name",
         "description": "buildingBlocks.CDL_DRAGONFLY_DOJI.description",
@@ -5708,6 +5864,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_EVENING_DOJI_STAR.name",
         "description": "buildingBlocks.CDL_EVENING_DOJI_STAR.description",
@@ -5753,6 +5910,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_GAP_SIDE_BY_SIDE_WHITE.name",
         "description": "buildingBlocks.CDL_GAP_SIDE_BY_SIDE_WHITE.description",
@@ -5795,6 +5953,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_GRAVESTONE_DOJI.name",
         "description": "buildingBlocks.CDL_GRAVESTONE_DOJI.description",
@@ -5839,6 +5998,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_HANGING_MAN.name",
         "description": "buildingBlocks.CDL_HANGING_MAN.description",
@@ -5884,6 +6044,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_HARAMI.name",
         "description": "buildingBlocks.CDL_HARAMI.description",
@@ -5929,6 +6090,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_HARAMI_CROSS.name",
         "description": "buildingBlocks.CDL_HARAMI_CROSS.description",
@@ -5971,6 +6133,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_HIGH_WAVE.name",
         "description": "buildingBlocks.CDL_HIGH_WAVE.description",
@@ -6016,6 +6179,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_HIKKAKE.name",
         "description": "buildingBlocks.CDL_HIKKAKE.description",
@@ -6061,6 +6225,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_HIKKAKE_MODIFIED.name",
         "description": "buildingBlocks.CDL_HIKKAKE_MODIFIED.description",
@@ -6105,6 +6270,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_HOMING_PIGEON.name",
         "description": "buildingBlocks.CDL_HOMING_PIGEON.description",
@@ -6149,6 +6315,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_IDENTICAL_THREE_CROWS.name",
         "description": "buildingBlocks.CDL_IDENTICAL_THREE_CROWS.description",
@@ -6193,6 +6360,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_IN_NECK.name",
         "description": "buildingBlocks.CDL_IN_NECK.description",
@@ -6237,6 +6405,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_INVERTED_HAMMER.name",
         "description": "buildingBlocks.CDL_INVERTED_HAMMER.description",
@@ -6282,6 +6451,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_KICKING.name",
         "description": "buildingBlocks.CDL_KICKING.description",
@@ -6327,6 +6497,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_KICKING_BY_LENGTH.name",
         "description": "buildingBlocks.CDL_KICKING_BY_LENGTH.description",
@@ -6371,6 +6542,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_LADDER_BOTTOM.name",
         "description": "buildingBlocks.CDL_LADDER_BOTTOM.description",
@@ -6413,6 +6585,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_LONG_LEGGED_DOJI.name",
         "description": "buildingBlocks.CDL_LONG_LEGGED_DOJI.description",
@@ -6455,6 +6628,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_LONG_LINE.name",
         "description": "buildingBlocks.CDL_LONG_LINE.description",
@@ -6497,6 +6671,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_MARUBOZU.name",
         "description": "buildingBlocks.CDL_MARUBOZU.description",
@@ -6541,6 +6716,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_MATCHING_LOW.name",
         "description": "buildingBlocks.CDL_MATCHING_LOW.description",
@@ -6585,6 +6761,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_MAT_HOLD.name",
         "description": "buildingBlocks.CDL_MAT_HOLD.description",
@@ -6629,6 +6806,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_MORNING_DOJI_STAR.name",
         "description": "buildingBlocks.CDL_MORNING_DOJI_STAR.description",
@@ -6673,6 +6851,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_ON_NECK.name",
         "description": "buildingBlocks.CDL_ON_NECK.description",
@@ -6717,6 +6896,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_PIERCING.name",
         "description": "buildingBlocks.CDL_PIERCING.description",
@@ -6759,6 +6939,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_RICKSHAW_MAN.name",
         "description": "buildingBlocks.CDL_RICKSHAW_MAN.description",
@@ -6804,6 +6985,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_RISING_FALLING_THREE_METHODS.name",
         "description": "buildingBlocks.CDL_RISING_FALLING_THREE_METHODS.description",
@@ -6849,6 +7031,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_SEPARATING_LINES.name",
         "description": "buildingBlocks.CDL_SEPARATING_LINES.description",
@@ -6891,6 +7074,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_SHORT_LINE.name",
         "description": "buildingBlocks.CDL_SHORT_LINE.description",
@@ -6933,6 +7117,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_SPINNING_TOP.name",
         "description": "buildingBlocks.CDL_SPINNING_TOP.description",
@@ -6977,6 +7162,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_STALLED_PATTERN.name",
         "description": "buildingBlocks.CDL_STALLED_PATTERN.description",
@@ -7021,6 +7207,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_STICK_SANDWICH.name",
         "description": "buildingBlocks.CDL_STICK_SANDWICH.description",
@@ -7065,6 +7252,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_TAKURI.name",
         "description": "buildingBlocks.CDL_TAKURI.description",
@@ -7110,6 +7298,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_TASUKI_GAP.name",
         "description": "buildingBlocks.CDL_TASUKI_GAP.description",
@@ -7154,6 +7343,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_THRUSTING.name",
         "description": "buildingBlocks.CDL_THRUSTING.description",
@@ -7199,6 +7389,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_TRISTAR.name",
         "description": "buildingBlocks.CDL_TRISTAR.description",
@@ -7243,6 +7434,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_UNIQUE_THREE_RIVER.name",
         "description": "buildingBlocks.CDL_UNIQUE_THREE_RIVER.description",
@@ -7287,6 +7479,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_UPSIDE_GAP_TWO_CROWS.name",
         "description": "buildingBlocks.CDL_UPSIDE_GAP_TWO_CROWS.description",
@@ -7332,6 +7525,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.CDL_GAP_THREE_METHODS.name",
         "description": "buildingBlocks.CDL_GAP_THREE_METHODS.description",
@@ -7566,6 +7760,7 @@
         "kind": "bound"
       },
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.DIVERGENCE.name",
         "description": "buildingBlocks.DIVERGENCE.description",
@@ -7692,6 +7887,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.SWING.name",
         "description": "buildingBlocks.SWING.description",
@@ -7851,6 +8047,7 @@
         "kind": "bound"
       },
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.STRUCTURE.name",
         "description": "buildingBlocks.STRUCTURE.description",
@@ -7948,6 +8145,7 @@
       },
       "convergence": null,
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.FVG.name",
         "description": "buildingBlocks.FVG.description",
@@ -8121,6 +8319,7 @@
         "kind": "percentile"
       },
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.QFL.name",
         "description": "buildingBlocks.QFL.description",
@@ -8219,6 +8418,7 @@
         "kind": "bound"
       },
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.LAGUERRE_RSI.name",
         "description": "buildingBlocks.LAGUERRE_RSI.description",
@@ -8323,6 +8523,7 @@
         "kind": "percentile"
       },
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.SSL.name",
         "description": "buildingBlocks.SSL.description",
@@ -8502,6 +8703,7 @@
         "kind": "bound"
       },
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.VFI.name",
         "description": "buildingBlocks.VFI.description",
@@ -8660,6 +8862,7 @@
         "kind": "percentile"
       },
       "cumulative": false,
+      "ordered": [],
       "i18n": {
         "name": "buildingBlocks.PMAX.name",
         "description": "buildingBlocks.PMAX.description",

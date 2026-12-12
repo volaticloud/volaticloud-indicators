@@ -125,6 +125,7 @@ roc = _single("ROC", ta.ROC, 10, 1, 100, "rate of change, percent", levels=(0,))
         outputs=(Output("ultosc", "", range=(0, 100), levels=(30, 70)),),
         # The windows run side by side, after the one candle a true range
         # reads before it.
+        ordered=(("fast", "medium", "slow"),),
         lookback=Lookback(stages=(("fast", "medium", "slow"),), candles=1),
         source=(
             "TA-Lib ULTOSC (Larry Williams' Ultimate Oscillator, 1985); TA-Lib sorts the three windows, "
@@ -149,6 +150,7 @@ def ultimate_oscillator(df: pd.DataFrame, p: dict) -> pd.DataFrame:
             Output("signal", "signal"),
             Output("histogram", "histogram", levels=(0,)),
         ),
+        ordered=(("fast", "slow"),),
         lookback=Lookback(stages=(("fast", "slow"), ("signal",))),
         # PPO is MACD over EMAs, as a percentage: it settles like MACD
         # (measured, tests/test_convergence.py), its signal stage at 8 (still

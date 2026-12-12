@@ -13,7 +13,8 @@ from ._version import __version__
 # 4: confirmation_delay is {candles, param}, not a number (#9); a lookback
 # carries scales, and an entry its convergence and whether it is cumulative (#11).
 # Not bumped for an added key a reader may ignore: convergence.kind (1.0.0)
-# leaves a reader of 4 reading every convergence as it did before.
+# leaves a reader of 4 reading every convergence as it did before; categories
+# and a block's ordered (1.1.0) are declarations a reader of 4 may skip.
 SCHEMA_VERSION = 4
 
 
@@ -83,6 +84,7 @@ def _entry(e: registry.Entry) -> dict:
         "lookback": _lookback(e.lookback) if e.lookback else None,
         "convergence": _lookback(e.convergence) | {"kind": e.convergence_kind} if e.convergence else None,
         "cumulative": e.cumulative,
+        "ordered": [list(chain) for chain in e.ordered],
         "i18n": e.i18n(),
         "source": e.source,
     }
@@ -111,6 +113,17 @@ def catalog() -> dict:
         "schema_version": SCHEMA_VERSION,
         "package_version": __version__,
         "counts": counts(),
+        "categories": [
+            {
+                "key": c.key,
+                "order": c.order,
+                "icon": c.icon,
+                "label": c.label,
+                "description": c.description,
+                "i18n": c.i18n(),
+            }
+            for c in sorted(registry.CATEGORY_SPECS, key=lambda c: c.order)
+        ],
         "blocks": [_entry(b.entry) for b in registry.all_blocks()],
     }
 

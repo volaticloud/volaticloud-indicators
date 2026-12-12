@@ -11,6 +11,7 @@ from __future__ import annotations
 import math
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
+from itertools import pairwise
 from typing import Literal
 
 import pandas as pd
@@ -27,9 +28,49 @@ Role = Literal["signal", "level", "line"]
 ROLES = ("signal", "level", "line")
 Direction = Literal["bullish", "bearish"]
 DIRECTIONS = ("bullish", "bearish")
-# The sections a host's picker lists blocks under. A Pattern is in patterns
-# and a Market event in market_events, so each kind has its own section.
-CATEGORIES = ("trend", "momentum", "volatility", "volume", "patterns", "market_events")
+
+
+@dataclass(frozen=True)
+class Category:
+    """A section a host's picker lists blocks under (catalog key categories,
+    1.1.0, VolatiCloud #5187). The catalog publishes them so that a new one
+    reaches the picker with no change to the host's code.
+
+    order is its place in the palette, lowest first. icon names a glyph the
+    host draws; a host draws its generic one for a key it does not know.
+    label and description are the English texts, which a host shows where its
+    locale has no text at the i18n keys.
+    """
+
+    key: str
+    order: int
+    icon: str
+    label: str
+    description: str
+
+    def i18n(self) -> dict:
+        # The keys VolatiCloud's console already holds the 12 locales' texts at.
+        base = f"indicators.categories.{self.key}"
+        return {"label": f"{base}.label", "description": f"{base}.description"}
+
+
+# The sections, in palette order. A Pattern is in patterns and a Market event
+# in market_events, so each kind has its own section.
+CATEGORY_SPECS = (
+    Category("trend", 10, "trend", "Trend", "Identify market direction"),
+    Category("momentum", 20, "momentum", "Momentum", "Measure speed of price changes"),
+    Category("volatility", 30, "volatility", "Volatility", "Measure price variability"),
+    Category("volume", 40, "volume", "Volume", "Analyze trading volume"),
+    Category("patterns", 50, "patterns", "Patterns", "Candle patterns, detected on a candle or within the last few"),
+    Category(
+        "market_events",
+        60,
+        "market_events",
+        "Market events",
+        "Structure in price, confirmed once its candles have closed: swings, breaks, gaps and divergences",
+    ),
+)
+CATEGORIES = tuple(c.key for c in CATEGORY_SPECS)
 KIND_CATEGORY = {"pattern": "patterns", "market_event": "market_events"}
 # The value a signal reads where a form of that direction fires.
 DIRECTION_SIGN = {"bullish": 1.0, "bearish": -1.0}
@@ -247,6 +288,12 @@ class Entry:
     # percentile capped at PERCENTILE_MAX_CANDLES: a history can settle later.
     convergence_kind: ConvergenceKind = "bound"
     source: str = ""
+    # Windows whose meaning depends on their order (1.1.0, VolatiCloud #5204):
+    # each chain names int parameters that must strictly increase (MACD's
+    # fast < slow, ULTOSC's fast < medium < slow). A declaration for the host,
+    # which refuses a value or hyperopt range out of order when a strategy is
+    # saved; compute() runs any stored value as it always did.
+    ordered: tuple[tuple[str, ...], ...] = ()
 
     def __post_init__(self):
         object.__setattr__(self, "outputs", tuple(self._with_role(o) for o in self.outputs))
@@ -266,6 +313,23 @@ class Entry:
             raise ValueError(f"block {self.id}: convergence_kind is bound or percentile")
         if self.convergence_kind == "percentile" and self.convergence is None:
             raise ValueError(f"block {self.id}: a percentile convergence_kind needs a convergence")
+        self._check_ordered()
+
+    def _check_ordered(self):
+        params = {p.name: p for p in self.params}
+        for chain in self.ordered:
+            if len(chain) < 2:
+                raise ValueError(f"block {self.id}: an ordered chain names at least two parameters")
+            if len(set(chain)) != len(chain):
+                raise ValueError(f"block {self.id}: an ordered chain names a parameter twice")
+            for name in chain:
+                if name not in params:
+                    raise ValueError(f"block {self.id}: ordered names {name!r}, which is not a parameter")
+                if params[name].type != "int":
+                    raise ValueError(f"block {self.id}: ordered parameter {name} must be an int")
+            defaults = [params[name].default for name in chain]
+            if any(a >= b for a, b in pairwise(defaults)):
+                raise ValueError(f"block {self.id}: the defaults of {list(chain)} must strictly increase")
 
     def _check_lookback(self):
         """A block says how much history it needs, one way: in sessions
