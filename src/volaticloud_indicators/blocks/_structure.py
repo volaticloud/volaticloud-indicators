@@ -13,6 +13,8 @@ from __future__ import annotations
 import numpy as np
 from numpy.lib.stride_tricks import sliding_window_view
 
+from ..errors import ParameterError
+
 
 def _swings(x: np.ndarray, left: int, right: int, below: bool) -> np.ndarray:
     """Whether each candle is a swing (low when below, else high), for
@@ -33,8 +35,11 @@ def _swings(x: np.ndarray, left: int, right: int, below: bool) -> np.ndarray:
 
 def confirmed_swings(low: np.ndarray, high: np.ndarray, left: int, right: int) -> tuple[np.ndarray, np.ndarray]:
     """Swing lows and highs, each marked on its confirmation candle: element
-    c is True when candle c - right is a swing that candle c confirms."""
+    c is True when candle c - right is a swing that candle c confirms. A
+    swing needs at least one candle after it: right below 1 is refused."""
+    if right < 1:
+        raise ParameterError(f"right: a swing needs at least 1 candle after it, got {right}")
     lows = _swings(np.asarray(low, dtype=float), left, right, below=True)
     highs = _swings(np.asarray(high, dtype=float), left, right, below=False)
-    shift = lambda a: np.r_[np.zeros(right, dtype=bool), a[: len(a) - right]] if right else a  # noqa: E731
+    shift = lambda a: np.r_[np.zeros(right, dtype=bool), a[: len(a) - right]]  # noqa: E731
     return shift(lows), shift(highs)

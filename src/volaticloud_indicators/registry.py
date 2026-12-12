@@ -139,6 +139,20 @@ class ConfirmationDelay:
         return self.candles + (int(params[self.param]) if self.param is not None else 0)
 
 
+# A block whose state persists until an event (a trailing stop flipping, a
+# base cracking) has no convergence a formula bounds: its declaration is a
+# percentile, not a bound. It is the 98th percentile of PERCENTILE_METHOD,
+# rounded up, and never above PERCENTILE_MAX_CANDLES: past that a host cannot
+# load the history from most exchanges, and loading less never stops a
+# strategy starting (a host refuses only below the lookback). A calm market
+# with an extreme multiplier can carry the state longer.
+PERCENTILE_MAX_CANDLES = 5000
+PERCENTILE_METHOD = (
+    "200 random walks of 12,000 candles, volatility 0.05% to 3% per candle, wicks of one and five times "
+    "it, starts every 149 candles, at the corners of every parameter"
+)
+
+
 @dataclass(frozen=True)
 class Lookback:
     """Candles a block needs before its first value, so a host loads that much

@@ -10,6 +10,7 @@ c + 0.5, lows c - 0.5 unless a frame says otherwise.
 
 import numpy as np
 import pandas as pd
+import pytest
 
 import volaticloud_indicators as vci
 
@@ -99,3 +100,13 @@ def test_a_gap_smaller_than_min_size_is_ignored():
     # The gap is 1.5 on a middle close of 12: 12.5 %.
     assert vci.compute(_frame([10, 12, 12.5], high, low), "FVG", {"min_size": 12.0})["signal"].tolist()[-1] == 1
     assert vci.compute(_frame([10, 12, 12.5], high, low), "FVG", {"min_size": 13.0})["signal"].tolist()[-1] == 0
+
+
+@pytest.mark.parametrize("block_id", ["SWING", "STRUCTURE", "DIVERGENCE", "QFL"])
+def test_a_swing_with_no_candles_after_it_is_refused(block_id):
+    # A swing is confirmed by the `right` candles after it; with none it is
+    # only a low below the lows before it. right=0 is below the catalog's
+    # minimum of 1 and is refused, never computed (QFL used to crash on it,
+    # SWING to fire on every new low).
+    with pytest.raises(vci.ParameterError, match="right"):
+        vci.compute(_frame(np.arange(40.0)), block_id, {"right": 0})

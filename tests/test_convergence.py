@@ -10,6 +10,7 @@ against what the block computes, never trusted.
 """
 
 import functools
+import itertools
 
 import numpy as np
 import pandas as pd
@@ -20,7 +21,7 @@ from samples import convergence_samples, mid_grid
 
 import volaticloud_indicators as vci
 from volaticloud_indicators import registry
-from volaticloud_indicators.registry import Entry, Lookback, Output, Param
+from volaticloud_indicators.registry import PERCENTILE_MAX_CANDLES, Entry, Lookback, Output, Param
 from volaticloud_indicators.warmup import measure_convergence
 
 
@@ -139,7 +140,23 @@ def test_a_block_converges_within_its_declared_convergence(block_id):
 # base: how soon they settle depends on how often the market swings.
 # LAGUERRE_RSI's rate is gamma, not a period, so it declares the worst
 # gamma's. Each is held to "never short" only, not to tightness.
-FIXED_WORST_CASE = {"SAR", "SUPERTREND_TRAILING", "DIVERGENCE", "STRUCTURE", "QFL", "LAGUERRE_RSI", "PMAX"}
+FIXED_WORST_CASE = {"SAR", "SUPERTREND_TRAILING", "DIVERGENCE", "STRUCTURE", "QFL", "LAGUERRE_RSI", "PMAX", "SSL"}
+
+
+@pytest.mark.parametrize("block_id", sorted(FIXED_WORST_CASE))
+def test_a_percentile_declaration_stays_within_what_a_host_can_load(block_id):
+    """A declaration no formula bounds is a percentile, and never asks for more
+    than PERCENTILE_MAX_CANDLES at any setting, every select option
+    included: most exchanges serve no more history at startup."""
+    entry = registry.get(block_id).entry
+    numeric = [p for p in entry.params if p.type in ("int", "float") and p.max is not None]
+    selects = [p for p in entry.params if p.type == "select" and not p.column]
+    names = [p.name for p in numeric + selects]
+    for combo in itertools.product(*[(p.min, p.max) for p in numeric], *[p.options for p in selects]):
+        params = {p.name: p.default for p in entry.params} | dict(zip(names, combo, strict=True))
+        assert entry.converged_need(params) <= PERCENTILE_MAX_CANDLES, (block_id, params)
+
+
 # A floor a declaration carries for histories these frames do not have: ADX at
 # a short period reads DX at 0 or 100 for long runs on a very calm history (191
 # candles measured at period 2 on the review's 0.05% walk). Tightness is judged

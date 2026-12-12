@@ -27,14 +27,27 @@ supported engine, golden values on both captured on x86_64.
 - Convergence measured as 0.11.0 measures it (joint corners, every select
   option, ten frames, 30 mid-grid settings on twenty more walks, and the
   review's 60-walk stress), about 20% over the worst measured: `DIVERGENCE`
-  7 oscillator periods plus its swing and gap candles, `SSL` 1.5n + 40,
-  `VFI` 1.2 x each length window + 8 x its signal + 30. Empirical worst
-  cases, not bounded by any formula in the periods, for `QFL` (its base
-  holds until a bounce: 4 x left + 6 x right + 400), `STRUCTURE` and
-  `LAGUERRE_RSI`. `PMAX`'s trailing stop holds until it flips, a
-  heavy-tailed first-passage time: its declaration is a **percentile, not a
-  bound**, twice the worst seen over 200 seeds with dense starts,
-  40 x length + 16 x period + 5600 (worst 6837 at length 200).
+  7 oscillator periods plus its swing and gap candles, `VFI`
+  1.2 x each length window + 8 x its signal + 30. Empirical worst cases, not
+  bounded by any formula in the periods, for `STRUCTURE` and `LAGUERRE_RSI`.
+- `SSL`, `QFL` and `PMAX` hold a state until an event (a close leaving the
+  channel, a base bouncing then cracking, a trailing stop flipping): a
+  heavy-tailed first-passage time. Their declaration is a **percentile, not a
+  bound**: the 98th percentile over 200 random walks of 12,000 candles
+  (volatility 0.05% to 3% per candle, wicks one and five times it, dense
+  starts, every parameter corner and every PMAX MA type, which measured
+  alike), rounded up and never above 5000 candles, past which most exchanges
+  serve no startup history (`registry.PERCENTILE_MAX_CANDLES`; a test holds
+  every percentile declaration to it). `SSL` 2n + 1000, `QFL` left + right +
+  900, `PMAX` 5000, its 98th percentile being past the cap at every
+  multiplier-10 corner. A calm market with a wide multiplier can carry the
+  state longer.
+- `VFI` is undefined where no volume traded over its window: TA-Lib's running
+  average leaves a residue there where it should give 0, which read as noise
+  over noise. Its smoothing skips the undefined candles and carries on after
+  them.
+- A swing needs a candle after it: `right` below 1 raises `ParameterError`
+  for `SWING`, `STRUCTURE`, `DIVERGENCE` and `QFL`.
 - `VWAP_BANDS` and `SESSION_LEVELS` warm up in whole sessions, which a host
   converts to candles; a harness that reads their convergence in candles
   reads 0.

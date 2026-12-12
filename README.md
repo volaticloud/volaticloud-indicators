@@ -110,7 +110,12 @@ block:
   a reversal, a heavy-tailed first-passage time no formula bounds: their
   declaration is a **percentile, not a bound**, twice the worst seen over 200
   seeds with dense starts (SAR 3400 candles, Supertrend 16 periods plus 2400),
-  and a rarer history can settle later. `cumulative` marks a running total (OBV, A/D): its level depends
+  and a rarer history can settle later. `SSL`, `QFL` and `PMAX` hold a state
+  until an event too: theirs is the 98th percentile over 200 random walks of
+  12,000 candles, calm to wild, with ordinary and heavy wicks. No percentile
+  declaration exceeds 5000 candles (`registry.PERCENTILE_MAX_CANDLES`), past
+  which most exchanges serve no startup history; a calm market with a wide
+  multiplier can carry the state longer. `cumulative` marks a running total (OBV, A/D): its level depends
   on the first candle loaded whatever the history, and only its changes
   converge;
 - for patterns and market events, the `directions` their one `signal` output

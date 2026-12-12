@@ -101,6 +101,25 @@ def test_vfi_counts_volume_in_the_direction_of_money_flow():
     np.testing.assert_allclose(out["ma"].iloc[-10:], 30.0, rtol=1e-9)
 
 
+@pytest.mark.parametrize("volume", [10.0, 0.3])
+def test_vfi_is_undefined_where_no_volume_traded_and_recovers_after(volume):
+    # VFI divides by the average volume of the previous length candles. Where
+    # none traded the quotient is undefined: TA-Lib's running SMA leaves a
+    # residue of about 1e-17 for a volume of 0.3 instead of 0, which would
+    # read as noise over noise. Candles 120-199 trade nothing, so with length
+    # 30 the average is 0 from candle 150 to 200. After volume resumes, VFI
+    # returns to the steady rise's 30: the undefined stretch does not stop
+    # the smoothing.
+    close = 100 * 1.01 ** np.arange(320)
+    vol = np.r_[np.full(120, volume), np.zeros(80), np.full(120, volume)]
+    out = vci.compute(_frame(close, close * 1.001, close * 0.999, vol), "VFI", {"length": 30, "ma_length": 5})
+    assert out["vfi"].iloc[150:201].isna().all()
+    assert out["ma"].iloc[150:201].isna().all()
+    assert out["vfi"].iloc[140:150].notna().all()
+    np.testing.assert_allclose(out["vfi"].iloc[-10:], 30.0, rtol=1e-9)
+    np.testing.assert_allclose(out["ma"].iloc[-10:], 30.0, rtol=1e-9)
+
+
 def test_vfi_reads_a_steady_fall_as_outflow():
     close = 100 * 0.99 ** np.arange(120)
     out = vci.compute(_frame(close, close * 1.001, close * 0.999), "VFI", {"length": 30})

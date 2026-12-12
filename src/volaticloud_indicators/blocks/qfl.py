@@ -21,7 +21,7 @@ import numpy as np
 import pandas as pd
 import talib
 
-from ..registry import SIGNAL, ConfirmationDelay, Entry, Lookback, Output, block
+from ..registry import PERCENTILE_METHOD, SIGNAL, ConfirmationDelay, Entry, Lookback, Output, block
 from ._order import ORDER
 from ._params import factor, period
 from ._structure import confirmed_swings
@@ -44,15 +44,17 @@ from ._structure import confirmed_swings
         confirmation_delay=ConfirmationDelay(candles=0),
         lookback=Lookback(stages=(("left",), ("right",))),
         # The active base comes from earlier swings and holds until price
-        # bounces off it by bounce percent, so how long it persists depends on
-        # the market's volatility and on bounce and crack, which no formula in
-        # the periods bounds: an empirical worst case. Measured at joint
-        # corners on the ten frames of tests/test_convergence.py, up to 522
-        # candles (left 50, bounce and crack 20).
-        convergence=Lookback(stages=(("left",), ("right",)), scales=((4,), (6,)), candles=400),
+        # bounces off it by bounce percent, then until a close cracks it, so
+        # how long it persists depends on the market's volatility and on
+        # bounce and crack, which no formula in the periods bounds: a
+        # percentile, not a bound (PERCENTILE_METHOD). p98 822 candles at left
+        # 5, right 1, bounce and crack 20 (worst 959); at bounce 3 and crack
+        # 20 the tail is the heaviest, p98 46, p99 2107, worst 5391.
+        convergence=Lookback(stages=(("left",), ("right",)), candles=900),
         source=(
             "QFL base crack (Quickfingers Luc, as 3Commas and Gainium describe it): a swing low price then "
-            "bounced `bounce` % from becomes the base; a close `crack` % below it cracks the base, once"
+            "bounced `bounce` % from becomes the base; a close `crack` % below it cracks the base, once. Its "
+            "convergence is a percentile, not a bound: the 98th of " + PERCENTILE_METHOD
         ),
     )
 )
@@ -71,7 +73,8 @@ def qfl(df: pd.DataFrame, p: dict) -> pd.DataFrame:
     for c in range(n):
         if lows[c]:
             t = c - right
-            # right >= 1: the candles after the swing up to this one.
+            # The candles after the swing up to this one (confirmed_swings
+            # refuses right below 1).
             candidate, peak = low[t], np.nanmax(high[t + 1 : c + 1])
         elif not np.isnan(candidate):
             peak = high[c] if np.isnan(peak) else max(peak, high[c])

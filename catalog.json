@@ -8086,13 +8086,13 @@
         ],
         "scales": [
           [
-            4
+            1
           ],
           [
-            6
+            1
           ]
         ],
-        "candles": 400
+        "candles": 900
       },
       "cumulative": false,
       "i18n": {
@@ -8109,7 +8109,7 @@
           "base": "buildingBlocks.QFL.outputs.base"
         }
       },
-      "source": "QFL base crack (Quickfingers Luc, as 3Commas and Gainium describe it): a swing low price then bounced `bounce` % from becomes the base; a close `crack` % below it cracks the base, once"
+      "source": "QFL base crack (Quickfingers Luc, as 3Commas and Gainium describe it): a swing low price then bounced `bounce` % from becomes the base; a close `crack` % below it cracks the base, once. Its convergence is a percentile, not a bound: the 98th of 200 random walks of 12,000 candles, volatility 0.05% to 3% per candle, wicks of one and five times it, starts every 149 candles, at the corners of every parameter"
     },
     {
       "id": "LAGUERRE_RSI",
@@ -8289,10 +8289,10 @@
         ],
         "scales": [
           [
-            1.5
+            2
           ]
         ],
-        "candles": 40
+        "candles": 1000
       },
       "cumulative": false,
       "i18n": {
@@ -8307,7 +8307,7 @@
           "direction": "buildingBlocks.SSL.outputs.direction"
         }
       },
-      "source": "SSL channel, Beckers (TradingView, 2016): the SMAs of the highs and the lows over period; the direction turns up on a close above the high SMA and down on a close below the low SMA, else holds (0 until the first such close); up is the high SMA and down the low SMA, swapped while the direction is down"
+      "source": "SSL channel, Beckers (TradingView, 2016): the SMAs of the highs and the lows over period; the direction turns up on a close above the high SMA and down on a close below the low SMA, else holds (0 until the first such close); up is the high SMA and down the low SMA, swapped while the direction is down. Its convergence is a percentile, not a bound: the 98th of 200 random walks of 12,000 candles, volatility 0.05% to 3% per candle, wicks of one and five times it, starts every 149 candles, at the corners of every parameter"
     },
     {
       "id": "VFI",
@@ -8487,7 +8487,7 @@
           "ma": "buildingBlocks.VFI.outputs.ma"
         }
       },
-      "source": "Volume Flow Indicator, Katsanos, 'Using Money Flow to Stay with the Trend', Technical Analysis of Stocks & Commodities, June 2004: typical price tp = (H + L + C) / 3; cutoff = coef * stdev(ln tp - ln tp[1], 30) * C; vave = SMA(V, length)[1]; vc = min(V, vcoef * vave); vcp = vc if tp - tp[1] > cutoff, -vc if < -cutoff, else 0; VFI = EMA(sum(vcp, length) / vave, 3). ma = EMA(VFI, ma_length) is not Katsanos's: the signal line common platform ports add"
+      "source": "Volume Flow Indicator, Katsanos, 'Using Money Flow to Stay with the Trend', Technical Analysis of Stocks & Commodities, June 2004: typical price tp = (H + L + C) / 3; cutoff = coef * stdev(ln tp - ln tp[1], 30) * C; vave = SMA(V, length)[1]; vc = min(V, vcoef * vave); vcp = vc if tp - tp[1] > cutoff, -vc if < -cutoff, else 0; VFI = EMA(sum(vcp, length) / vave, 3), undefined where no volume traded over the window. The 3-candle EMA is Katsanos's; freqtrade's technical.vfi leaves VFI unsmoothed by default. ma = EMA(VFI, ma_length) is not Katsanos's: the signal line common platform ports add"
     },
     {
       "id": "PMAX",
@@ -8625,23 +8625,9 @@
         "candles": 0
       },
       "convergence": {
-        "stages": [
-          [
-            "length"
-          ],
-          [
-            "period"
-          ]
-        ],
-        "scales": [
-          [
-            40
-          ],
-          [
-            16
-          ]
-        ],
-        "candles": 5600
+        "stages": [],
+        "scales": [],
+        "candles": 5000
       },
       "cumulative": false,
       "i18n": {
@@ -8659,7 +8645,7 @@
           "direction": "buildingBlocks.PMAX.outputs.direction"
         }
       },
-      "source": "PMax (Profit Maximizer), Ozbilgic (TradingView, 2020): MAvg = MA(hl2, length); long stop = MAvg - multiplier * ATR(period), raised only while MAvg stays above the previous one; short stop = MAvg + multiplier * ATR, lowered only while MAvg stays below the previous one; the direction starts long and turns short when MAvg falls below the previous long stop, long when it rises above the previous short stop; PMax is the stop of the current direction"
+      "source": "PMax (Profit Maximizer), Ozbilgic (TradingView, 2020): MAvg = MA(hl2, length); long stop = MAvg - multiplier * ATR(period), raised only while MAvg stays above the previous one; short stop = MAvg + multiplier * ATR, lowered only while MAvg stays below the previous one; the direction starts long and turns short when MAvg falls below the previous long stop, long when it rises above the previous short stop; PMax is the stop of the current direction. Its convergence is a percentile, not a bound: the 98th of 200 random walks of 12,000 candles, volatility 0.05% to 3% per candle, wicks of one and five times it, starts every 149 candles, at the corners of every parameter, every MA type alike, capped at 5000 candles; a calm market with a wide multiplier can carry the stop longer. Ozbilgic's script is published under the Mozilla Public License 2.0, as it states; this is written from the formula, not from the script"
     }
   ]
 }
