@@ -6,9 +6,9 @@ dataframe["rsi"] = out["rsi"]
 """
 
 from . import blocks as _blocks  # noqa: F401  (registers every block)
-from . import registry  # unstable: the registry's shape may change before 1.0
+from . import registry  # internal: not covered by the 1.0 promise (README, Stability)
 from ._version import __version__
-from .catalog import catalog, export_catalog
+from .catalog import catalog, counts, export_catalog
 from .compute import compute
 from .errors import BuildingBlockError, ParameterError, UnknownBlockError
 
@@ -25,5 +25,6 @@ __all__ = [
     "block_ids",
     "catalog",
     "compute",
+    "counts",
     "export_catalog",
 ]

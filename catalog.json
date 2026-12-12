@@ -1,6 +1,11 @@
 {
   "schema_version": 4,
-  "package_version": "0.13.0",
+  "package_version": "1.0.0",
+  "counts": {
+    "indicators": 46,
+    "patterns": 61,
+    "market_events": 5
+  },
   "blocks": [
     {
       "id": "SMA",

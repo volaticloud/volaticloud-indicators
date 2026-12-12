@@ -1,0 +1,1416 @@
+{
+  "_comment": "Written once from the 1.0.0 catalog export and never regenerated. tests/test_release_1_0.py holds every later catalog to it: a block, parameter or output listed here may not disappear or change kind, type, default or role before 2.0. Add nothing here: a block published after 1.0 is covered by its golden values.",
+  "schema_version": 4,
+  "blocks": {
+    "SMA": {
+      "kind": "indicator",
+      "legacy": true,
+      "params": {
+        "period": [
+          "int",
+          20
+        ],
+        "source": [
+          "select",
+          "close"
+        ]
+      },
+      "outputs": {
+        "sma": "line"
+      }
+    },
+    "EMA": {
+      "kind": "indicator",
+      "legacy": true,
+      "params": {
+        "period": [
+          "int",
+          20
+        ],
+        "source": [
+          "select",
+          "close"
+        ]
+      },
+      "outputs": {
+        "ema": "line"
+      }
+    },
+    "WMA": {
+      "kind": "indicator",
+      "legacy": true,
+      "params": {
+        "period": [
+          "int",
+          20
+        ],
+        "source": [
+          "select",
+          "close"
+        ]
+      },
+      "outputs": {
+        "wma": "line"
+      }
+    },
+    "DEMA": {
+      "kind": "indicator",
+      "legacy": true,
+      "params": {
+        "period": [
+          "int",
+          20
+        ],
+        "source": [
+          "select",
+          "close"
+        ]
+      },
+      "outputs": {
+        "dema": "line"
+      }
+    },
+    "TEMA": {
+      "kind": "indicator",
+      "legacy": true,
+      "params": {
+        "period": [
+          "int",
+          20
+        ],
+        "source": [
+          "select",
+          "close"
+        ]
+      },
+      "outputs": {
+        "tema": "line"
+      }
+    },
+    "KAMA": {
+      "kind": "indicator",
+      "legacy": true,
+      "params": {
+        "period": [
+          "int",
+          10
+        ],
+        "source": [
+          "select",
+          "close"
+        ]
+      },
+      "outputs": {
+        "kama": "line"
+      }
+    },
+    "MA": {
+      "kind": "indicator",
+      "legacy": false,
+      "params": {
+        "period": [
+          "int",
+          20
+        ],
+        "type": [
+          "select",
+          "SMA"
+        ],
+        "source": [
+          "select",
+          "close"
+        ]
+      },
+      "outputs": {
+        "ma": "line"
+      }
+    },
+    "LINREG": {
+      "kind": "indicator",
+      "legacy": false,
+      "params": {
+        "period": [
+          "int",
+          14
+        ],
+        "source": [
+          "select",
+          "close"
+        ]
+      },
+      "outputs": {
+        "line": "line",
+        "slope": "line",
+        "forecast": "line"
+      }
+    },
+    "MACD": {
+      "kind": "indicator",
+      "legacy": false,
+      "params": {
+        "fast": [
+          "int",
+          12
+        ],
+        "slow": [
+          "int",
+          26
+        ],
+        "signal": [
+          "int",
+          9
+        ]
+      },
+      "outputs": {
+        "macd": "line",
+        "signal": "line",
+        "histogram": "line"
+      }
+    },
+    "ADX": {
+      "kind": "indicator",
+      "legacy": false,
+      "params": {
+        "period": [
+          "int",
+          14
+        ]
+      },
+      "outputs": {
+        "adx": "line",
+        "plus_di": "line",
+        "minus_di": "line"
+      }
+    },
+    "AROON": {
+      "kind": "indicator",
+      "legacy": false,
+      "params": {
+        "period": [
+          "int",
+          14
+        ]
+      },
+      "outputs": {
+        "up": "line",
+        "down": "line",
+        "oscillator": "line"
+      }
+    },
+    "ICHIMOKU": {
+      "kind": "indicator",
+      "legacy": false,
+      "params": {
+        "conv": [
+          "int",
+          9
+        ],
+        "base": [
+          "int",
+          26
+        ],
+        "span": [
+          "int",
+          52
+        ]
+      },
+      "outputs": {
+        "tenkan": "line",
+        "kijun": "line",
+        "senkou_a": "line",
+        "senkou_b": "line"
+      }
+    },
+    "SAR": {
+      "kind": "indicator",
+      "legacy": false,
+      "params": {
+        "acceleration": [
+          "float",
+          0.02
+        ],
+        "maximum": [
+          "float",
+          0.2
+        ]
+      },
+      "outputs": {
+        "sar": "line"
+      }
+    },
+    "SUPERTREND": {
+      "kind": "indicator",
+      "legacy": true,
+      "params": {
+        "period": [
+          "int",
+          10
+        ],
+        "multiplier": [
+          "float",
+          3.0
+        ]
+      },
+      "outputs": {
+        "upper": "line",
+        "lower": "line"
+      }
+    },
+    "SUPERTREND_TRAILING": {
+      "kind": "indicator",
+      "legacy": false,
+      "params": {
+        "period": [
+          "int",
+          10
+        ],
+        "multiplier": [
+          "float",
+          3.0
+        ]
+      },
+      "outputs": {
+        "line": "line",
+        "direction": "line"
+      }
+    },
+    "PIVOT": {
+      "kind": "indicator",
+      "legacy": true,
+      "params": {},
+      "outputs": {
+        "pivot": "line",
+        "r1": "line",
+        "s1": "line"
+      }
+    },
+    "PIVOT_SESSION": {
+      "kind": "indicator",
+      "legacy": false,
+      "params": {
+        "anchor": [
+          "select",
+          "day"
+        ]
+      },
+      "outputs": {
+        "pivot": "line",
+        "r1": "line",
+        "s1": "line",
+        "r2": "line",
+        "s2": "line",
+        "r3": "line",
+        "s3": "line"
+      }
+    },
+    "SESSION_LEVELS": {
+      "kind": "indicator",
+      "legacy": false,
+      "params": {
+        "anchor": [
+          "select",
+          "day"
+        ]
+      },
+      "outputs": {
+        "open": "line",
+        "high": "line",
+        "low": "line",
+        "prev_high": "line",
+        "prev_low": "line",
+        "prev_close": "line"
+      }
+    },
+    "RSI": {
+      "kind": "indicator",
+      "legacy": false,
+      "params": {
+        "period": [
+          "int",
+          14
+        ]
+      },
+      "outputs": {
+        "rsi": "line"
+      }
+    },
+    "STOCH": {
+      "kind": "indicator",
+      "legacy": false,
+      "params": {
+        "k": [
+          "int",
+          14
+        ],
+        "d": [
+          "int",
+          3
+        ],
+        "smooth": [
+          "int",
+          3
+        ]
+      },
+      "outputs": {
+        "k": "line",
+        "d": "line"
+      }
+    },
+    "STOCH_RSI": {
+      "kind": "indicator",
+      "legacy": false,
+      "params": {
+        "period": [
+          "int",
+          14
+        ],
+        "k": [
+          "int",
+          3
+        ],
+        "d": [
+          "int",
+          3
+        ]
+      },
+      "outputs": {
+        "k": "line",
+        "d": "line"
+      }
+    },
+    "CCI": {
+      "kind": "indicator",
+      "legacy": false,
+      "params": {
+        "period": [
+          "int",
+          20
+        ]
+      },
+      "outputs": {
+        "cci": "line"
+      }
+    },
+    "WILLR": {
+      "kind": "indicator",
+      "legacy": false,
+      "params": {
+        "period": [
+          "int",
+          14
+        ]
+      },
+      "outputs": {
+        "willr": "line"
+      }
+    },
+    "MOM": {
+      "kind": "indicator",
+      "legacy": false,
+      "params": {
+        "period": [
+          "int",
+          10
+        ]
+      },
+      "outputs": {
+        "mom": "line"
+      }
+    },
+    "ROC": {
+      "kind": "indicator",
+      "legacy": false,
+      "params": {
+        "period": [
+          "int",
+          10
+        ]
+      },
+      "outputs": {
+        "roc": "line"
+      }
+    },
+    "ULTOSC": {
+      "kind": "indicator",
+      "legacy": false,
+      "params": {
+        "fast": [
+          "int",
+          7
+        ],
+        "medium": [
+          "int",
+          14
+        ],
+        "slow": [
+          "int",
+          28
+        ]
+      },
+      "outputs": {
+        "ultosc": "line"
+      }
+    },
+    "PPO": {
+      "kind": "indicator",
+      "legacy": false,
+      "params": {
+        "fast": [
+          "int",
+          12
+        ],
+        "slow": [
+          "int",
+          26
+        ],
+        "signal": [
+          "int",
+          9
+        ]
+      },
+      "outputs": {
+        "ppo": "line",
+        "signal": "line",
+        "histogram": "line"
+      }
+    },
+    "CMO": {
+      "kind": "indicator",
+      "legacy": false,
+      "params": {
+        "period": [
+          "int",
+          14
+        ]
+      },
+      "outputs": {
+        "cmo": "line"
+      }
+    },
+    "TRIX": {
+      "kind": "indicator",
+      "legacy": false,
+      "params": {
+        "period": [
+          "int",
+          15
+        ]
+      },
+      "outputs": {
+        "trix": "line"
+      }
+    },
+    "ATR": {
+      "kind": "indicator",
+      "legacy": false,
+      "params": {
+        "period": [
+          "int",
+          14
+        ]
+      },
+      "outputs": {
+        "atr": "line"
+      }
+    },
+    "NATR": {
+      "kind": "indicator",
+      "legacy": false,
+      "params": {
+        "period": [
+          "int",
+          14
+        ]
+      },
+      "outputs": {
+        "natr": "line"
+      }
+    },
+    "STDDEV": {
+      "kind": "indicator",
+      "legacy": false,
+      "params": {
+        "period": [
+          "int",
+          20
+        ],
+        "source": [
+          "select",
+          "close"
+        ]
+      },
+      "outputs": {
+        "stddev": "line"
+      }
+    },
+    "ATH_DRAWDOWN": {
+      "kind": "indicator",
+      "legacy": false,
+      "params": {
+        "period": [
+          "int",
+          500
+        ]
+      },
+      "outputs": {
+        "drawdown": "line"
+      }
+    },
+    "ZSCORE": {
+      "kind": "indicator",
+      "legacy": false,
+      "params": {
+        "period": [
+          "int",
+          20
+        ],
+        "source": [
+          "select",
+          "close"
+        ]
+      },
+      "outputs": {
+        "zscore": "line"
+      }
+    },
+    "BB": {
+      "kind": "indicator",
+      "legacy": false,
+      "params": {
+        "period": [
+          "int",
+          20
+        ],
+        "std_dev": [
+          "float",
+          2.0
+        ]
+      },
+      "outputs": {
+        "upper": "line",
+        "middle": "line",
+        "lower": "line",
+        "width": "line"
+      }
+    },
+    "KC": {
+      "kind": "indicator",
+      "legacy": false,
+      "params": {
+        "period": [
+          "int",
+          20
+        ],
+        "multiplier": [
+          "float",
+          2.0
+        ],
+        "atr_period": [
+          "int",
+          10
+        ],
+        "source": [
+          "select",
+          "close"
+        ]
+      },
+      "outputs": {
+        "upper": "line",
+        "middle": "line",
+        "lower": "line"
+      }
+    },
+    "OBV": {
+      "kind": "indicator",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "obv": "line"
+      }
+    },
+    "MFI": {
+      "kind": "indicator",
+      "legacy": false,
+      "params": {
+        "period": [
+          "int",
+          14
+        ]
+      },
+      "outputs": {
+        "mfi": "line"
+      }
+    },
+    "VWAP": {
+      "kind": "indicator",
+      "legacy": true,
+      "params": {},
+      "outputs": {
+        "vwap": "line"
+      }
+    },
+    "VWAP_SESSION": {
+      "kind": "indicator",
+      "legacy": false,
+      "params": {
+        "anchor": [
+          "select",
+          "day"
+        ]
+      },
+      "outputs": {
+        "vwap": "line"
+      }
+    },
+    "VWAP_BANDS": {
+      "kind": "indicator",
+      "legacy": false,
+      "params": {
+        "anchor": [
+          "select",
+          "day"
+        ],
+        "multiplier": [
+          "float",
+          2.0
+        ]
+      },
+      "outputs": {
+        "vwap": "line",
+        "upper": "line",
+        "lower": "line"
+      }
+    },
+    "CMF": {
+      "kind": "indicator",
+      "legacy": false,
+      "params": {
+        "period": [
+          "int",
+          20
+        ]
+      },
+      "outputs": {
+        "cmf": "line"
+      }
+    },
+    "AD": {
+      "kind": "indicator",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "ad": "line"
+      }
+    },
+    "ADOSC": {
+      "kind": "indicator",
+      "legacy": false,
+      "params": {
+        "fast": [
+          "int",
+          3
+        ],
+        "slow": [
+          "int",
+          10
+        ]
+      },
+      "outputs": {
+        "adosc": "line"
+      }
+    },
+    "CDL_ENGULFING": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_HAMMER": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_SHOOTING_STAR": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_MORNING_STAR": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_EVENING_STAR": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_DOJI": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_TWO_CROWS": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_THREE_BLACK_CROWS": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_THREE_INSIDE": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_THREE_LINE_STRIKE": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_THREE_OUTSIDE": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_THREE_STARS_IN_SOUTH": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_THREE_WHITE_SOLDIERS": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_ABANDONED_BABY": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_ADVANCE_BLOCK": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_BELT_HOLD": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_BREAKAWAY": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_CLOSING_MARUBOZU": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_CONCEALING_BABY_SWALLOW": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_COUNTERATTACK": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_DARK_CLOUD_COVER": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_DOJI_STAR": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_DRAGONFLY_DOJI": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_EVENING_DOJI_STAR": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_GAP_SIDE_BY_SIDE_WHITE": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_GRAVESTONE_DOJI": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_HANGING_MAN": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_HARAMI": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_HARAMI_CROSS": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_HIGH_WAVE": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_HIKKAKE": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_HIKKAKE_MODIFIED": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_HOMING_PIGEON": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_IDENTICAL_THREE_CROWS": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_IN_NECK": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_INVERTED_HAMMER": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_KICKING": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_KICKING_BY_LENGTH": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_LADDER_BOTTOM": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_LONG_LEGGED_DOJI": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_LONG_LINE": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_MARUBOZU": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_MATCHING_LOW": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_MAT_HOLD": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_MORNING_DOJI_STAR": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_ON_NECK": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_PIERCING": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_RICKSHAW_MAN": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_RISING_FALLING_THREE_METHODS": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_SEPARATING_LINES": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_SHORT_LINE": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_SPINNING_TOP": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_STALLED_PATTERN": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_STICK_SANDWICH": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_TAKURI": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_TASUKI_GAP": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_THRUSTING": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_TRISTAR": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_UNIQUE_THREE_RIVER": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_UPSIDE_GAP_TWO_CROWS": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "CDL_GAP_THREE_METHODS": {
+      "kind": "pattern",
+      "legacy": false,
+      "params": {},
+      "outputs": {
+        "signal": "signal"
+      }
+    },
+    "DIVERGENCE": {
+      "kind": "market_event",
+      "legacy": false,
+      "params": {
+        "oscillator": [
+          "select",
+          "RSI"
+        ],
+        "osc_period": [
+          "int",
+          14
+        ],
+        "form": [
+          "select",
+          "regular"
+        ],
+        "left": [
+          "int",
+          5
+        ],
+        "right": [
+          "int",
+          5
+        ],
+        "max_gap": [
+          "int",
+          60
+        ]
+      },
+      "outputs": {
+        "signal": "signal",
+        "low": "level",
+        "high": "level"
+      }
+    },
+    "SWING": {
+      "kind": "market_event",
+      "legacy": false,
+      "params": {
+        "left": [
+          "int",
+          5
+        ],
+        "right": [
+          "int",
+          5
+        ]
+      },
+      "outputs": {
+        "signal": "signal",
+        "low": "level",
+        "high": "level"
+      }
+    },
+    "STRUCTURE": {
+      "kind": "market_event",
+      "legacy": false,
+      "params": {
+        "left": [
+          "int",
+          5
+        ],
+        "right": [
+          "int",
+          5
+        ],
+        "break_type": [
+          "select",
+          "any"
+        ]
+      },
+      "outputs": {
+        "signal": "signal",
+        "low": "level",
+        "high": "level"
+      }
+    },
+    "FVG": {
+      "kind": "market_event",
+      "legacy": false,
+      "params": {
+        "min_size": [
+          "float",
+          0.0
+        ]
+      },
+      "outputs": {
+        "signal": "signal",
+        "bull_top": "level",
+        "bull_bottom": "level",
+        "bear_top": "level",
+        "bear_bottom": "level"
+      }
+    },
+    "QFL": {
+      "kind": "market_event",
+      "legacy": false,
+      "params": {
+        "left": [
+          "int",
+          5
+        ],
+        "right": [
+          "int",
+          5
+        ],
+        "bounce": [
+          "float",
+          3.0
+        ],
+        "crack": [
+          "float",
+          3.0
+        ]
+      },
+      "outputs": {
+        "signal": "signal",
+        "base": "level"
+      }
+    },
+    "LAGUERRE_RSI": {
+      "kind": "indicator",
+      "legacy": false,
+      "params": {
+        "gamma": [
+          "float",
+          0.5
+        ],
+        "source": [
+          "select",
+          "close"
+        ]
+      },
+      "outputs": {
+        "rsi": "line"
+      }
+    },
+    "SSL": {
+      "kind": "indicator",
+      "legacy": false,
+      "params": {
+        "period": [
+          "int",
+          10
+        ]
+      },
+      "outputs": {
+        "up": "line",
+        "down": "line",
+        "direction": "line"
+      }
+    },
+    "VFI": {
+      "kind": "indicator",
+      "legacy": false,
+      "params": {
+        "length": [
+          "int",
+          130
+        ],
+        "coef": [
+          "float",
+          0.2
+        ],
+        "vcoef": [
+          "float",
+          2.5
+        ],
+        "ma_length": [
+          "int",
+          5
+        ]
+      },
+      "outputs": {
+        "vfi": "line",
+        "ma": "line"
+      }
+    },
+    "PMAX": {
+      "kind": "indicator",
+      "legacy": false,
+      "params": {
+        "length": [
+          "int",
+          10
+        ],
+        "ma_type": [
+          "select",
+          "EMA"
+        ],
+        "period": [
+          "int",
+          10
+        ],
+        "multiplier": [
+          "float",
+          3.0
+        ]
+      },
+      "outputs": {
+        "pmax": "line",
+        "mavg": "line",
+        "direction": "line"
+      }
+    }
+  }
+}

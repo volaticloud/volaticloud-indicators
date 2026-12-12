@@ -86,10 +86,35 @@ def _entry(e: registry.Entry) -> dict:
     }
 
 
+# The key each kind is counted under, in the order a page states them.
+_COUNTED_AS = {"indicator": "indicators", "pattern": "patterns", "market_event": "market_events"}
+
+
+def _calculations(e: registry.Entry) -> int:
+    # A block whose calculation a select parameter chooses (the Moving
+    # Average's type) declares a lookback per option: each is a calculation.
+    return len(e.lookback.options) if e.lookback and e.lookback.param is not None else 1
+
+
+def counts() -> dict[str, int]:
+    """Distinct calculations per kind, legacy blocks left out.
+
+    What a page states as "N indicators, M patterns, K market events": one
+    count per kind, never a blended total (VolatiCloud #5081, decisions 31
+    and 35). The Moving Average is one block and eight calculations.
+    """
+    totals = dict.fromkeys(_COUNTED_AS.values(), 0)
+    for b in registry.all_blocks():
+        if not b.entry.legacy:
+            totals[_COUNTED_AS[b.entry.kind]] += _calculations(b.entry)
+    return totals
+
+
 def catalog() -> dict:
     return {
         "schema_version": SCHEMA_VERSION,
         "package_version": __version__,
+        "counts": counts(),
         "blocks": [_entry(b.entry) for b in registry.all_blocks()],
     }
 

@@ -1,12 +1,14 @@
 # volaticloud-indicators
 
-Building blocks for [Freqtrade](https://www.freqtrade.io) strategies. Today that
-is 39 technical indicators, 61 candle patterns and 5 market events. Counted
-as distinct calculations, the indicators are 46: the Moving Average is one
-block with eight types. Nine more indicators are legacy (frozen; pickers offer their
-replacement): the three corrected in wave 0, and the six single averages the
-Moving Average now computes. Every block is called the same way, and every
-block is tested for look-ahead.
+Building blocks for [Freqtrade](https://www.freqtrade.io) strategies:
+**46 indicators, 61 candle patterns and 5 market events**, every one tested for
+look-ahead. These are distinct calculations: the Moving Average is one block
+with eight types, so the catalog lists 39 indicator blocks. `counts()` and
+catalog.json's `counts` give these numbers for the installed version, one per
+kind; quote them per kind, never as one total. Nine more indicators are legacy
+(frozen; pickers offer their replacement): the three corrected in wave 0, and
+the six single averages the Moving Average now computes. Every block is called
+the same way.
 
 ```python
 import volaticloud_indicators as vci
@@ -34,11 +36,53 @@ period of 1 for RSI). A `source` parameter reads any column of the dataframe.
 
 This package is the maths behind [VolatiCloud](https://volaticloud.com)'s strategy
 builder. A strategy exported from VolatiCloud runs on plain Freqtrade once the
-package is installed. It is not on PyPI yet; install a release from GitHub:
+package is installed:
 
 ```sh
-pip install "volaticloud-indicators @ https://github.com/volaticloud/volaticloud-indicators/archive/refs/tags/v0.2.1.tar.gz"
+pip install "volaticloud-indicators>=1,<2"
 ```
+
+## Stability and versioning
+
+From 1.0 the package follows [semantic versioning](https://semver.org). A
+strategy written against 1.x keeps computing the same values on every later
+1.x.
+
+**The public interface** is what the promise covers:
+
+- the names `volaticloud_indicators` exports: `compute`, `catalog`,
+  `export_catalog`, `counts`, `block_ids`, `__version__`, and the errors
+  `BuildingBlockError`, `ParameterError` and `UnknownBlockError`;
+- `python -m volaticloud_indicators`, which prints catalog.json;
+- catalog.json at its `schema_version`;
+- every published block: its id, kind, parameters (name, type, default),
+  outputs (key, role) and the values it computes, which its golden values
+  record.
+
+Everything else is internal and may change in any release: the modules
+`registry`, `blocks`, `lookahead`, `events` and `warmup` (the last three are
+the test harness this README cites, documented so its checks can be read, not
+called), and everything under `tools/`.
+
+**A major release (2.0)** is the only one that may remove or rename a block,
+a parameter or an output, change a parameter's type or default, change an
+output's role, narrow a parameter's bounds, raise `schema_version`, or change
+a value a block computes. In practice a value never changes: a wrong block is
+fixed under a new id and the old one is frozen as legacy (see Guarantees), and
+legacy is one-way.
+
+**A minor release** may add blocks, parameters whose default keeps every
+existing value, outputs and catalog keys; widen bounds or hyperopt ranges;
+mark a block legacy; make a declared `lookback`, `warmup` or `convergence`
+more accurate; and support a new Freqtrade engine or drop an old one, Python
+and dependency floors with it, named in the changelog. A reader of
+catalog.json ignores keys it does not know.
+
+**A patch release** fixes documentation, texts (`i18n`, `source`) and tests,
+and never changes a value.
+
+`tests/contract/1.0.json` records every block, parameter and output 1.0
+published, and the tests hold every later catalog to it.
 
 ## Guarantees
 

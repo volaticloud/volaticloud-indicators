@@ -1,0 +1,57 @@
+name: Release
+
+# Pushing a tag vX.Y.Z publishes that commit to PyPI. The tag must name the
+# version in src/volaticloud_indicators/_version.py, and CHANGELOG.md must open
+# with that version, or nothing is published.
+#
+# Publishing uses PyPI trusted publishing (OIDC): no token is stored. PyPI's
+# project settings name this repository, this workflow file and the `pypi`
+# environment as the trusted publisher.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+env:
+  BUILD_VERSION: "1.3.0"
+
+jobs:
+  build:
+    name: Build and check the distribution
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.12"
+      - name: The tag names the package version and the changelog's first entry
+        run: |
+          version=$(python -c 'import re; print(re.search(r"\"(.+)\"", open("src/volaticloud_indicators/_version.py").read()).group(1))')
+          test "${GITHUB_REF_NAME}" = "v${version}" || { echo "tag ${GITHUB_REF_NAME} is not v${version}"; exit 1; }
+          test "$(grep -m1 '^## ' CHANGELOG.md)" = "## ${version}" || { echo "CHANGELOG.md does not open with ${version}"; exit 1; }
+      - run: pip install "build==${BUILD_VERSION}"
+      - run: python -m build
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    name: Publish to PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/volaticloud-indicators/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

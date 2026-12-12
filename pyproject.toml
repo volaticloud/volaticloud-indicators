@@ -13,7 +13,7 @@ requires-python = ">=3.11"
 authors = [{ name = "VolatiCloud" }]
 keywords = ["freqtrade", "trading", "technical-analysis", "indicators", "ta-lib", "backtesting"]
 classifiers = [
-  "Development Status :: 3 - Alpha",
+  "Development Status :: 5 - Production/Stable",
   "Intended Audience :: Developers",
   "Intended Audience :: Financial and Insurance Industry",
   "Operating System :: OS Independent",

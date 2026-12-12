@@ -34,6 +34,21 @@ jobs:
       # catalog.json staleness check.
       - run: pytest -q
 
+  package:
+    # What a release tag publishes (release.yml), built and installed from
+    # the wheel, not the source tree: a file the wheel leaves out fails here.
+    name: Build the distribution
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.12"
+      - run: pip install "build==1.3.0" && python -m build
+      - run: |
+          python -m venv /tmp/wheel && /tmp/wheel/bin/pip install -q dist/*.whl
+          cd /tmp && /tmp/wheel/bin/python -m volaticloud_indicators | diff - "$GITHUB_WORKSPACE/catalog.json"
+
   engine:
     # The same tests inside the Freqtrade engine images a strategy really runs
     # in: their pandas, numpy and TA-Lib, not the ones pip picks here.
