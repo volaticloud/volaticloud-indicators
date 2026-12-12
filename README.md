@@ -1,7 +1,7 @@
 # volaticloud-indicators
 
 Building blocks for [Freqtrade](https://www.freqtrade.io) strategies. Today that
-is 32 technical indicators and 6 candle patterns. Counted as distinct
+is 32 technical indicators and 61 candle patterns. Counted as distinct
 calculations, the indicators are 39: the Moving Average is one block with
 eight types. Nine more indicators are legacy (frozen; pickers offer their
 replacement): the three corrected in wave 0, and the six single averages the
@@ -118,7 +118,9 @@ block:
   where a bearish one does, and 0 elsewhere, never NaN: a Pattern reads 0, not
   NaN, during its TA-Lib lookback too, so its warm-up is its declared
   `lookback`, not where its output starts. A block whose `directions` is empty
-  (Doji) has no direction: `signal` reads +1 where it is detected and never
+  (the dojis, Rickshaw Man, and the candle types whose TA-Lib sign is only
+  the candle's colour: Spinning Top, Marubozu, Closing Marubozu, Long and
+  Short Line, High Wave) has no direction: `signal` reads +1 where it is detected and never
   -1, and that +1 is not "bullish". A consumer offers a direction filter only
   from `directions`, so "bullish Doji" cannot be asked for. A pattern is
   detected, never compared as a number. The key `signal` is reserved for

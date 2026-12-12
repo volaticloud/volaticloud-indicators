@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.12.0
+
+Wave 1d: every TA-Lib candle pattern (VolatiCloud #5114).
+
+- The 55 candle patterns TA-Lib has beyond the six already shipped, each one
+  Pattern block with one `signal` (+1 bullish, -1 bearish, 0 none), the
+  directions TA-Lib fires it in, and TA-Lib's own lookback. With them all 61
+  of TA-Lib's candle functions are Pattern blocks, once each.
+- Patterns compute at TA-Lib's defaults; a penetration is cited in `source`
+  (Abandoned Baby, Evening and Morning Doji Star 0.3; Dark Cloud Cover and
+  Mat Hold 0.5).
+- Hikkake marks the candle where the pattern forms and, again, the candle
+  that confirms it; both read as its direction.
+- Dragonfly, Gravestone and Long-Legged Doji and Rickshaw Man report only
+  "detected" (+1), as Doji does.
+- Spinning Top, Marubozu, Closing Marubozu, Long Line, Short Line and High
+  Wave report only "detected" (+1), as Doji does: TA-Lib's sign for each is
+  the colour of the candle, not a direction (measured: it equals the
+  candle's colour on every firing), so they declare no `directions`.
+- A new admission candle set, `patterns` (tools/make_pattern_candles.py), on
+  which every Pattern fires in every direction it declares: on the ordinary
+  sets 29 of the 55 never fired, so their look-ahead check and golden values
+  were zeros. Every admitted block gains golden values on it; none already
+  published changed.
+- All run on every supported engine. Golden values on both engines, captured
+  on x86_64. No existing block computes anything differently.
+
 ## 0.11.0
 
 The Market event contract (#9) and warm-up that means converged (#11), for
