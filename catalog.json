@@ -1,6 +1,6 @@
 {
-  "schema_version": 3,
-  "package_version": "0.10.0",
+  "schema_version": 4,
+  "package_version": "0.11.0",
   "blocks": [
     {
       "id": "SMA",
@@ -55,7 +55,8 @@
           "field": "",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -70,8 +71,15 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.SMA.name",
         "description": "buildingBlocks.SMA.description",
@@ -138,7 +146,8 @@
           "field": "",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -153,8 +162,27 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": {
+        "stages": [
+          [
+            "period"
+          ]
+        ],
+        "scales": [
+          [
+            11
+          ]
+        ],
+        "candles": 0
+      },
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.EMA.name",
         "description": "buildingBlocks.EMA.description",
@@ -221,7 +249,8 @@
           "field": "",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -236,8 +265,15 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.WMA.name",
         "description": "buildingBlocks.WMA.description",
@@ -304,7 +340,8 @@
           "field": "",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -322,8 +359,36 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": {
+        "stages": [
+          [
+            "period"
+          ],
+          [
+            "period"
+          ]
+        ],
+        "scales": [
+          [
+            6
+          ],
+          [
+            6
+          ]
+        ],
+        "candles": 0
+      },
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.DEMA.name",
         "description": "buildingBlocks.DEMA.description",
@@ -390,7 +455,8 @@
           "field": "",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -411,8 +477,45 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": {
+        "stages": [
+          [
+            "period"
+          ],
+          [
+            "period"
+          ],
+          [
+            "period"
+          ]
+        ],
+        "scales": [
+          [
+            5
+          ],
+          [
+            5
+          ],
+          [
+            4
+          ]
+        ],
+        "candles": 0
+      },
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.TEMA.name",
         "description": "buildingBlocks.TEMA.description",
@@ -479,7 +582,8 @@
           "field": "",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -494,8 +598,27 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": {
+        "stages": [
+          [
+            "period"
+          ]
+        ],
+        "scales": [
+          [
+            16
+          ]
+        ],
+        "candles": 120
+      },
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.KAMA.name",
         "description": "buildingBlocks.KAMA.description",
@@ -590,7 +713,8 @@
           "field": "",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -601,6 +725,7 @@
       "warmup": null,
       "lookback": {
         "stages": [],
+        "scales": [],
         "candles": 0,
         "param": "type",
         "options": {
@@ -608,6 +733,11 @@
             "stages": [
               [
                 "period"
+              ]
+            ],
+            "scales": [
+              [
+                1
               ]
             ],
             "candles": 0
@@ -618,12 +748,22 @@
                 "period"
               ]
             ],
+            "scales": [
+              [
+                1
+              ]
+            ],
             "candles": 0
           },
           "WMA": {
             "stages": [
               [
                 "period"
+              ]
+            ],
+            "scales": [
+              [
+                1
               ]
             ],
             "candles": 0
@@ -635,6 +775,14 @@
               ],
               [
                 "period"
+              ]
+            ],
+            "scales": [
+              [
+                1
+              ],
+              [
+                1
               ]
             ],
             "candles": 0
@@ -651,6 +799,17 @@
                 "period"
               ]
             ],
+            "scales": [
+              [
+                1
+              ],
+              [
+                1
+              ],
+              [
+                1
+              ]
+            ],
             "candles": 0
           },
           "TRIMA": {
@@ -659,12 +818,22 @@
                 "period"
               ]
             ],
+            "scales": [
+              [
+                1
+              ]
+            ],
             "candles": 0
           },
           "KAMA": {
             "stages": [
               [
                 "period"
+              ]
+            ],
+            "scales": [
+              [
+                1
               ]
             ],
             "candles": 0
@@ -690,10 +859,191 @@
                 "period"
               ]
             ],
+            "scales": [
+              [
+                1
+              ],
+              [
+                1
+              ],
+              [
+                1
+              ],
+              [
+                1
+              ],
+              [
+                1
+              ],
+              [
+                1
+              ]
+            ],
             "candles": 0
           }
         }
       },
+      "convergence": {
+        "stages": [],
+        "scales": [],
+        "candles": 0,
+        "param": "type",
+        "options": {
+          "SMA": {
+            "stages": [
+              [
+                "period"
+              ]
+            ],
+            "scales": [
+              [
+                1
+              ]
+            ],
+            "candles": 0
+          },
+          "EMA": {
+            "stages": [
+              [
+                "period"
+              ]
+            ],
+            "scales": [
+              [
+                11
+              ]
+            ],
+            "candles": 0
+          },
+          "WMA": {
+            "stages": [
+              [
+                "period"
+              ]
+            ],
+            "scales": [
+              [
+                1
+              ]
+            ],
+            "candles": 0
+          },
+          "DEMA": {
+            "stages": [
+              [
+                "period"
+              ],
+              [
+                "period"
+              ]
+            ],
+            "scales": [
+              [
+                6
+              ],
+              [
+                6
+              ]
+            ],
+            "candles": 0
+          },
+          "TEMA": {
+            "stages": [
+              [
+                "period"
+              ],
+              [
+                "period"
+              ],
+              [
+                "period"
+              ]
+            ],
+            "scales": [
+              [
+                5
+              ],
+              [
+                5
+              ],
+              [
+                4
+              ]
+            ],
+            "candles": 0
+          },
+          "TRIMA": {
+            "stages": [
+              [
+                "period"
+              ]
+            ],
+            "scales": [
+              [
+                1
+              ]
+            ],
+            "candles": 0
+          },
+          "KAMA": {
+            "stages": [
+              [
+                "period"
+              ]
+            ],
+            "scales": [
+              [
+                16
+              ]
+            ],
+            "candles": 120
+          },
+          "T3": {
+            "stages": [
+              [
+                "period"
+              ],
+              [
+                "period"
+              ],
+              [
+                "period"
+              ],
+              [
+                "period"
+              ],
+              [
+                "period"
+              ],
+              [
+                "period"
+              ]
+            ],
+            "scales": [
+              [
+                3
+              ],
+              [
+                3
+              ],
+              [
+                3
+              ],
+              [
+                2
+              ],
+              [
+                2
+              ],
+              [
+                2
+              ]
+            ],
+            "candles": 0
+          }
+        }
+      },
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.MA.name",
         "description": "buildingBlocks.MA.description",
@@ -761,7 +1111,8 @@
           "field": "",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "slope",
@@ -770,14 +1121,16 @@
           "levels": [
             0
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         },
         {
           "key": "forecast",
           "field": "forecast",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -792,8 +1145,15 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.LINREG.name",
         "description": "buildingBlocks.LINREG.description",
@@ -881,14 +1241,16 @@
           "levels": [
             0
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         },
         {
           "key": "signal",
           "field": "signal",
           "range": null,
           "levels": [],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         },
         {
           "key": "histogram",
@@ -897,7 +1259,8 @@
           "levels": [
             0
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -916,8 +1279,39 @@
             "signal"
           ]
         ],
+        "scales": [
+          [
+            1,
+            1
+          ],
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": {
+        "stages": [
+          [
+            "fast",
+            "slow"
+          ],
+          [
+            "signal"
+          ]
+        ],
+        "scales": [
+          [
+            13,
+            13
+          ],
+          [
+            10
+          ]
+        ],
+        "candles": 0
+      },
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.MACD.name",
         "description": "buildingBlocks.MACD.description",
@@ -971,7 +1365,8 @@
           "levels": [
             25
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         },
         {
           "key": "plus_di",
@@ -981,7 +1376,8 @@
             100
           ],
           "levels": [],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         },
         {
           "key": "minus_di",
@@ -991,7 +1387,8 @@
             100
           ],
           "levels": [],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -1009,8 +1406,36 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": {
+        "stages": [
+          [
+            "period"
+          ],
+          [
+            "period"
+          ]
+        ],
+        "scales": [
+          [
+            11
+          ],
+          [
+            10
+          ]
+        ],
+        "candles": 200
+      },
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.ADX.name",
         "description": "buildingBlocks.ADX.description",
@@ -1063,7 +1488,8 @@
             30,
             70
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         },
         {
           "key": "down",
@@ -1076,7 +1502,8 @@
             30,
             70
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         },
         {
           "key": "oscillator",
@@ -1088,7 +1515,8 @@
           "levels": [
             0
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -1103,8 +1531,15 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 1
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.AROON.name",
         "description": "buildingBlocks.AROON.description",
@@ -1189,28 +1624,32 @@
           "field": "tenkan",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "kijun",
           "field": "kijun",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "senkou_a",
           "field": "senkou_a",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "senkou_b",
           "field": "senkou_b",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -1230,8 +1669,20 @@
             "base"
           ]
         ],
+        "scales": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.ICHIMOKU.name",
         "description": "buildingBlocks.ICHIMOKU.description",
@@ -1302,7 +1753,8 @@
           "field": "",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -1313,8 +1765,15 @@
       "warmup": null,
       "lookback": {
         "stages": [],
+        "scales": [],
         "candles": 1
       },
+      "convergence": {
+        "stages": [],
+        "scales": [],
+        "candles": 3400
+      },
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.SAR.name",
         "description": "buildingBlocks.SAR.description",
@@ -1380,14 +1839,16 @@
           "field": "upper",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "lower",
           "field": "lower",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -1402,8 +1863,27 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": {
+        "stages": [
+          [
+            "period"
+          ]
+        ],
+        "scales": [
+          [
+            18
+          ]
+        ],
+        "candles": 0
+      },
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.SUPERTREND.name",
         "description": "buildingBlocks.SUPERTREND.description",
@@ -1470,7 +1950,8 @@
           "field": "",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "direction",
@@ -1482,7 +1963,8 @@
           "levels": [
             0
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -1497,8 +1979,27 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": {
+        "stages": [
+          [
+            "period"
+          ]
+        ],
+        "scales": [
+          [
+            16
+          ]
+        ],
+        "candles": 2400
+      },
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.SUPERTREND_TRAILING.name",
         "description": "buildingBlocks.SUPERTREND_TRAILING.description",
@@ -1525,21 +2026,24 @@
           "field": "",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "r1",
           "field": "r1",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "s1",
           "field": "s1",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -1550,8 +2054,11 @@
       "warmup": null,
       "lookback": {
         "stages": [],
+        "scales": [],
         "candles": 1
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.PIVOT.name",
         "description": "buildingBlocks.PIVOT.description",
@@ -1588,49 +2095,56 @@
           "field": "",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "r1",
           "field": "r1",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "s1",
           "field": "s1",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "r2",
           "field": "r2",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "s2",
           "field": "s2",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "r3",
           "field": "r3",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "s3",
           "field": "s3",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -1643,6 +2157,8 @@
         "param": "anchor"
       },
       "lookback": null,
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.PIVOT_SESSION.name",
         "description": "buildingBlocks.PIVOT_SESSION.description",
@@ -1699,7 +2215,8 @@
             30,
             70
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -1714,8 +2231,27 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": {
+        "stages": [
+          [
+            "period"
+          ]
+        ],
+        "scales": [
+          [
+            17
+          ]
+        ],
+        "candles": 0
+      },
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.RSI.name",
         "description": "buildingBlocks.RSI.description",
@@ -1804,7 +2340,8 @@
             20,
             80
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         },
         {
           "key": "d",
@@ -1817,7 +2354,8 @@
             20,
             80
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -1838,8 +2376,21 @@
             "d"
           ]
         ],
+        "scales": [
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.STOCH.name",
         "description": "buildingBlocks.STOCH.description",
@@ -1931,7 +2482,8 @@
             20,
             80
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         },
         {
           "key": "d",
@@ -1944,7 +2496,8 @@
             20,
             80
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -1965,8 +2518,45 @@
             "d"
           ]
         ],
+        "scales": [
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": {
+        "stages": [
+          [
+            "period"
+          ],
+          [
+            "k"
+          ],
+          [
+            "d"
+          ]
+        ],
+        "scales": [
+          [
+            22
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ],
+        "candles": 0
+      },
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.STOCH_RSI.name",
         "description": "buildingBlocks.STOCH_RSI.description",
@@ -2017,7 +2607,8 @@
             -100,
             100
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -2032,8 +2623,15 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.CCI.name",
         "description": "buildingBlocks.CCI.description",
@@ -2084,7 +2682,8 @@
             -80,
             -20
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -2099,8 +2698,15 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.WILLR.name",
         "description": "buildingBlocks.WILLR.description",
@@ -2147,7 +2753,8 @@
           "levels": [
             0
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -2162,8 +2769,15 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.MOM.name",
         "description": "buildingBlocks.MOM.description",
@@ -2210,7 +2824,8 @@
           "levels": [
             0
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -2225,8 +2840,15 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.ROC.name",
         "description": "buildingBlocks.ROC.description",
@@ -2315,7 +2937,8 @@
             30,
             70
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -2332,8 +2955,17 @@
             "slow"
           ]
         ],
+        "scales": [
+          [
+            1,
+            1,
+            1
+          ]
+        ],
         "candles": 1
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.ULTOSC.name",
         "description": "buildingBlocks.ULTOSC.description",
@@ -2420,14 +3052,16 @@
           "levels": [
             0
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         },
         {
           "key": "signal",
           "field": "signal",
           "range": null,
           "levels": [],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         },
         {
           "key": "histogram",
@@ -2436,7 +3070,8 @@
           "levels": [
             0
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -2455,8 +3090,39 @@
             "signal"
           ]
         ],
+        "scales": [
+          [
+            1,
+            1
+          ],
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": {
+        "stages": [
+          [
+            "fast",
+            "slow"
+          ],
+          [
+            "signal"
+          ]
+        ],
+        "scales": [
+          [
+            13,
+            13
+          ],
+          [
+            8
+          ]
+        ],
+        "candles": 0
+      },
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.PPO.name",
         "description": "buildingBlocks.PPO.description",
@@ -2511,7 +3177,8 @@
             -50,
             50
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -2526,8 +3193,15 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 1
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.CMO.name",
         "description": "buildingBlocks.CMO.description",
@@ -2574,7 +3248,8 @@
           "levels": [
             0
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -2595,8 +3270,45 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ],
         "candles": 1
       },
+      "convergence": {
+        "stages": [
+          [
+            "period"
+          ],
+          [
+            "period"
+          ],
+          [
+            "period"
+          ]
+        ],
+        "scales": [
+          [
+            5
+          ],
+          [
+            5
+          ],
+          [
+            5
+          ]
+        ],
+        "candles": 1
+      },
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.TRIX.name",
         "description": "buildingBlocks.TRIX.description",
@@ -2641,7 +3353,8 @@
           "field": "",
           "range": null,
           "levels": [],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -2656,8 +3369,27 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": {
+        "stages": [
+          [
+            "period"
+          ]
+        ],
+        "scales": [
+          [
+            17
+          ]
+        ],
+        "candles": 0
+      },
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.ATR.name",
         "description": "buildingBlocks.ATR.description",
@@ -2702,7 +3434,8 @@
           "field": "",
           "range": null,
           "levels": [],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -2717,8 +3450,27 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": {
+        "stages": [
+          [
+            "period"
+          ]
+        ],
+        "scales": [
+          [
+            18
+          ]
+        ],
+        "candles": 0
+      },
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.NATR.name",
         "description": "buildingBlocks.NATR.description",
@@ -2784,7 +3536,8 @@
           "field": "",
           "range": null,
           "levels": [],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -2799,8 +3552,15 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.STDDEV.name",
         "description": "buildingBlocks.STDDEV.description",
@@ -2870,7 +3630,8 @@
             -2,
             2
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -2885,8 +3646,15 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.ZSCORE.name",
         "description": "buildingBlocks.ZSCORE.description",
@@ -2952,28 +3720,32 @@
           "field": "upper",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "middle",
           "field": "middle",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "lower",
           "field": "lower",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "width",
           "field": "width",
           "range": null,
           "levels": [],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -2988,8 +3760,15 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.BB.name",
         "description": "buildingBlocks.BB.description",
@@ -3098,21 +3877,24 @@
           "field": "upper",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "middle",
           "field": "middle",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         },
         {
           "key": "lower",
           "field": "lower",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -3128,8 +3910,30 @@
             "atr_period"
           ]
         ],
+        "scales": [
+          [
+            1,
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": {
+        "stages": [
+          [
+            "period",
+            "atr_period"
+          ]
+        ],
+        "scales": [
+          [
+            10,
+            16
+          ]
+        ],
+        "candles": 0
+      },
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.KC.name",
         "description": "buildingBlocks.KC.description",
@@ -3159,7 +3963,8 @@
           "field": "",
           "range": null,
           "levels": [],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -3170,8 +3975,11 @@
       "warmup": null,
       "lookback": {
         "stages": [],
+        "scales": [],
         "candles": 0
       },
+      "convergence": null,
+      "cumulative": true,
       "i18n": {
         "name": "buildingBlocks.OBV.name",
         "description": "buildingBlocks.OBV.description",
@@ -3220,7 +4028,8 @@
             20,
             80
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -3235,8 +4044,15 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.MFI.name",
         "description": "buildingBlocks.MFI.description",
@@ -3261,7 +4077,8 @@
           "field": "",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -3272,8 +4089,11 @@
       "warmup": null,
       "lookback": {
         "stages": [],
+        "scales": [],
         "candles": 199
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.VWAP.name",
         "description": "buildingBlocks.VWAP.description",
@@ -3308,7 +4128,8 @@
           "field": "",
           "range": null,
           "levels": [],
-          "pane": "price"
+          "pane": "price",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -3321,6 +4142,8 @@
         "param": "anchor"
       },
       "lookback": null,
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.VWAP_SESSION.name",
         "description": "buildingBlocks.VWAP_SESSION.description",
@@ -3370,7 +4193,8 @@
           "levels": [
             0
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -3385,8 +4209,15 @@
             "period"
           ]
         ],
+        "scales": [
+          [
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.CMF.name",
         "description": "buildingBlocks.CMF.description",
@@ -3411,7 +4242,8 @@
           "field": "",
           "range": null,
           "levels": [],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -3422,8 +4254,11 @@
       "warmup": null,
       "lookback": {
         "stages": [],
+        "scales": [],
         "candles": 0
       },
+      "convergence": null,
+      "cumulative": true,
       "i18n": {
         "name": "buildingBlocks.AD.name",
         "description": "buildingBlocks.AD.description",
@@ -3487,7 +4322,8 @@
           "levels": [
             0
           ],
-          "pane": "own"
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -3503,8 +4339,30 @@
             "slow"
           ]
         ],
+        "scales": [
+          [
+            1,
+            1
+          ]
+        ],
         "candles": 0
       },
+      "convergence": {
+        "stages": [
+          [
+            "fast",
+            "slow"
+          ]
+        ],
+        "scales": [
+          [
+            11,
+            11
+          ]
+        ],
+        "candles": 0
+      },
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.ADOSC.name",
         "description": "buildingBlocks.ADOSC.description",
@@ -3533,7 +4391,8 @@
             1
           ],
           "levels": [],
-          "pane": "own"
+          "pane": "own",
+          "role": "signal"
         }
       ],
       "min_engine": "2025.10",
@@ -3547,8 +4406,11 @@
       "warmup": null,
       "lookback": {
         "stages": [],
+        "scales": [],
         "candles": 2
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.CDL_ENGULFING.name",
         "description": "buildingBlocks.CDL_ENGULFING.description",
@@ -3574,7 +4436,8 @@
             1
           ],
           "levels": [],
-          "pane": "own"
+          "pane": "own",
+          "role": "signal"
         }
       ],
       "min_engine": "2025.10",
@@ -3587,8 +4450,11 @@
       "warmup": null,
       "lookback": {
         "stages": [],
+        "scales": [],
         "candles": 11
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.CDL_HAMMER.name",
         "description": "buildingBlocks.CDL_HAMMER.description",
@@ -3614,7 +4480,8 @@
             1
           ],
           "levels": [],
-          "pane": "own"
+          "pane": "own",
+          "role": "signal"
         }
       ],
       "min_engine": "2025.10",
@@ -3627,8 +4494,11 @@
       "warmup": null,
       "lookback": {
         "stages": [],
+        "scales": [],
         "candles": 11
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.CDL_SHOOTING_STAR.name",
         "description": "buildingBlocks.CDL_SHOOTING_STAR.description",
@@ -3654,7 +4524,8 @@
             1
           ],
           "levels": [],
-          "pane": "own"
+          "pane": "own",
+          "role": "signal"
         }
       ],
       "min_engine": "2025.10",
@@ -3667,8 +4538,11 @@
       "warmup": null,
       "lookback": {
         "stages": [],
+        "scales": [],
         "candles": 12
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.CDL_MORNING_STAR.name",
         "description": "buildingBlocks.CDL_MORNING_STAR.description",
@@ -3694,7 +4568,8 @@
             1
           ],
           "levels": [],
-          "pane": "own"
+          "pane": "own",
+          "role": "signal"
         }
       ],
       "min_engine": "2025.10",
@@ -3707,8 +4582,11 @@
       "warmup": null,
       "lookback": {
         "stages": [],
+        "scales": [],
         "candles": 12
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.CDL_EVENING_STAR.name",
         "description": "buildingBlocks.CDL_EVENING_STAR.description",
@@ -3734,7 +4612,8 @@
             1
           ],
           "levels": [],
-          "pane": "own"
+          "pane": "own",
+          "role": "signal"
         }
       ],
       "min_engine": "2025.10",
@@ -3745,8 +4624,11 @@
       "warmup": null,
       "lookback": {
         "stages": [],
+        "scales": [],
         "candles": 10
       },
+      "convergence": null,
+      "cumulative": false,
       "i18n": {
         "name": "buildingBlocks.CDL_DOJI.name",
         "description": "buildingBlocks.CDL_DOJI.description",

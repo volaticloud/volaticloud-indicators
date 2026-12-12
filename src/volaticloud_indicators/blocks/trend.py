@@ -15,9 +15,10 @@ from ._order import ORDER
 from ._params import factor, period, source
 
 
-def _moving_average(block_id: str, fn, default_period: int, name: str, chained: int = 1):
+def _moving_average(block_id: str, fn, default_period: int, name: str, chained: int = 1, convergence=None):
     """chained is how many of the period's windows run one after another
-    (DEMA smooths an EMA once more, TEMA twice).
+    (DEMA smooths an EMA once more, TEMA twice). convergence is a recursive
+    average's, measured (tests/test_convergence.py).
 
     Each is legacy since 0.7.0 (decision 35 of VolatiCloud #5081): the Moving
     Average family, MA, computes all six with a type, so pickers offer that
@@ -33,6 +34,7 @@ def _moving_average(block_id: str, fn, default_period: int, name: str, chained: 
             params=(period("period", default_period, 1, 500), source()),
             outputs=(Output(block_id.lower(), "", pane="price"),),
             lookback=Lookback(stages=(("period",),) * chained),
+            convergence=convergence,
             source=f"TA-Lib {block_id} ({name})",
             legacy=True,
             replaced_by="MA",
@@ -44,12 +46,31 @@ def _moving_average(block_id: str, fn, default_period: int, name: str, chained: 
     return compute
 
 
+# The measured convergence of each recursive average (tests/test_convergence.py),
+# shared by the legacy blocks and MA's types. KAMA's smoothing adapts between
+# fixed fast and slow constants, so its settling grows ever more slowly with
+# the period (about 15 periods at 20, under 4 at 500): it declares the line
+# that is safe at every period, with about 20% headroom over the worst
+# measured, as every formula here has. T3 chains six EMAs of the period.
+_P = ("period",)
+MA_CONVERGENCE = {
+    "EMA": Lookback(stages=(_P,), scales=((11,),)),
+    "DEMA": Lookback(stages=(_P, _P), scales=((6,), (6,))),
+    "TEMA": Lookback(stages=(_P, _P, _P), scales=((5,), (5,), (4,))),
+    "KAMA": Lookback(stages=(_P,), scales=((16,),), candles=120),
+    "T3": Lookback(stages=(_P,) * 6, scales=((3,),) * 3 + ((2,),) * 3),
+}
+
 sma = _moving_average("SMA", ta.SMA, 20, "simple moving average")
-ema = _moving_average("EMA", ta.EMA, 20, "exponential moving average")
+ema = _moving_average("EMA", ta.EMA, 20, "exponential moving average", convergence=MA_CONVERGENCE["EMA"])
 wma = _moving_average("WMA", ta.WMA, 20, "weighted moving average")
-dema = _moving_average("DEMA", ta.DEMA, 20, "double exponential moving average", chained=2)
-tema = _moving_average("TEMA", ta.TEMA, 20, "triple exponential moving average", chained=3)
-kama = _moving_average("KAMA", ta.KAMA, 10, "Kaufman adaptive moving average")
+dema = _moving_average(
+    "DEMA", ta.DEMA, 20, "double exponential moving average", chained=2, convergence=MA_CONVERGENCE["DEMA"]
+)
+tema = _moving_average(
+    "TEMA", ta.TEMA, 20, "triple exponential moving average", chained=3, convergence=MA_CONVERGENCE["TEMA"]
+)
+kama = _moving_average("KAMA", ta.KAMA, 10, "Kaufman adaptive moving average", convergence=MA_CONVERGENCE["KAMA"])
 
 
 @block(
@@ -65,6 +86,10 @@ kama = _moving_average("KAMA", ta.KAMA, 10, "Kaufman adaptive moving average")
             Output("histogram", "histogram", levels=(0,)),
         ),
         lookback=Lookback(stages=(("fast", "slow"), ("signal",))),
+        # Measured at joint corners: a slow signal over fast averages settles
+        # on its own (about 8 signal periods), so both stages carry a scale;
+        # about 20% over the worst measured.
+        convergence=Lookback(stages=(("fast", "slow"), ("signal",)), scales=((13, 13), (10,))),
         source="TA-Lib MACD (Appel)",
     )
 )
@@ -89,6 +114,9 @@ def macd(df: pd.DataFrame, p: dict) -> pd.DataFrame:
             Output("minus_di", "minus_di", range=(0, 100)),
         ),
         lookback=Lookback(stages=(("period",), ("period",))),
+        # Measured up to about 18 periods, and up to 191 candles at period 2
+        # where DX reads 0 or 100 for long runs: about 20% over both.
+        convergence=Lookback(stages=(("period",), ("period",)), scales=((11,), (10,)), candles=200),
         source="TA-Lib ADX, PLUS_DI, MINUS_DI (Wilder)",
     )
 )
@@ -142,6 +170,14 @@ def ichimoku(df: pd.DataFrame, p: dict) -> pd.DataFrame:
         params=(factor("acceleration", 0.02, 0.001, 0.5, decimals=3), factor("maximum", 0.2, 0.01, 1.0, decimals=2)),
         outputs=(Output("sar", "", pane="price"),),
         lookback=Lookback(candles=1),
+        # SAR settles at a trend reversal, not after a period: its settle time
+        # is a first-passage time, heavy-tailed, so no formula bounds it and
+        # the declaration is a percentile, not a bound. Over 200 seeds with
+        # dense starts and the reviewer's 60-walk stress, about 30 candles at
+        # its defaults and at most 1696 at its slowest acceleration (99th
+        # percentile about 1100); it declares twice the worst seen, 3400, for
+        # every setting. A rarer history can settle later.
+        convergence=Lookback(candles=3400),
         source="TA-Lib SAR (Wilder's parabolic stop and reverse)",
     )
 )
@@ -161,6 +197,8 @@ def sar(df: pd.DataFrame, p: dict) -> pd.DataFrame:
         params=(period("period", 10, 1, 100), factor("multiplier", 3.0, 0.1, 10, decimals=1)),
         outputs=(Output("upper", "upper", pane="price"), Output("lower", "lower", pane="price")),
         lookback=Lookback(stages=(("period",),)),
+        # The ATR's start error scales with the multiplier: 15 periods at 10.
+        convergence=Lookback(stages=(("period",),), scales=((18,),)),
         source="ATR bands around the candle midpoint, without Supertrend's trailing logic or direction",
         # Frozen (ADR-0135): strategies that use it keep these bands.
         legacy=True,
@@ -186,6 +224,14 @@ def supertrend(df: pd.DataFrame, p: dict) -> pd.DataFrame:
             Output("direction", "direction", range=(-1, 1), levels=(0,)),
         ),
         lookback=Lookback(stages=(("period",),)),
+        # Its trailing line carries state from before the period too, until
+        # the line flips: a first-passage time, heavy-tailed, and a wide
+        # multiplier flips rarely, so no formula bounds it and the declaration
+        # is a percentile, not a bound. Over 200 seeds with dense starts and
+        # the reviewer's 60-walk stress, at most 1276 candles at period 10 and
+        # multiplier 10, 1907 at period 100; it declares twice the worst seen
+        # at each, 16 x period + 2400. A rarer history can settle later.
+        convergence=Lookback(stages=(("period",),), scales=((16,),), candles=2400),
         source=(
             "Supertrend (Olivier Seban), computed as TradingView's ta.supertrend computes it, warm-up "
             "included: true range and Wilder's RMA seeded as Pine seeds them, bands around (high + low) / 2 "
@@ -311,6 +357,13 @@ _MA_CHAINED = {"DEMA": 2, "TEMA": 3, "T3": 6}
         lookback=Lookback(
             param="type",
             options=tuple((t, Lookback(stages=(("period",),) * _MA_CHAINED.get(t, 1))) for t in MA_TYPES),
+        ),
+        # The windows (SMA, WMA, TRIMA) have converged at their lookback.
+        convergence=Lookback(
+            param="type",
+            options=tuple(
+                (t, MA_CONVERGENCE.get(t, Lookback(stages=(("period",),) * _MA_CHAINED.get(t, 1)))) for t in MA_TYPES
+            ),
         ),
         source=(
             "TA-Lib MA: simple, exponential, weighted, double and triple exponential (Mulloy), triangular, "

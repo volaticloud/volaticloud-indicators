@@ -13,13 +13,17 @@ fractional period, which the snippet records.
 `capture_legacy_goldens.py` only appends: a case already in a golden file is
 never recomputed, so a new candle set or parameter set cannot change a published
 value. `make_zero_volume_candles.py` wrote `tests/data/zero_volume.csv`, and
-`make_month_cross_candles.py` wrote `tests/data/month_cross.csv`.
+`make_month_cross_candles.py` wrote `tests/data/month_cross.csv`, and
+`make_forms_candles.py` wrote `tests/data/forms.csv`, where every candle
+Pattern completes.
 
 A block admitted after the package began has no legacy code to be compared
 with. Its maths is proven by its own tests against its published definition;
 `capture_block_goldens.py` then freezes what compute() returns, for the
 parameter sets in `block_golden_params.json`, on every set in
-`ADMISSION_CANDLE_SETS` (the original sets plus `month_cross`). From then on
+`ADMISSION_CANDLE_SETS` (the original sets plus `month_cross`), and a Pattern
+or Market event also on `forms` (`admission_candle_sets(kind)`), so its golden
+pins a signal that fires. From then on
 those values are its contract. Both tools follow the same rules, which live in
 `golden_capture.py`.
 

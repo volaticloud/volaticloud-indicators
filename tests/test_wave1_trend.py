@@ -137,16 +137,16 @@ def test_the_moving_averages_history_depends_on_its_type():
     SMA's history, or leave T3 short. The lookback chooses by the type."""
     lb = _entry("MA")["lookback"]
     assert lb["param"] == "type"
-    one, two, three, six = ([["period"]] * k for k in (1, 2, 3, 6))
+    one, two, three, six = ({"stages": [["period"]] * k, "scales": [[1]] * k, "candles": 0} for k in (1, 2, 3, 6))
     assert lb["options"] == {
-        "SMA": {"stages": one, "candles": 0},
-        "EMA": {"stages": one, "candles": 0},
-        "WMA": {"stages": one, "candles": 0},
-        "DEMA": {"stages": two, "candles": 0},
-        "TEMA": {"stages": three, "candles": 0},
-        "TRIMA": {"stages": one, "candles": 0},
-        "KAMA": {"stages": one, "candles": 0},
-        "T3": {"stages": six, "candles": 0},
+        "SMA": one,
+        "EMA": one,
+        "WMA": one,
+        "DEMA": two,
+        "TEMA": three,
+        "TRIMA": one,
+        "KAMA": one,
+        "T3": six,
     }
 
 

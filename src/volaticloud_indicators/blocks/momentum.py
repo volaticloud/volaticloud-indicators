@@ -19,6 +19,7 @@ from ._params import period
         params=(period("period", 14, 2, 100),),
         outputs=(Output("rsi", "", range=(0, 100), levels=(30, 70)),),
         lookback=Lookback(stages=(("period",),)),
+        convergence=Lookback(stages=(("period",),), scales=((17,),)),
         source="TA-Lib RSI (Wilder, 1978)",
     )
 )
@@ -65,6 +66,7 @@ def stoch(df: pd.DataFrame, p: dict) -> pd.DataFrame:
             Output("d", "d", range=(0, 100), levels=(20, 80)),
         ),
         lookback=Lookback(stages=(("period",), ("k",), ("d",))),
+        convergence=Lookback(stages=(("period",), ("k",), ("d",)), scales=((22,), (1,), (1,))),
         source="TA-Lib STOCHRSI (Chande and Kroll)",
     )
 )
@@ -148,6 +150,11 @@ def ultimate_oscillator(df: pd.DataFrame, p: dict) -> pd.DataFrame:
             Output("histogram", "histogram", levels=(0,)),
         ),
         lookback=Lookback(stages=(("fast", "slow"), ("signal",))),
+        # PPO is MACD over EMAs, as a percentage: it settles like MACD
+        # (measured, tests/test_convergence.py), its signal stage at 8 (still
+        # about 20% over the worst measured, where 10 would declare more than
+        # twice what a signal-dominant setting needs).
+        convergence=Lookback(stages=(("fast", "slow"), ("signal",)), scales=((13, 13), (8,))),
         source=(
             "TA-Lib PPO over exponential averages, with an EMA signal line and histogram: Appel's MACD "
             "as a percentage of the slow average, as StockCharts defines it. TA-Lib takes the shorter "
@@ -198,6 +205,9 @@ def chande_momentum(df: pd.DataFrame, p: dict) -> pd.DataFrame:
         params=(period("period", 15, 2, 100),),
         outputs=(Output("trix", "", levels=(0,)),),
         lookback=Lookback(stages=(("period",),) * 3, candles=1),
+        # Three chained EMAs of the period: measured up to about 12 periods,
+        # declared with about 20% headroom.
+        convergence=Lookback(stages=(("period",),) * 3, scales=((5,), (5,), (5,)), candles=1),
         source="TA-Lib TRIX (Hutson): the one-candle percent change of a triple exponential average",
     )
 )
