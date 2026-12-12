@@ -1,5 +1,39 @@
 # Changelog
 
+## 1.3.0
+
+A value fix confined to candles no golden held, plus tests and texts:
+`schema_version` stays 4, no frozen field changes, and no published golden
+value moves.
+
+- `SUPERTREND_TRAILING` after a missing close (#7). Pine's `ta.atr` reads
+  `ta.tr(true)`, whose true range after a candle with no close is
+  high - low. The block gave NaN there, so its RMA re-seeded one candle late
+  and its `line` differed from TradingView's for about `period` candles after
+  each missing candle. It now follows Pine. Only `line` changes, never
+  `direction`, and only on frames with a missing close. No golden held such a
+  frame, so no published value moves. The Pine emulator in
+  `tests/test_wave0.py` now models Pine's `na` and checks the re-seed at
+  periods 1, 10 and 100. A new candle set, `missing_candles`
+  (`tools/make_missing_candles.py`), pins the block's values on missing data
+  from 1.3.0, on both engines, captured on x86_64 by the capture-goldens job.
+- Session blocks state what a whole session is (#6). A session counts as
+  whole once its first candle is in the data, unless the data starts inside
+  it. Candles missing inside a session are not detected, and `VWAP_SESSION`,
+  `VWAP_BANDS`, `PIVOT_SESSION` and `SESSION_LEVELS` compute over the candles
+  that are there. Each block's `source`, the module docstring and the README
+  say so, and `tests/test_session_gaps.py` pins it on month_cross's gapped
+  week and month. Detecting such gaps would move published values, so it
+  waits for 2.0.
+- `CDL_THREE_LINE_STRIKE`'s `source` states its direction (#18): TA-Lib's,
+  +1 for three white candles then a black strike and -1 for three black then
+  a white one, the opposite of Bulkowski's names. A test holds the signal to
+  that text on the pattern candles.
+- `CDL_HIKKAKE_MODIFIED`'s confirmation (±200 in TA-Lib) is now exercised
+  (#18). It never fired on the pattern candles, so the test adds one
+  confirming candle after each formation and checks that both directions read
+  as their sign.
+
 ## 1.2.0
 
 Additive: `schema_version` stays 4, no frozen field changes, and no golden

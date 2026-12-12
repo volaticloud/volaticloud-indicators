@@ -58,7 +58,10 @@ engine's published values. They agree to float noise everywhere except
 STOCH_RSI on candles with no range, where TA-Lib 0.8 (Freqtrade 2026.11)
 answers differently from TA-Lib 0.6 (2025.10) by up to 100;
 `python tools/golden_drift.py 2025.10 2026.11` shows it. VolatiCloud runs
-2026.11. Two cases fall outside the promise:
+2026.11. Candles with missing values (NaN open, high, low or close) are
+pinned only where a block's goldens hold the `missing_candles` set:
+SUPERTREND_TRAILING from 1.3.0, whose values there are Pine's. Two cases fall
+outside the promise:
 
 - **A plain `pip install`** outside an engine image runs on whatever pandas
   and TA-Lib pip resolves. CI checks that against the newest engine's golden
@@ -196,7 +199,12 @@ It describes every block:
   so a host narrows them before it offers them;
 - for session-anchored blocks, their `warmup`: how many whole sessions of the
   length their anchor parameter chooses (a UTC day, a week from Monday, or a
-  month, counted as 31 days) must be loaded before their first value;
+  month, counted as 31 days) must be loaded before their first value. A
+  session counts as whole once its first candle is in the data, unless the
+  data starts inside it: candles missing inside a session (an exchange
+  outage, a delisting pause) are not detected, and the block computes over
+  the candles that are there. `tests/test_session_gaps.py` pins this;
+  detecting such gaps would change published values, so only 2.0 may;
 - for every other block, its `lookback`: the candles it needs before its first
   value, the sum of its `stages` (each the largest of the period parameters it
   names: windows side by side share a stage, chained windows are stages of
