@@ -11,21 +11,25 @@ value moves.
   high - low. The block gave NaN there, so its RMA re-seeded `period` candles
   later than it should have. It now uses high - low. Both `line` and
   `direction` can change, and only on frames with a missing close, from the
-  candle after it onward. On `missing_candles`, `line` moves by more than
-  0.1% for about `period` candles after each hole and by more than 1e-6
-  relative for several times `period`. A smaller decaying difference lasts
-  until the frame's next full hole or its end. `direction` changes where the
-  moved line crosses close: rows 335–341 at period 7 and rows 451–452 at
-  period 1. No golden held a missing value, so no published value moves. The
-  Pine emulator in `tests/test_wave0.py` now models Pine's `na` and checks
-  the re-seed at periods 1, 10 and 100. A new candle set, `missing_candles`
-  (`tools/make_missing_candles.py`), pins the block's values on missing data
-  from 1.3.0. Three cases on it are appended to each engine's existing
-  `tests/golden/<engine>/SUPERTREND_TRAILING.json`, captured on x86_64 by the
-  capture-goldens job. The 15 cases already there are byte-identical. After
-  a candle with no high or low, the RMA re-seeds as the documented
-  `pine_rma` equivalent does. Whether TradingView's built-in `ta.rma` does
-  the same is unverified (#30).
+  candle after it onward. On `missing_close`, `line` moves by more than 0.1%
+  for about `period` candles after each hole and by more than 1e-6 relative
+  for several times `period`. A smaller difference decays from there and
+  lasts until the frame ends. `direction` changes where the moved line
+  crosses close, or where 1.2.0 had no ATR yet: rows 310–341 at period 10,
+  302–340 at period 7, and 151, 302–309 and 451–452 at period 1. No golden
+  held a missing value, so no published value moves. The Pine emulator in
+  `tests/test_wave0.py` now models Pine's `na`. A new candle set,
+  `missing_close` (`tools/make_missing_close.py`), has its close missing
+  alone and in a run of ten, with high and low always present. It pins the
+  block's values there from 1.3.0. Three cases on it are appended to each
+  engine's existing `tests/golden/<engine>/SUPERTREND_TRAILING.json`,
+  captured on x86_64 by the capture-goldens job, and the 15 cases already
+  there are byte-identical. A candle with no high or low is not pinned. The
+  RMA goes na there and re-seeds from the SMA of the next `period` true
+  ranges, as the documented `pine_rma` equivalent does. The built-in's
+  reference says it ignores na sources, so that is outside the 1.x value
+  promise until a real Pine run settles it (#30). A test marked as current
+  behaviour holds it at periods 1, 10 and 100.
 - Session blocks state what a whole session is (#6). A session counts as
   whole once its first candle is in the data, unless the data starts inside
   it. Candles missing inside a session are not detected, and `VWAP_SESSION`,

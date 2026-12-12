@@ -10,7 +10,7 @@ back from the package.
 import numpy as np
 import pandas as pd
 import pytest
-from candles import load_candles
+from candles import MISSING_CLOSE, load_candles
 
 import volaticloud_indicators as vci
 
@@ -137,12 +137,16 @@ def test_supertrend_is_tradingviews_including_warm_up(candle_set, period, multip
 
 
 @pytest.mark.parametrize("period", [1, 10, 100])
-def test_supertrend_re_seeds_as_tradingview_after_missing_candles(period):
-    """One candle with no OHLC, and later a run of `period` of them: the RMA
+def test_supertrend_full_hole_re_seed_is_current_behaviour_not_promised(period):
+    """CURRENT BEHAVIOUR, NOT PART OF THE 1.x VALUE PROMISE (#30): no golden
+    holds a candle with no high or low, and these values may move in a later
+    1.x once a real Pine run settles how the built-in ta.rma resumes. Its
+    reference remarks say it ignores na sources.
+
+    One candle with no OHLC, and later a run of `period` of them: the RMA
     goes na and re-seeds from the SMA of the next `period` true ranges, as
-    the documented pine_rma equivalent does (the built-in is unverified,
-    #30). The band ratchet and direction read the missing bars through nz
-    (#7)."""
+    the documented pine_rma equivalent does. The band ratchet and direction
+    read the missing bars through nz (#7)."""
     df = load_candles("patterns")
     ohlc = ["open", "high", "low", "close"]
     df.loc[400, ohlc] = np.nan
@@ -157,11 +161,15 @@ def test_supertrend_re_seeds_as_tradingview_after_missing_candles(period):
 
 
 @pytest.mark.parametrize(("period", "multiplier"), [(10, 3.0), (7, 2.0), (1, 0.5)])
-def test_supertrend_is_tradingviews_on_the_pinned_missing_candles(period, multiplier):
-    """The parameter sets its goldens pin on missing_candles (from 1.3.0) are
-    the emulator's values there: Pine's ta.tr(true) on the close-only hole,
-    the pine_rma re-seed after the full holes (#30)."""
-    df = load_candles("missing_candles")
+def test_supertrend_is_tradingviews_on_the_pinned_missing_close(period, multiplier):
+    """The parameter sets its goldens pin on missing_close (from 1.3.0) are
+    Pine's values there: ta.tr(true) is high - low after a missing close, so
+    the RMA's source is never na and nothing re-seeds."""
+    df = load_candles(MISSING_CLOSE)
+    # The pinned set holds only what Pine documents: no candle lacks its high
+    # or low (#30), and the close is missing alone and in a run.
+    assert not df[["open", "high", "low", "volume"]].isna().any().any()
+    assert df.index[df["close"].isna()].tolist() == [150, *range(300, 310), 450]
     out = vci.compute(df, "SUPERTREND_TRAILING", {"period": period, "multiplier": multiplier})
     line, pine_direction = pine_supertrend(df, multiplier, period)
     np.testing.assert_allclose(out["line"].to_numpy(float), line, rtol=1e-12, atol=1e-9, equal_nan=True)
