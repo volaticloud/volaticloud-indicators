@@ -9,9 +9,10 @@ golden value moves. `tests/contract/1.4.json` freezes the additions.
   does (2 * RSI - 100), not the `CMO` block, Chande's original. Its goldens
   pin those values, so it stays, and its `source` now says so. A new select
   option and hyperopt choice, `CMO_CHANDE`, reads the `CMO` block. A strategy
-  that hyperopts `oscillator` sees one more choice. Two cases on it are
-  appended to each engine's `tests/golden/<engine>/DIVERGENCE.json`, captured
-  on x86_64 by the capture-goldens job.
+  that hyperopts `oscillator` sees one more choice. Two parameter sets on it,
+  12 cases over the six admission candle sets, are appended to each engine's
+  `tests/golden/<engine>/DIVERGENCE.json`, captured on x86_64 by the
+  capture-goldens job; the cases already there are byte-identical.
 - Session completeness (#26). `VWAP_SESSION`, `VWAP_BANDS` and
   `SESSION_LEVELS` gain `session_complete`: 1 where the current session holds
   a priced candle (high, low and close present) at every timeframe step from
