@@ -17,9 +17,11 @@ CANDLE_SETS = ("btc_usdt_1h", "edge", "zero_volume")
 
 # A block admitted after the package began (tools/capture_block_goldens.py) is
 # also captured on these: month_cross crosses month and week boundaries, which
-# the original sets never do. The original blocks' goldens come from code that
-# ran on CANDLE_SETS only, and stay as published.
-ADMISSION_CANDLE_SETS = CANDLE_SETS + ("month_cross",)
+# the original sets never do; patterns completes every candle Pattern in every
+# direction it declares (tools/make_pattern_candles.py), which the others
+# mostly never do. The original blocks' goldens come from code that ran on
+# CANDLE_SETS only, and stay as published.
+ADMISSION_CANDLE_SETS = CANDLE_SETS + ("month_cross", "patterns")
 
 # A Pattern or Market event is also captured on forms, where every candle
 # Pattern completes (tools/make_forms_candles.py): on the sets above some never

@@ -2,8 +2,9 @@
 
 A Pattern's one output, signal, reads +1 on a candle where a bullish form of
 it completes, -1 where a bearish one does, 0 elsewhere. directions says which
-of the two it can fire in; a pattern with none (Doji) fires +1, read as
-"detected", with no direction.
+of the two it can fire in; a pattern with none (Doji, and the candle types
+whose TA-Lib sign is only the candle's colour: Spinning Top, Marubozu) fires
++1, read as "detected", with no direction.
 """
 
 import json
@@ -27,6 +28,62 @@ PATTERNS = {
     "CDL_MORNING_STAR": ("CDLMORNINGSTAR", ("bullish",)),
     "CDL_EVENING_STAR": ("CDLEVENINGSTAR", ("bearish",)),
     "CDL_DOJI": ("CDLDOJI", ()),
+    # Wave 1d (#5114): the rest of TA-Lib's candle patterns.
+    "CDL_TWO_CROWS": ("CDL2CROWS", ("bearish",)),
+    "CDL_THREE_BLACK_CROWS": ("CDL3BLACKCROWS", ("bearish",)),
+    "CDL_THREE_INSIDE": ("CDL3INSIDE", ("bullish", "bearish")),
+    "CDL_THREE_LINE_STRIKE": ("CDL3LINESTRIKE", ("bullish", "bearish")),
+    "CDL_THREE_OUTSIDE": ("CDL3OUTSIDE", ("bullish", "bearish")),
+    "CDL_THREE_STARS_IN_SOUTH": ("CDL3STARSINSOUTH", ("bullish",)),
+    "CDL_THREE_WHITE_SOLDIERS": ("CDL3WHITESOLDIERS", ("bullish",)),
+    "CDL_ABANDONED_BABY": ("CDLABANDONEDBABY", ("bullish", "bearish")),
+    "CDL_ADVANCE_BLOCK": ("CDLADVANCEBLOCK", ("bearish",)),
+    "CDL_BELT_HOLD": ("CDLBELTHOLD", ("bullish", "bearish")),
+    "CDL_BREAKAWAY": ("CDLBREAKAWAY", ("bullish", "bearish")),
+    "CDL_CLOSING_MARUBOZU": ("CDLCLOSINGMARUBOZU", ()),
+    "CDL_CONCEALING_BABY_SWALLOW": ("CDLCONCEALBABYSWALL", ("bullish",)),
+    "CDL_COUNTERATTACK": ("CDLCOUNTERATTACK", ("bullish", "bearish")),
+    "CDL_DARK_CLOUD_COVER": ("CDLDARKCLOUDCOVER", ("bearish",)),
+    "CDL_DOJI_STAR": ("CDLDOJISTAR", ("bullish", "bearish")),
+    "CDL_DRAGONFLY_DOJI": ("CDLDRAGONFLYDOJI", ()),
+    "CDL_EVENING_DOJI_STAR": ("CDLEVENINGDOJISTAR", ("bearish",)),
+    "CDL_GAP_SIDE_BY_SIDE_WHITE": ("CDLGAPSIDESIDEWHITE", ("bullish", "bearish")),
+    "CDL_GRAVESTONE_DOJI": ("CDLGRAVESTONEDOJI", ()),
+    "CDL_HANGING_MAN": ("CDLHANGINGMAN", ("bearish",)),
+    "CDL_HARAMI": ("CDLHARAMI", ("bullish", "bearish")),
+    "CDL_HARAMI_CROSS": ("CDLHARAMICROSS", ("bullish", "bearish")),
+    "CDL_HIGH_WAVE": ("CDLHIGHWAVE", ()),
+    "CDL_HIKKAKE": ("CDLHIKKAKE", ("bullish", "bearish")),
+    "CDL_HIKKAKE_MODIFIED": ("CDLHIKKAKEMOD", ("bullish", "bearish")),
+    "CDL_HOMING_PIGEON": ("CDLHOMINGPIGEON", ("bullish",)),
+    "CDL_IDENTICAL_THREE_CROWS": ("CDLIDENTICAL3CROWS", ("bearish",)),
+    "CDL_IN_NECK": ("CDLINNECK", ("bearish",)),
+    "CDL_INVERTED_HAMMER": ("CDLINVERTEDHAMMER", ("bullish",)),
+    "CDL_KICKING": ("CDLKICKING", ("bullish", "bearish")),
+    "CDL_KICKING_BY_LENGTH": ("CDLKICKINGBYLENGTH", ("bullish", "bearish")),
+    "CDL_LADDER_BOTTOM": ("CDLLADDERBOTTOM", ("bullish",)),
+    "CDL_LONG_LEGGED_DOJI": ("CDLLONGLEGGEDDOJI", ()),
+    "CDL_LONG_LINE": ("CDLLONGLINE", ()),
+    "CDL_MARUBOZU": ("CDLMARUBOZU", ()),
+    "CDL_MATCHING_LOW": ("CDLMATCHINGLOW", ("bullish",)),
+    "CDL_MAT_HOLD": ("CDLMATHOLD", ("bullish",)),
+    "CDL_MORNING_DOJI_STAR": ("CDLMORNINGDOJISTAR", ("bullish",)),
+    "CDL_ON_NECK": ("CDLONNECK", ("bearish",)),
+    "CDL_PIERCING": ("CDLPIERCING", ("bullish",)),
+    "CDL_RICKSHAW_MAN": ("CDLRICKSHAWMAN", ()),
+    "CDL_RISING_FALLING_THREE_METHODS": ("CDLRISEFALL3METHODS", ("bullish", "bearish")),
+    "CDL_SEPARATING_LINES": ("CDLSEPARATINGLINES", ("bullish", "bearish")),
+    "CDL_SHORT_LINE": ("CDLSHORTLINE", ()),
+    "CDL_SPINNING_TOP": ("CDLSPINNINGTOP", ()),
+    "CDL_STALLED_PATTERN": ("CDLSTALLEDPATTERN", ("bearish",)),
+    "CDL_STICK_SANDWICH": ("CDLSTICKSANDWICH", ("bullish",)),
+    "CDL_TAKURI": ("CDLTAKURI", ("bullish",)),
+    "CDL_TASUKI_GAP": ("CDLTASUKIGAP", ("bullish", "bearish")),
+    "CDL_THRUSTING": ("CDLTHRUSTING", ("bearish",)),
+    "CDL_TRISTAR": ("CDLTRISTAR", ("bullish", "bearish")),
+    "CDL_UNIQUE_THREE_RIVER": ("CDLUNIQUE3RIVER", ("bullish",)),
+    "CDL_UPSIDE_GAP_TWO_CROWS": ("CDLUPSIDEGAP2CROWS", ("bearish",)),
+    "CDL_GAP_THREE_METHODS": ("CDLXSIDEGAP3METHODS", ("bullish", "bearish")),
 }
 
 
@@ -58,7 +115,10 @@ def test_the_signal_is_the_sign_of_ta_libs_detection(block_id, candle_set):
     df = load_candles(candle_set)
     got = vci.compute(df, block_id, {})["signal"]
     raw = getattr(talib, fn)(df["open"], df["high"], df["low"], df["close"])
-    np.testing.assert_array_equal(got.to_numpy(), np.sign(raw.to_numpy()).astype(float))
+    sign = np.sign(raw.to_numpy()).astype(float)
+    # A pattern with no direction reads "detected" (+1) wherever TA-Lib fires,
+    # whatever sign TA-Lib gives it (a colour-only candle type's is the colour).
+    np.testing.assert_array_equal(got.to_numpy(), sign if directions else np.abs(sign))
     assert set(got.unique()) <= {-1.0, 0.0, 1.0}
     if "bullish" not in directions and directions:
         assert (got <= 0).all(), "a bearish-only pattern never reads +1"
@@ -182,3 +242,83 @@ def test_a_pattern_declares_ta_libs_own_lookback(block_id):
         "scales": [],
         "candles": talib.abstract.Function(function).lookback,
     }
+
+
+def test_every_ta_lib_candle_pattern_is_one_pattern_block():
+    """Wave 1d (VolatiCloud #5114): all of TA-Lib's candle patterns, each one
+    Pattern block, none twice."""
+    functions = sorted(f for f in talib.get_functions() if f.startswith("CDL"))
+    assert len(functions) == 61
+    assert sorted(fn for fn, _ in PATTERNS.values()) == functions
+    patterns = [b for b in json.loads(vci.export_catalog())["blocks"] if b["kind"] == "pattern"]
+    assert sorted(b["id"] for b in patterns) == sorted(PATTERNS)
+
+
+def test_a_pattern_cites_its_ta_lib_function_and_any_penetration():
+    entries = _entries()
+    for block_id, (function, _) in PATTERNS.items():
+        assert entries[block_id]["source"].startswith(f"TA-Lib {function}"), block_id
+    for block_id, pen in [
+        ("CDL_ABANDONED_BABY", "0.3"),
+        ("CDL_DARK_CLOUD_COVER", "0.5"),
+        ("CDL_EVENING_DOJI_STAR", "0.3"),
+        ("CDL_MAT_HOLD", "0.5"),
+        ("CDL_MORNING_DOJI_STAR", "0.3"),
+    ]:
+        assert f"penetration {pen}" in entries[block_id]["source"], block_id
+
+
+def test_a_confirmed_hikkake_reads_as_its_direction():
+    """TA-Lib marks a hikkake +-100 where it forms and +-200 on the candle that
+    confirms it; both read as their direction, on the candle TA-Lib marks."""
+    df = load_candles("patterns")
+    for block_id, function in (("CDL_HIKKAKE", "CDLHIKKAKE"),):
+        raw = getattr(talib, function)(df["open"], df["high"], df["low"], df["close"]).to_numpy()
+        assert set(np.abs(raw[raw != 0])) == {100.0, 200.0}, f"fixture: a {function} forms and is confirmed"
+        got = vci.compute(df, block_id, {})["signal"].to_numpy()
+        np.testing.assert_array_equal(got, np.sign(raw))
+
+
+@pytest.mark.parametrize("block_id", PATTERNS)
+def test_every_pattern_fires_in_every_direction_on_the_pattern_candles(block_id):
+    """Without this a pattern that never fires passes its look-ahead check and
+    freezes zeros as golden values (#5114 review: 29 of the 55 did, on the
+    ordinary candle sets)."""
+    _, directions = PATTERNS[block_id]
+    signal = vci.compute(load_candles("patterns"), block_id, {})["signal"]
+    for d in directions or ("detected",):
+        assert (signal == (-1 if d == "bearish" else 1)).any(), f"{block_id} never fires {d}"
+
+
+@pytest.mark.parametrize("block_id", PATTERNS)
+def test_no_pattern_reads_a_later_candle_on_the_pattern_candles(block_id):
+    """test_lookahead.py checks the first 300 candles of each set; here every
+    pattern is checked on the whole pattern set, where each one fires."""
+    assert not find_lookahead(vci.registry.get(block_id), load_candles("patterns"), {}), block_id
+
+
+COLOUR_ONLY = (
+    "CDL_SPINNING_TOP",
+    "CDL_MARUBOZU",
+    "CDL_CLOSING_MARUBOZU",
+    "CDL_LONG_LINE",
+    "CDL_SHORT_LINE",
+    "CDL_HIGH_WAVE",
+)
+
+
+@pytest.mark.parametrize("block_id", COLOUR_ONLY)
+def test_a_colour_only_candle_type_has_no_direction(block_id):
+    """Product decision (VolatiCloud #5081, decision 28): TA-Lib's sign for
+    these is the colour of the candle (measured: equal on every firing), not a
+    reversal or continuation, so they declare no directions and are offered
+    as "detected" only, as Doji is."""
+    fn, _ = PATTERNS[block_id]
+    df = load_candles("patterns")
+    raw = getattr(talib, fn)(df["open"], df["high"], df["low"], df["close"]).to_numpy()
+    colour = np.where(df["close"].to_numpy() >= df["open"].to_numpy(), 1.0, -1.0)  # TA-Lib: white if close >= open
+    fired = raw != 0
+    assert fired.any() and (np.sign(raw[fired]) == colour[fired]).all(), f"fixture: {fn} signs the colour"
+    assert _entries()[block_id]["directions"] == []
+    got = vci.compute(df, block_id, {})["signal"].to_numpy()
+    np.testing.assert_array_equal(got, fired.astype(float))
