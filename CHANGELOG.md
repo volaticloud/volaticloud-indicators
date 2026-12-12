@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.2.0
+
+Additive: `schema_version` stays 4, no frozen field changes, and no golden
+value moves.
+
+- `color` on every category (VolatiCloud #5224): the category's own colour,
+  `#RRGGBB` in upper-case hex. A host coloured categories by their place in
+  the list, so inserting or moving one recoloured every category after it;
+  it now reads the catalog's colour. The six are the colours VolatiCloud's
+  console already drew them in. The registry refuses a malformed colour and
+  two categories in one colour.
+- `color` is frozen for the rest of 1.x: `tests/contract/1.2.json` records
+  each category's colour as 1.2.0 publishes it, its sha256 pinned. A later
+  1.x may add a category with a colour of its own, never change one.
+
 ## 1.1.2
 
 Tests only: no value, key or catalog field changes.

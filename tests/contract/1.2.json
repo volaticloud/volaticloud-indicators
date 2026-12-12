@@ -1,0 +1,10 @@
+{
+  "colors": {
+    "trend": "#2196F3",
+    "momentum": "#FF9800",
+    "volatility": "#9C27B0",
+    "volume": "#00BCD4",
+    "patterns": "#8D6E63",
+    "market_events": "#5C6BC0"
+  }
+}
