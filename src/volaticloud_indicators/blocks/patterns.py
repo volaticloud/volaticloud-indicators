@@ -3,7 +3,10 @@
 TA-Lib reads +100 (or +80 for a weaker form) on the candle that completes a
 bullish pattern and -100 (-80) on a bearish one, from that candle and the ones
 before it only. A Pattern's signal is its sign: +1 bullish, -1 bearish, 0 none;
-a pattern with no direction (Doji) reads +1 where it is detected.
+a pattern with no direction reads +1 where it is detected. Doji has none, and
+neither do the candle types whose TA-Lib sign is only the candle's colour
+(Spinning Top, Marubozu, Closing Marubozu, Long and Short Line, High Wave): a
+white spinning top is no more bullish than a black one is bearish.
 """
 
 import numpy as np
@@ -35,7 +38,8 @@ def _pattern(block_id: str, function: str, directions: tuple, lookback: int, sou
 
     def compute(df: pd.DataFrame, p: dict) -> pd.DataFrame:
         ohlc = [df[c].to_numpy(dtype=float) for c in ("open", "high", "low", "close")]
-        return pd.DataFrame({SIGNAL: np.sign(detect(*ohlc)).astype(float)}, index=df.index)
+        sign = np.sign(detect(*ohlc)).astype(float)
+        return pd.DataFrame({SIGNAL: sign if directions else np.abs(sign)}, index=df.index)
 
     block(entry)(compute)
 
@@ -62,7 +66,7 @@ _pattern(
 _pattern("CDL_ADVANCE_BLOCK", "CDLADVANCEBLOCK", ("bearish",), 12, "TA-Lib CDLADVANCEBLOCK")
 _pattern("CDL_BELT_HOLD", "CDLBELTHOLD", ("bullish", "bearish"), 10, "TA-Lib CDLBELTHOLD")
 _pattern("CDL_BREAKAWAY", "CDLBREAKAWAY", ("bullish", "bearish"), 14, "TA-Lib CDLBREAKAWAY")
-_pattern("CDL_CLOSING_MARUBOZU", "CDLCLOSINGMARUBOZU", ("bullish", "bearish"), 10, "TA-Lib CDLCLOSINGMARUBOZU")
+_pattern("CDL_CLOSING_MARUBOZU", "CDLCLOSINGMARUBOZU", (), 10, "TA-Lib CDLCLOSINGMARUBOZU")
 _pattern("CDL_CONCEALING_BABY_SWALLOW", "CDLCONCEALBABYSWALL", ("bullish",), 13, "TA-Lib CDLCONCEALBABYSWALL")
 _pattern("CDL_COUNTERATTACK", "CDLCOUNTERATTACK", ("bullish", "bearish"), 11, "TA-Lib CDLCOUNTERATTACK")
 _pattern("CDL_DARK_CLOUD_COVER", "CDLDARKCLOUDCOVER", ("bearish",), 11, "TA-Lib CDLDARKCLOUDCOVER, penetration 0.5")
@@ -74,7 +78,7 @@ _pattern("CDL_GRAVESTONE_DOJI", "CDLGRAVESTONEDOJI", (), 10, "TA-Lib CDLGRAVESTO
 _pattern("CDL_HANGING_MAN", "CDLHANGINGMAN", ("bearish",), 11, "TA-Lib CDLHANGINGMAN")
 _pattern("CDL_HARAMI", "CDLHARAMI", ("bullish", "bearish"), 11, "TA-Lib CDLHARAMI")
 _pattern("CDL_HARAMI_CROSS", "CDLHARAMICROSS", ("bullish", "bearish"), 11, "TA-Lib CDLHARAMICROSS")
-_pattern("CDL_HIGH_WAVE", "CDLHIGHWAVE", ("bullish", "bearish"), 10, "TA-Lib CDLHIGHWAVE")
+_pattern("CDL_HIGH_WAVE", "CDLHIGHWAVE", (), 10, "TA-Lib CDLHIGHWAVE")
 _pattern("CDL_HIKKAKE", "CDLHIKKAKE", ("bullish", "bearish"), 5, "TA-Lib CDLHIKKAKE")
 _pattern("CDL_HIKKAKE_MODIFIED", "CDLHIKKAKEMOD", ("bullish", "bearish"), 10, "TA-Lib CDLHIKKAKEMOD")
 _pattern("CDL_HOMING_PIGEON", "CDLHOMINGPIGEON", ("bullish",), 11, "TA-Lib CDLHOMINGPIGEON")
@@ -85,8 +89,8 @@ _pattern("CDL_KICKING", "CDLKICKING", ("bullish", "bearish"), 11, "TA-Lib CDLKIC
 _pattern("CDL_KICKING_BY_LENGTH", "CDLKICKINGBYLENGTH", ("bullish", "bearish"), 11, "TA-Lib CDLKICKINGBYLENGTH")
 _pattern("CDL_LADDER_BOTTOM", "CDLLADDERBOTTOM", ("bullish",), 14, "TA-Lib CDLLADDERBOTTOM")
 _pattern("CDL_LONG_LEGGED_DOJI", "CDLLONGLEGGEDDOJI", (), 10, "TA-Lib CDLLONGLEGGEDDOJI")
-_pattern("CDL_LONG_LINE", "CDLLONGLINE", ("bullish", "bearish"), 10, "TA-Lib CDLLONGLINE")
-_pattern("CDL_MARUBOZU", "CDLMARUBOZU", ("bullish", "bearish"), 10, "TA-Lib CDLMARUBOZU")
+_pattern("CDL_LONG_LINE", "CDLLONGLINE", (), 10, "TA-Lib CDLLONGLINE")
+_pattern("CDL_MARUBOZU", "CDLMARUBOZU", (), 10, "TA-Lib CDLMARUBOZU")
 _pattern("CDL_MATCHING_LOW", "CDLMATCHINGLOW", ("bullish",), 6, "TA-Lib CDLMATCHINGLOW")
 _pattern("CDL_MAT_HOLD", "CDLMATHOLD", ("bullish",), 14, "TA-Lib CDLMATHOLD, penetration 0.5")
 _pattern("CDL_MORNING_DOJI_STAR", "CDLMORNINGDOJISTAR", ("bullish",), 12, "TA-Lib CDLMORNINGDOJISTAR, penetration 0.3")
@@ -97,8 +101,8 @@ _pattern(
     "CDL_RISING_FALLING_THREE_METHODS", "CDLRISEFALL3METHODS", ("bullish", "bearish"), 14, "TA-Lib CDLRISEFALL3METHODS"
 )
 _pattern("CDL_SEPARATING_LINES", "CDLSEPARATINGLINES", ("bullish", "bearish"), 11, "TA-Lib CDLSEPARATINGLINES")
-_pattern("CDL_SHORT_LINE", "CDLSHORTLINE", ("bullish", "bearish"), 10, "TA-Lib CDLSHORTLINE")
-_pattern("CDL_SPINNING_TOP", "CDLSPINNINGTOP", ("bullish", "bearish"), 10, "TA-Lib CDLSPINNINGTOP")
+_pattern("CDL_SHORT_LINE", "CDLSHORTLINE", (), 10, "TA-Lib CDLSHORTLINE")
+_pattern("CDL_SPINNING_TOP", "CDLSPINNINGTOP", (), 10, "TA-Lib CDLSPINNINGTOP")
 _pattern("CDL_STALLED_PATTERN", "CDLSTALLEDPATTERN", ("bearish",), 12, "TA-Lib CDLSTALLEDPATTERN")
 _pattern("CDL_STICK_SANDWICH", "CDLSTICKSANDWICH", ("bullish",), 7, "TA-Lib CDLSTICKSANDWICH")
 _pattern("CDL_TAKURI", "CDLTAKURI", ("bullish",), 10, "TA-Lib CDLTAKURI")

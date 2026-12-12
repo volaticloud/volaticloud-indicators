@@ -8,7 +8,8 @@ values then freeze what compute() returns at admission. From then on they are
 its contract (ADR-0135 of volaticloud): a later change that moves them fails.
 
 tools/block_golden_params.json lists each such block's parameter sets; each
-is captured on every candle set in ADMISSION_CANDLE_SETS. Run inside each
+is captured on every candle set admission_candle_sets() names for its kind
+(a Pattern or Market event also on forms, where it fires). Run inside each
 Freqtrade engine image, from the repository root, exactly like
 capture_legacy_goldens.py, by the same rules (golden_capture.py).
 """
@@ -23,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tests"))
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "tools"))
-from candles import ADMISSION_CANDLE_SETS, load_candles  # noqa: E402
+from candles import admission_candle_sets, load_candles  # noqa: E402
 from golden_capture import GoldenFiles, as_json  # noqa: E402
 
 import volaticloud_indicators as vci  # noqa: E402
@@ -40,8 +41,9 @@ def main(wanted, recapture):
     for block_id, param_sets in sets.items():
         if wanted and block_id not in wanted:
             continue
+        kind = vci.registry.get(block_id).entry.kind
         for params in param_sets:
-            for name in ADMISSION_CANDLE_SETS:
+            for name in admission_candle_sets(kind):
                 files.capture(block_id, name, params, lambda b=block_id, p=params, n=name: compute(b, p, n))
     files.write()
 

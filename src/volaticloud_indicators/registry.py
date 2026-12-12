@@ -8,8 +8,9 @@ the block's function, so the two cannot drift.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Literal
 
 import pandas as pd
@@ -17,11 +18,28 @@ import pandas as pd
 Kind = Literal["indicator", "pattern", "market_event"]
 ParamType = Literal["int", "float", "select"]
 Pane = Literal["price", "own"]
+# What a reader does with an output (catalog schema 4). A signal is detected
+# (+1 bullish, -1 bearish, 0 otherwise); a level holds the price of the latest
+# event that set it; a line is a series compared as a number. A reader selects
+# outputs by role, never by key.
+Role = Literal["signal", "level", "line"]
+ROLES = ("signal", "level", "line")
 Direction = Literal["bullish", "bearish"]
 DIRECTIONS = ("bullish", "bearish")
+# The value a signal reads where a form of that direction fires.
+DIRECTION_SIGN = {"bullish": 1.0, "bearish": -1.0}
 # The output of a Pattern or Market event that says where it fired: +1 a
-# bullish form, -1 a bearish one, 0 none (+1 alone for one with no direction).
+# bullish form, -1 a bearish one, 0 none, never NaN. A block with no
+# directions (Doji) reads +1 for "detected", which is not "bullish": consumers
+# offer a direction filter only from an entry's directions.
 SIGNAL = "signal"
+
+# Indicators published with an output keyed signal before the key was
+# reserved for detection (MACD's signal line, and PPO's, released in 0.9.0
+# alongside). Their output is a contract, so
+# they keep it; a consumer tells them apart by kind, never by the key. No other
+# indicator may use the key.
+SIGNAL_KEY_GRANDFATHERED = frozenset({"MACD", "PPO"})
 
 # The oldest Freqtrade engine every block in this package runs on unless its
 # entry says otherwise.
@@ -71,6 +89,12 @@ class Output:
     values it is read against (RSI's 30 and 70, ADX's 25, MACD's zero line).
     pane says where a chart draws it: "price" over the candles, because it is
     on the price scale, or "own", a pane of its own.
+
+    role is what a reader does with it (Role). Left unset, the block's kind
+    gives it: a detectable block's signal output is its signal, a Market
+    event's other outputs are levels, and every other output is a line. A
+    Market event declares role="line" for an output that is a series rather
+    than a held level.
     """
 
     key: str
@@ -78,6 +102,7 @@ class Output:
     range: tuple[float, float] | None = None
     levels: tuple[float, ...] = ()
     pane: Pane = "own"
+    role: Role | None = None
 
 
 @dataclass(frozen=True)
@@ -89,6 +114,25 @@ class SessionWarmup:
 
     sessions: int
     param: str = "anchor"
+
+
+@dataclass(frozen=True)
+class ConfirmationDelay:
+    """Candles between a Market event and the candle that confirms it.
+
+    A swing high is known only once `right` lower highs follow it, so its delay
+    is a parameter: param names the block's int parameter whose value is the
+    delay, plus a fixed number of candles (a gap read on its third candle is
+    confirmed one candle after its middle one). The event's signal is stamped
+    on the confirmation candle, delay candles after the event, never on the
+    event candle itself: that would read the future."""
+
+    candles: int = 0
+    param: str | None = None
+
+    def delay(self, params: dict) -> int:
+        """The delay with params (the block's parameter values)."""
+        return self.candles + (int(params[self.param]) if self.param is not None else 0)
 
 
 @dataclass(frozen=True)
@@ -119,13 +163,26 @@ class Lookback:
     # order. Such a lookback has no stages or candles of its own.
     param: str | None = None
     options: tuple[tuple[str, Lookback], ...] = ()
+    # A multiplier per name of each stage, in the stages' shape; 1 when left
+    # out. A convergence declaration needs them: an EMA of n settles within
+    # 1e-6 after about 6n candles, not n.
+    scales: tuple[tuple[float, ...], ...] = ()
+
+    def scale_of(self, i: int, j: int) -> float:
+        return self.scales[i][j] if self.scales else 1
 
     def need(self, params: dict) -> int:
         """The candles needed with params (each period parameter's value, and
         the chosen option of param)."""
         if self.param is not None:
             return dict(self.options)[params[self.param]].need(params)
-        return sum(max(int(params[name]) for name in stage) for stage in self.stages) + self.candles
+        return (
+            sum(
+                math.ceil(max(self.scale_of(i, j) * int(params[name]) for j, name in enumerate(stage)))
+                for i, stage in enumerate(self.stages)
+            )
+            + self.candles
+        )
 
 
 @dataclass(frozen=True)
@@ -145,8 +202,8 @@ class Entry:
     legacy: bool = False
     replaced_by: str | None = None
     # Market events only: candles between the event and the candle that
-    # confirms it.
-    confirmation_delay: int | None = None
+    # confirms it, fixed or set by a parameter.
+    confirmation_delay: ConfirmationDelay | None = None
     # Patterns and Market events only: the directions their signal fires in;
     # none for one that only says "detected" (Doji).
     directions: tuple[Direction, ...] = ()
@@ -156,9 +213,19 @@ class Entry:
     # Every other block: the candles it needs before its first value, from
     # its period parameters. A block declares exactly one of the two.
     lookback: Lookback | None = None
+    # A recursive block's convergence (#11): the candles after which its
+    # value no longer depends on where the loaded history starts, within
+    # warmup.TOLERANCE. None for a block that has converged at its lookback (a
+    # window: SMA, Bollinger Bands). A host must load the lookback, and loads
+    # the convergence too where the exchange has that much history.
+    convergence: Lookback | None = None
+    # A running total from the first candle loaded (OBV, A/D): its level never
+    # converges, whatever the history; only its changes do, at its lookback.
+    cumulative: bool = False
     source: str = ""
 
     def __post_init__(self):
+        object.__setattr__(self, "outputs", tuple(self._with_role(o) for o in self.outputs))
         self._check_kind()
         if self.legacy and not self.replaced_by:
             raise ValueError(f"legacy block {self.id} must name its replacement (replaced_by)")
@@ -178,33 +245,63 @@ class Entry:
         parameters."""
         if (self.warmup is None) == (self.lookback is None):
             raise ValueError(f"block {self.id}: declare exactly one of warmup and lookback")
+        if self.cumulative and (self.kind != "indicator" or self.convergence is not None):
+            raise ValueError(f"block {self.id}: a cumulative indicator never converges; it declares no convergence")
         if self.lookback is None:
+            if self.convergence is not None or self.cumulative:
+                raise ValueError(f"block {self.id}: a session block converges at its warmup")
             return
-        lb = self.lookback
+        for name, lb in (("lookback", self.lookback), ("convergence", self.convergence)):
+            if lb is not None:
+                self._check_declaration(name, lb)
+
+    def _check_declaration(self, name: str, lb: Lookback):
+        """A lookback or convergence: stages of period parameters, or one
+        declaration per option of the select parameter that chooses."""
         if lb.param is None:
             if lb.options:
-                raise ValueError(f"block {self.id}: lookback options need the select parameter that chooses them")
-            self._check_stages(lb)
+                raise ValueError(f"block {self.id}: {name} options need the select parameter that chooses them")
+            self._check_stages(name, lb)
             return
         if lb.stages or lb.candles:
-            raise ValueError(f"block {self.id}: a lookback has stages or options, not both")
+            raise ValueError(f"block {self.id}: a {name} has stages or options, not both")
         chooser = next((p for p in self.params if p.name == lb.param), None)
         if chooser is None or chooser.type != "select" or chooser.column:
-            raise ValueError(f"block {self.id}: lookback.param must name a select parameter, got {lb.param}")
-        if [name for name, _ in lb.options] != list(chooser.options):
-            raise ValueError(f"block {self.id}: a lookback by {lb.param} declares every option, in its order")
+            raise ValueError(f"block {self.id}: {name}.param must name a select parameter, got {lb.param}")
+        if [option for option, _ in lb.options] != list(chooser.options):
+            raise ValueError(f"block {self.id}: a {name} by {lb.param} declares every option, in its order")
         for _, option in lb.options:
             if option.param is not None:
-                raise ValueError(f"block {self.id}: a lookback option cannot choose again")
-            self._check_stages(option)
+                raise ValueError(f"block {self.id}: a {name} option cannot choose again")
+            self._check_stages(name, option)
 
-    def _check_stages(self, lb: Lookback):
+    def _check_stages(self, name: str, lb: Lookback):
         periods = {p.name for p in self.params if p.period}
         for stage in lb.stages:
             if not stage or not set(stage) <= periods:
-                raise ValueError(f"block {self.id}: a lookback stage names period parameters, got {stage}")
+                raise ValueError(f"block {self.id}: a {name} stage names period parameters, got {stage}")
         if lb.candles < 0:
-            raise ValueError(f"block {self.id}: lookback.candles must not be negative")
+            raise ValueError(f"block {self.id}: {name}.candles must not be negative")
+        if lb.scales and (
+            len(lb.scales) != len(lb.stages)
+            or any(len(sc) != len(st) for sc, st in zip(lb.scales, lb.stages, strict=True))
+            or any(v < 1 for sc in lb.scales for v in sc)
+        ):
+            raise ValueError(f"block {self.id}: {name}.scales must match its stages, each at least 1")
+
+    def converged_need(self, params: dict) -> int:
+        """The candles after which the block's value no longer depends on
+        where its history starts: its convergence, never less than its
+        lookback."""
+        need = self.lookback.need(params) if self.lookback else 0
+        return max(need, self.convergence.need(params)) if self.convergence else need
+
+    def _with_role(self, o: Output) -> Output:
+        if o.role is not None:
+            return o
+        if self.kind != "indicator" and o.key == SIGNAL:
+            return replace(o, role="signal")
+        return replace(o, role="level" if self.kind == "market_event" else "line")
 
     def _check_kind(self):
         """Each kind's contract: what a condition may do with the block depends
@@ -212,11 +309,23 @@ class Entry:
         if len(set(self.directions)) != len(self.directions) or not set(self.directions) <= set(DIRECTIONS):
             raise ValueError(f"block {self.id}: directions must be distinct, from {DIRECTIONS}")
         keys = [o.key for o in self.outputs]
+        if len(set(keys)) != len(keys):
+            raise ValueError(f"block {self.id}: an output key is declared twice")
+        fields = [o.field for o in self.outputs]
+        if len(set(fields)) != len(fields):
+            raise ValueError(f"block {self.id}: two outputs share a field (the column a strategy writes)")
+        roles = [o.role for o in self.outputs]
+        if not set(roles) <= set(ROLES):
+            raise ValueError(f"block {self.id}: an output's role must be one of {ROLES}")
+        if self.kind == "indicator" and set(roles) - {"line"}:
+            raise ValueError(f"indicator {self.id}: every output is a line")
         if self.kind == "indicator":
             if self.directions:
                 raise ValueError(f"indicator {self.id} cannot have directions")
             if self.confirmation_delay is not None:
                 raise ValueError(f"indicator {self.id} cannot have a confirmation_delay")
+            if SIGNAL in keys and self.id not in SIGNAL_KEY_GRANDFATHERED:
+                raise ValueError(f"indicator {self.id}: the output key {SIGNAL} is reserved for detectable blocks")
             return
         if self.kind == "pattern":
             if keys != [SIGNAL]:
@@ -224,13 +333,28 @@ class Entry:
             if self.confirmation_delay is not None:
                 raise ValueError(f"pattern {self.id} cannot have a confirmation_delay")
         if self.kind == "market_event":
-            if self.confirmation_delay is None or self.confirmation_delay < 0:
-                raise ValueError(f"market event {self.id} must declare its confirmation_delay (>= 0)")
+            self._check_confirmation_delay()
             if SIGNAL not in keys:
                 raise ValueError(f"market event {self.id} must have a {SIGNAL} output")
+        # Schema 4 carries one signal per block, keyed signal, firing both ways:
+        # a later minor version may add a second, which readers that select by
+        # role already take.
+        if [o.key for o in self.outputs if o.role == "signal"] != [SIGNAL]:
+            raise ValueError(f"block {self.id}: one signal output, keyed {SIGNAL}, has the signal role")
         signal = next(o for o in self.outputs if o.key == SIGNAL)
         if signal.range != (-1, 1) or signal.levels or signal.field != "":
             raise ValueError(f"block {self.id}: {SIGNAL} must be the bare output with range (-1, 1) and no levels")
+
+    def _check_confirmation_delay(self):
+        d = self.confirmation_delay
+        if not isinstance(d, ConfirmationDelay) or d.candles < 0:
+            raise ValueError(f"market event {self.id} must declare its confirmation_delay (candles >= 0)")
+        if d.param is not None:
+            p = next((p for p in self.params if p.name == d.param), None)
+            if p is None or p.type != "int" or p.min is None or p.min < 0:
+                raise ValueError(
+                    f"market event {self.id}: confirmation_delay.param must name a non-negative int parameter"
+                )
 
     def levels(self) -> tuple[Output, ...]:
         """A Market event's referenceable levels: the outputs other than its
@@ -238,7 +362,7 @@ class Entry:
         kinds."""
         if self.kind != "market_event":
             return ()
-        return tuple(o for o in self.outputs if o.key != SIGNAL)
+        return tuple(o for o in self.outputs if o.role == "level")
 
     def i18n(self) -> dict:
         base = f"buildingBlocks.{self.id}"

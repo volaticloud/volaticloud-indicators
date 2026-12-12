@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.11.0
+## 0.12.0
 
 Wave 1d: every TA-Lib candle pattern (VolatiCloud #5114).
 
@@ -15,6 +15,10 @@ Wave 1d: every TA-Lib candle pattern (VolatiCloud #5114).
   that confirms it; both read as its direction.
 - Dragonfly, Gravestone and Long-Legged Doji and Rickshaw Man report only
   "detected" (+1), as Doji does.
+- Spinning Top, Marubozu, Closing Marubozu, Long Line, Short Line and High
+  Wave report only "detected" (+1), as Doji does: TA-Lib's sign for each is
+  the colour of the candle, not a direction (measured: it equals the
+  candle's colour on every firing), so they declare no `directions`.
 - A new admission candle set, `patterns` (tools/make_pattern_candles.py), on
   which every Pattern fires in every direction it declares: on the ordinary
   sets 29 of the 55 never fired, so their look-ahead check and golden values
@@ -22,6 +26,62 @@ Wave 1d: every TA-Lib candle pattern (VolatiCloud #5114).
   published changed.
 - All run on every supported engine. Golden values on both engines, captured
   on x86_64. No existing block computes anything differently.
+
+## 0.11.0
+
+The Market event contract (#9) and warm-up that means converged (#11), for
+VolatiCloud #5081. catalog.json's `schema_version` is now 4, which breaks a
+schema-3 reader: `confirmation_delay` was a number and is an object.
+
+- `confirmation_delay` is `{candles, param}`: a fixed number of candles plus,
+  where a parameter sets it, that parameter's value (a swing confirmed
+  `right` candles later).
+- Every output has a `role`: `signal`, `level` or `line`. A reader selects
+  outputs by role, never by key, so a zone, an event-anchored line or a
+  signal per direction can come in a minor version. Schema 4 carries one
+  signal per block, keyed `signal`.
+- A Market event's signal is stamped on the candle that confirms it, reads 0
+  (never NaN) and only in its declared directions; a candle that confirms
+  both directions reads 0. Its levels are held from the event that sets
+  them, NaN before the first, never cleared, and move only where the signal
+  fires. `events.find_event_violations` checks all of it, and every Market
+  event is held to it at its parameters' corners on every candle set. A
+  held level depends on where history starts: live and backtest may read a
+  different level until the next event both see.
+- An output key is declared once, a field written once, and `signal` is
+  reserved for detectable blocks (MACD's and PPO's published `signal` lines
+  keep the key, as lines).
+- Pattern goldens gain a `forms` candle set on which every Pattern fires in
+  each direction it declares; the earlier cases are byte-identical.
+- `convergence`: for a recursive block, the candles after which its value no
+  longer depends on where the loaded history starts, within 1e-6 of the
+  output's size and exactly for a direction. Same shape as `lookback`, whose
+  stages gain `scales` (an EMA of n settles after up to 11n). MA declares one
+  per type. `cumulative` marks OBV and A/D: their level never converges.
+- `warmup.measure_convergence` measures it, with a noise floor per output
+  (1e-9 of the price scale on the price pane, of the output's own size on
+  its own), and compares a level from the first event after the rest has
+  converged. The tests hold every declaration at every numeric parameter's
+  minimum, default and maximum jointly, on ten frames (BTC/USDT 1h and random
+  walks calm to wild, flat and trending), and at 30 random mid-grid settings
+  per block on twenty more walks: never short, and at most twice the need
+  plus 100. KAMA, whose settling is concave in its period, declares the safe
+  line, 16n + 120.
+- Measured declarations, each about 20% over the worst measured across the
+  tests and a 60-walk stress: EMA 11n, DEMA 12n, TEMA 14n, T3 15n; RSI 17n;
+  ATR 17n, NATR 18n; ADX 21n + 200; STOCH_RSI 22 RSI periods; MACD and PPO
+  13 x the slower average + 10 x the signal, PPO's signal 8 (a slow signal
+  settles on its own); TRIX 15n; KC 10 x its period and 16 x its ATR
+  period; the Supertrend bands 18n; ADOSC 11 x the slower average.
+- No formula bounds SAR (it settles at a reversal) or the trailing
+  Supertrend (its line holds until it flips, rarely at a wide multiplier):
+  each settle time is a heavy-tailed first-passage time, so each declares a
+  **percentile, not a bound**, twice the worst seen over 200 seeds with dense
+  starts: SAR 3400 candles (1696 worst) and Supertrend 16n + 2400 (1276 worst
+  at period 10, 1907 at period 100). A rarer history can settle later.
+- `lookback` keeps meaning the first value: a host must load it, and loads the
+  convergence where the exchange has that much history.
+- No block computes anything differently.
 
 ## 0.10.0
 

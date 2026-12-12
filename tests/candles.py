@@ -23,6 +23,17 @@ CANDLE_SETS = ("btc_usdt_1h", "edge", "zero_volume")
 # CANDLE_SETS only, and stay as published.
 ADMISSION_CANDLE_SETS = CANDLE_SETS + ("month_cross", "patterns")
 
+# A Pattern or Market event is also captured on forms, where every candle
+# Pattern completes (tools/make_forms_candles.py): on the sets above some never
+# fire, and a golden of zeros pins nothing (#9).
+DETECTION_CANDLE_SETS = ADMISSION_CANDLE_SETS + ("forms",)
+
+
+def admission_candle_sets(kind: str) -> tuple[str, ...]:
+    """The candle sets a block of kind admitted after the package began is
+    captured on."""
+    return ADMISSION_CANDLE_SETS if kind == "indicator" else DETECTION_CANDLE_SETS
+
 
 def load_candles(name: str) -> pd.DataFrame:
     """Load a fixed candle set as Freqtrade hands it to a strategy."""
