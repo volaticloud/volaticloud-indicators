@@ -6,8 +6,9 @@ Additive: `schema_version` stays 4, no frozen field changes, and no golden
 value moves.
 
 - `categories` in catalog.json (VolatiCloud #5187): the picker's sections in
-  palette order, each with its `order`, `icon` key and English `label` and
-  `description`. A host lists them from the catalog, so a new category needs
+  palette order, each with its `order`, `icon` key, English `label` and
+  `description`, and `i18n`, the keys the console's locales hold their texts
+  at. A host lists them from the catalog, so a new category needs
   no change to its code.
 - `ordered` on every block (VolatiCloud #5204): the windows whose meaning
   depends on their order. MACD, PPO and ADOSC declare `[["fast", "slow"]]`,

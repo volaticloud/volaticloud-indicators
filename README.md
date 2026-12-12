@@ -149,7 +149,8 @@ regeneration.
 (1.1) are the sections a picker lists blocks under, in palette order: each a
 `key` (what a block's `category` names), `order`, an `icon` key (a host draws
 its generic glyph for one it does not know), and the English `label` and
-`description` (a host translates them by key). A minor version may add a
+`description`, and `i18n`, the keys a host's locales hold their texts at.
+A minor version may add a
 category, so a host lists the ones the catalog publishes, never its own.
 
 It describes every block:
@@ -176,7 +177,9 @@ It describes every block:
   maximum is not below the next window's minimum, when a strategy is saved:
   each such epoch duplicates an ordered one or computes a flat line.
   `compute()` never refuses: a strategy stored with `fast >= slow` keeps
-  computing what it did. The hyperopt default ranges are frozen and overlap,
+  computing what it did, and a host refuses it only when that block is next
+  edited. `ordered` narrows what a host lets a user save, never a value the
+  package computes, so it is not a narrowing of bounds. The hyperopt default ranges are frozen and overlap,
   so a host narrows them before it offers them;
 - for session-anchored blocks, their `warmup`: how many whole sessions of the
   length their anchor parameter chooses (a UTC day, a week from Monday, or a

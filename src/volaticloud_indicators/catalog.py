@@ -114,7 +114,14 @@ def catalog() -> dict:
         "package_version": __version__,
         "counts": counts(),
         "categories": [
-            {"key": c.key, "order": c.order, "icon": c.icon, "label": c.label, "description": c.description}
+            {
+                "key": c.key,
+                "order": c.order,
+                "icon": c.icon,
+                "label": c.label,
+                "description": c.description,
+                "i18n": c.i18n(),
+            }
             for c in sorted(registry.CATEGORY_SPECS, key=lambda c: c.order)
         ],
         "blocks": [_entry(b.entry) for b in registry.all_blocks()],

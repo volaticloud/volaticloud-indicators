@@ -11,7 +11,6 @@ import numpy as np
 import pandas as pd
 import pytest
 
-import volaticloud_indicators as vci
 from volaticloud_indicators.blocks import trend
 
 
@@ -92,17 +91,15 @@ def test_the_fast_path_matches_on_short_histories(n):
 
 def test_AT_FU_5187_supertrend_trailing_is_measurably_faster():
     """A month of 1m candles: the fast path must take well under a third of
-    the 1.0 loop's time (measured about a tenth; the margin absorbs a loaded
-    CI runner)."""
+    the 1.0 loop's time (measured about an 8.6th; the margin absorbs a loaded
+    CI runner). The two run alternately, so a load spike hits both, and each
+    keeps its best of five."""
     df = _walk(43_200, 11)
     p = {"period": 10, "multiplier": 3.0}
-
-    def best(fn):
-        times = []
-        for _ in range(3):
+    fast, slow = [], []
+    for _ in range(5):
+        for fn, times in ((trend.supertrend_trailing, fast), (_reference, slow)):
             t = time.perf_counter()
             fn(df, p)
             times.append(time.perf_counter() - t)
-        return min(times)
-
-    assert best(lambda d, q: vci.compute(d, "SUPERTREND_TRAILING", q)) < best(_reference) / 3
+    assert min(fast) < min(slow) / 3

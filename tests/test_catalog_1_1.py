@@ -32,7 +32,11 @@ def test_AT_FU_5187_the_catalog_publishes_its_categories_in_palette_order():
 
 def test_every_category_carries_its_icon_key_and_texts():
     for c in _doc()["categories"]:
-        assert set(c) == {"key", "order", "icon", "label", "description"}, c
+        assert set(c) == {"key", "order", "icon", "label", "description", "i18n"}, c
+        assert c["i18n"] == {
+            "label": f"indicators.categories.{c['key']}.label",
+            "description": f"indicators.categories.{c['key']}.description",
+        }
         for k in ("key", "icon", "label", "description"):
             assert isinstance(c[k], str) and c[k], (c["key"], k)
         assert isinstance(c["order"], int)

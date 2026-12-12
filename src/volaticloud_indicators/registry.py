@@ -11,6 +11,7 @@ from __future__ import annotations
 import math
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
+from itertools import pairwise
 from typing import Literal
 
 import pandas as pd
@@ -37,8 +38,8 @@ class Category:
 
     order is its place in the palette, lowest first. icon names a glyph the
     host draws; a host draws its generic one for a key it does not know.
-    label and description are the English texts; a host translates them by
-    key.
+    label and description are the English texts, which a host shows where its
+    locale has no text at the i18n keys.
     """
 
     key: str
@@ -46,6 +47,11 @@ class Category:
     icon: str
     label: str
     description: str
+
+    def i18n(self) -> dict:
+        # The keys VolatiCloud's console already holds the 12 locales' texts at.
+        base = f"indicators.categories.{self.key}"
+        return {"label": f"{base}.label", "description": f"{base}.description"}
 
 
 # The sections, in palette order. A Pattern is in patterns and a Market event
@@ -322,7 +328,7 @@ class Entry:
                 if params[name].type != "int":
                     raise ValueError(f"block {self.id}: ordered parameter {name} must be an int")
             defaults = [params[name].default for name in chain]
-            if any(a >= b for a, b in zip(defaults, defaults[1:], strict=False)):
+            if any(a >= b for a, b in pairwise(defaults)):
                 raise ValueError(f"block {self.id}: the defaults of {list(chain)} must strictly increase")
 
     def _check_lookback(self):

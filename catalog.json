@@ -12,42 +12,66 @@
       "order": 10,
       "icon": "trend",
       "label": "Trend",
-      "description": "Identify market direction"
+      "description": "Identify market direction",
+      "i18n": {
+        "label": "indicators.categories.trend.label",
+        "description": "indicators.categories.trend.description"
+      }
     },
     {
       "key": "momentum",
       "order": 20,
       "icon": "momentum",
       "label": "Momentum",
-      "description": "Measure speed of price changes"
+      "description": "Measure speed of price changes",
+      "i18n": {
+        "label": "indicators.categories.momentum.label",
+        "description": "indicators.categories.momentum.description"
+      }
     },
     {
       "key": "volatility",
       "order": 30,
       "icon": "volatility",
       "label": "Volatility",
-      "description": "Measure price variability"
+      "description": "Measure price variability",
+      "i18n": {
+        "label": "indicators.categories.volatility.label",
+        "description": "indicators.categories.volatility.description"
+      }
     },
     {
       "key": "volume",
       "order": 40,
       "icon": "volume",
       "label": "Volume",
-      "description": "Analyze trading volume"
+      "description": "Analyze trading volume",
+      "i18n": {
+        "label": "indicators.categories.volume.label",
+        "description": "indicators.categories.volume.description"
+      }
     },
     {
       "key": "patterns",
       "order": 50,
       "icon": "patterns",
       "label": "Patterns",
-      "description": "Candle patterns, detected on a candle or within the last few"
+      "description": "Candle patterns, detected on a candle or within the last few",
+      "i18n": {
+        "label": "indicators.categories.patterns.label",
+        "description": "indicators.categories.patterns.description"
+      }
     },
     {
       "key": "market_events",
       "order": 60,
       "icon": "market_events",
       "label": "Market events",
-      "description": "Structure in price, confirmed once its candles have closed: swings, breaks, gaps and divergences"
+      "description": "Structure in price, confirmed once its candles have closed: swings, breaks, gaps and divergences",
+      "i18n": {
+        "label": "indicators.categories.market_events.label",
+        "description": "indicators.categories.market_events.description"
+      }
     }
   ],
   "blocks": [

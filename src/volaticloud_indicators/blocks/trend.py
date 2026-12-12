@@ -85,7 +85,6 @@ kama = _moving_average("KAMA", ta.KAMA, 10, "Kaufman adaptive moving average", c
             Output("signal", "signal"),
             Output("histogram", "histogram", levels=(0,)),
         ),
-        # The windows mean their order (#5204): the host refuses a value out of it.
         ordered=(("fast", "slow"),),
         lookback=Lookback(stages=(("fast", "slow"), ("signal",))),
         # Measured at joint corners: a slow signal over fast averages settles
@@ -253,7 +252,7 @@ def supertrend_trailing(df: pd.DataFrame, p: dict) -> pd.DataFrame:
     high, low, close = (df[c].to_numpy(dtype=float) for c in ("high", "low", "close"))
     n = len(df)
     # The recursion is sequential, so it runs over Python floats: indexing a
-    # numpy array one element at a time costs about ten times as much, and
+    # numpy array one element at a time took about 8.6 times as long, and
     # hyperopt computes this block once per candidate (#5187). The arithmetic
     # is the same IEEE double arithmetic, so the values are bit-identical to
     # 1.0's (tests/test_supertrend_fast_path.py). x != x is a NaN test.
