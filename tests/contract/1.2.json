@@ -1,0 +1,10 @@
+{
+  "palette": {
+    "trend": "categorical-1",
+    "momentum": "categorical-2",
+    "volatility": "categorical-3",
+    "volume": "categorical-4",
+    "patterns": "categorical-5",
+    "market_events": "categorical-6"
+  }
+}

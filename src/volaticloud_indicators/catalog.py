@@ -121,6 +121,7 @@ def catalog() -> dict:
                 "label": c.label,
                 "description": c.description,
                 "i18n": c.i18n(),
+                "palette": c.palette,
             }
             for c in sorted(registry.CATEGORY_SPECS, key=lambda c: c.order)
         ],
