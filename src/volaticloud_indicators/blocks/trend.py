@@ -178,6 +178,7 @@ def ichimoku(df: pd.DataFrame, p: dict) -> pd.DataFrame:
         # percentile about 1100); it declares twice the worst seen, 3400, for
         # every setting. A rarer history can settle later.
         convergence=Lookback(candles=3400),
+        convergence_kind="percentile",
         source="TA-Lib SAR (Wilder's parabolic stop and reverse)",
     )
 )
@@ -232,6 +233,7 @@ def supertrend(df: pd.DataFrame, p: dict) -> pd.DataFrame:
         # multiplier 10, 1907 at period 100; it declares twice the worst seen
         # at each, 16 x period + 2400. A rarer history can settle later.
         convergence=Lookback(stages=(("period",),), scales=((16,),), candles=2400),
+        convergence_kind="percentile",
         source=(
             "Supertrend (Olivier Seban), computed as TradingView's ta.supertrend computes it, warm-up "
             "included: true range and Wilder's RMA seeded as Pine seeds them, bands around (high + low) / 2 "

@@ -1,6 +1,11 @@
 {
   "schema_version": 4,
-  "package_version": "0.13.0",
+  "package_version": "1.0.0",
+  "counts": {
+    "indicators": 46,
+    "patterns": 61,
+    "market_events": 5
+  },
   "blocks": [
     {
       "id": "SMA",
@@ -180,7 +185,8 @@
             11
           ]
         ],
-        "candles": 0
+        "candles": 0,
+        "kind": "bound"
       },
       "cumulative": false,
       "i18n": {
@@ -386,7 +392,8 @@
             6
           ]
         ],
-        "candles": 0
+        "candles": 0,
+        "kind": "bound"
       },
       "cumulative": false,
       "i18n": {
@@ -513,7 +520,8 @@
             4
           ]
         ],
-        "candles": 0
+        "candles": 0,
+        "kind": "bound"
       },
       "cumulative": false,
       "i18n": {
@@ -616,7 +624,8 @@
             16
           ]
         ],
-        "candles": 120
+        "candles": 120,
+        "kind": "bound"
       },
       "cumulative": false,
       "i18n": {
@@ -1041,7 +1050,8 @@
             ],
             "candles": 0
           }
-        }
+        },
+        "kind": "bound"
       },
       "cumulative": false,
       "i18n": {
@@ -1309,7 +1319,8 @@
             10
           ]
         ],
-        "candles": 0
+        "candles": 0,
+        "kind": "bound"
       },
       "cumulative": false,
       "i18n": {
@@ -1433,7 +1444,8 @@
             10
           ]
         ],
-        "candles": 200
+        "candles": 200,
+        "kind": "bound"
       },
       "cumulative": false,
       "i18n": {
@@ -1771,7 +1783,8 @@
       "convergence": {
         "stages": [],
         "scales": [],
-        "candles": 3400
+        "candles": 3400,
+        "kind": "percentile"
       },
       "cumulative": false,
       "i18n": {
@@ -1881,7 +1894,8 @@
             18
           ]
         ],
-        "candles": 0
+        "candles": 0,
+        "kind": "bound"
       },
       "cumulative": false,
       "i18n": {
@@ -1997,7 +2011,8 @@
             16
           ]
         ],
-        "candles": 2400
+        "candles": 2400,
+        "kind": "percentile"
       },
       "cumulative": false,
       "i18n": {
@@ -2346,7 +2361,8 @@
             17
           ]
         ],
-        "candles": 0
+        "candles": 0,
+        "kind": "bound"
       },
       "cumulative": false,
       "i18n": {
@@ -2651,7 +2667,8 @@
             1
           ]
         ],
-        "candles": 0
+        "candles": 0,
+        "kind": "bound"
       },
       "cumulative": false,
       "i18n": {
@@ -3217,7 +3234,8 @@
             8
           ]
         ],
-        "candles": 0
+        "candles": 0,
+        "kind": "bound"
       },
       "cumulative": false,
       "i18n": {
@@ -3403,7 +3421,8 @@
             5
           ]
         ],
-        "candles": 1
+        "candles": 1,
+        "kind": "bound"
       },
       "cumulative": false,
       "i18n": {
@@ -3484,7 +3503,8 @@
             17
           ]
         ],
-        "candles": 0
+        "candles": 0,
+        "kind": "bound"
       },
       "cumulative": false,
       "i18n": {
@@ -3565,7 +3585,8 @@
             18
           ]
         ],
-        "candles": 0
+        "candles": 0,
+        "kind": "bound"
       },
       "cumulative": false,
       "i18n": {
@@ -4100,7 +4121,8 @@
             16
           ]
         ],
-        "candles": 0
+        "candles": 0,
+        "kind": "bound"
       },
       "cumulative": false,
       "i18n": {
@@ -4620,7 +4642,8 @@
             11
           ]
         ],
-        "candles": 0
+        "candles": 0,
+        "kind": "bound"
       },
       "cumulative": false,
       "i18n": {
@@ -7539,7 +7562,8 @@
             1
           ]
         ],
-        "candles": 0
+        "candles": 0,
+        "kind": "bound"
       },
       "cumulative": false,
       "i18n": {
@@ -7823,7 +7847,8 @@
             6
           ]
         ],
-        "candles": 20
+        "candles": 20,
+        "kind": "bound"
       },
       "cumulative": false,
       "i18n": {
@@ -8092,7 +8117,8 @@
             1
           ]
         ],
-        "candles": 900
+        "candles": 900,
+        "kind": "percentile"
       },
       "cumulative": false,
       "i18n": {
@@ -8189,7 +8215,8 @@
       "convergence": {
         "stages": [],
         "scales": [],
-        "candles": 300
+        "candles": 300,
+        "kind": "bound"
       },
       "cumulative": false,
       "i18n": {
@@ -8292,7 +8319,8 @@
             2
           ]
         ],
-        "candles": 1000
+        "candles": 1000,
+        "kind": "percentile"
       },
       "cumulative": false,
       "i18n": {
@@ -8470,7 +8498,8 @@
             8
           ]
         ],
-        "candles": 30
+        "candles": 30,
+        "kind": "bound"
       },
       "cumulative": false,
       "i18n": {
@@ -8627,7 +8656,8 @@
       "convergence": {
         "stages": [],
         "scales": [],
-        "candles": 5000
+        "candles": 5000,
+        "kind": "percentile"
       },
       "cumulative": false,
       "i18n": {

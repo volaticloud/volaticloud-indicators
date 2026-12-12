@@ -16,6 +16,7 @@ from typing import Literal
 import pandas as pd
 
 Kind = Literal["indicator", "pattern", "market_event"]
+ConvergenceKind = Literal["bound", "percentile"]
 ParamType = Literal["int", "float", "select"]
 Pane = Literal["price", "own"]
 # What a reader does with an output (catalog schema 4). A signal is detected
@@ -240,6 +241,11 @@ class Entry:
     # A running total from the first candle loaded (OBV, A/D): its level never
     # converges, whatever the history; only its changes do, at its lookback.
     cumulative: bool = False
+    # What the convergence is: "bound", a formula in the periods over the
+    # worst measured, or "percentile", a heavy-tailed first-passage time (a
+    # reversal, a flip, a base cracking) no formula bounds, declared as a
+    # percentile capped at PERCENTILE_MAX_CANDLES: a history can settle later.
+    convergence_kind: ConvergenceKind = "bound"
     source: str = ""
 
     def __post_init__(self):
@@ -256,6 +262,10 @@ class Entry:
             if self.warmup.sessions < 1:
                 raise ValueError(f"block {self.id}: warmup.sessions must be at least 1")
         self._check_lookback()
+        if self.convergence_kind not in ("bound", "percentile"):
+            raise ValueError(f"block {self.id}: convergence_kind is bound or percentile")
+        if self.convergence_kind == "percentile" and self.convergence is None:
+            raise ValueError(f"block {self.id}: a percentile convergence_kind needs a convergence")
 
     def _check_lookback(self):
         """A block says how much history it needs, one way: in sessions
@@ -388,6 +398,16 @@ class Entry:
         if self.kind != "market_event":
             return ()
         return tuple(o for o in self.outputs if o.role == "level")
+
+    def calculations(self) -> int:
+        """The distinct calculations this block offers: one per option of the
+        select parameter that chooses its calculation (the Moving Average's
+        type, which declares a lookback per option), otherwise one. What a
+        public count of the block's kind counts (VolatiCloud #5081, decision
+        35)."""
+        if self.lookback is not None and self.lookback.param is not None:
+            return len(self.lookback.options)
+        return 1
 
     def i18n(self) -> dict:
         base = f"buildingBlocks.{self.id}"

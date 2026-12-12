@@ -1,0 +1,86 @@
+name: Release
+
+# Pushing a tag vX.Y.Z publishes that commit to PyPI. The tag must name the
+# version in src/volaticloud_indicators/_version.py, and CHANGELOG.md must open
+# with that version, or nothing is published.
+#
+# Publishing uses PyPI trusted publishing (OIDC): no token is stored. PyPI's
+# project settings name this repository, this workflow file and the `pypi`
+# environment as the trusted publisher.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+env:
+  BUILD_VERSION: "1.3.0"
+
+jobs:
+  build:
+    name: Build and check the distribution
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.12"
+      # Only a commit main holds, and only once CI's run on that very commit
+      # (its push to main) passed every job: the tests are not run again here,
+      # so their result on this SHA is the gate. A job still running, failed,
+      # cancelled or skipped refuses the release; re-push the tag after it is
+      # green.
+      - name: The tagged commit is on main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "${GITHUB_REF_NAME} is not on main"; exit 1; }
+      - name: CI passed on the tagged commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          runs=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/check-runs?per_page=100" \
+            --jq '.check_runs[] | [.name, .status, (.conclusion // "none")] | @tsv')
+          fail=0
+          for job in "Tests (Python 3.11)" "Tests (Python 3.12)" "Tests (Python 3.13)" \
+                     "Tests in freqtrade 2025.10" "Tests in freqtrade 2026.11" "Build the distribution"; do
+            if printf '%s\n' "$runs" | grep -qxF "${job}	completed	success"; then
+              echo "ok   ${job}"
+            else
+              echo "FAIL ${job}: $(printf '%s\n' "$runs" | grep -F "${job}	" | tr '\t' ' ' | paste -sd ';' - || true)"
+              fail=1
+            fi
+          done
+          exit "$fail"
+      - name: The tag names the package version and the changelog's first entry
+        run: |
+          version=$(python -c 'import re; print(re.search(r"\"(.+)\"", open("src/volaticloud_indicators/_version.py").read()).group(1))')
+          test "${GITHUB_REF_NAME}" = "v${version}" || { echo "tag ${GITHUB_REF_NAME} is not v${version}"; exit 1; }
+          test "$(grep -m1 '^## ' CHANGELOG.md)" = "## ${version}" || { echo "CHANGELOG.md does not open with ${version}"; exit 1; }
+      - run: pip install "build==${BUILD_VERSION}"
+      - run: python -m build
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    name: Publish to PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/volaticloud-indicators/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

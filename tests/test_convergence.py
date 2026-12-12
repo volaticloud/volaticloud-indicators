@@ -11,6 +11,7 @@ against what the block computes, never trusted.
 
 import functools
 import itertools
+import json
 
 import numpy as np
 import pandas as pd
@@ -290,3 +291,48 @@ def test_the_default_sample_of_every_block_computes():
     df = load_candles("btc_usdt_1h")
     for block_id in vci.block_ids():
         vci.compute(df, block_id, {})
+
+
+# --- the kind of a convergence declaration (VolatiCloud #5120) ---------------------
+
+# The declarations that are a percentile, not a bound: a heavy-tailed
+# first-passage time (a reversal, a flip, a base cracking) no formula bounds,
+# so a history can settle later than they say. The rest of FIXED_WORST_CASE
+# (DIVERGENCE, STRUCTURE, LAGUERRE_RSI) declare a measured worst case with a
+# margin: a bound, held to "never short" but not to tightness.
+PERCENTILE = {"SAR", "SUPERTREND_TRAILING", "SSL", "QFL", "PMAX"}
+
+
+def test_every_convergence_declares_its_kind():
+    doc = json.loads(vci.export_catalog())
+    for entry in doc["blocks"]:
+        if entry["convergence"] is None:
+            continue
+        assert entry["convergence"]["kind"] in ("bound", "percentile"), entry["id"]
+
+
+def test_the_percentile_declarations_are_the_ones_no_formula_bounds():
+    doc = json.loads(vci.export_catalog())
+    percentile = {b["id"] for b in doc["blocks"] if (b["convergence"] or {}).get("kind") == "percentile"}
+    assert percentile == PERCENTILE
+    assert percentile <= FIXED_WORST_CASE, "a percentile is never held to tightness"
+
+
+def test_a_block_held_to_tightness_declares_a_bound():
+    doc = json.loads(vci.export_catalog())
+    for b in doc["blocks"]:
+        if b["convergence"] is not None and b["id"] not in FIXED_WORST_CASE:
+            assert b["convergence"]["kind"] == "bound", b["id"]
+
+
+def test_a_percentile_needs_a_convergence():
+    with pytest.raises(ValueError, match="percentile"):
+        Entry(
+            id="X",
+            kind="indicator",
+            category="trend",
+            params=(),
+            outputs=(Output("x", ""),),
+            lookback=Lookback(candles=1),
+            convergence_kind="percentile",
+        )
