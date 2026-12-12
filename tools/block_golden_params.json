@@ -74,7 +74,7 @@
   "CDL_UNIQUE_THREE_RIVER": [{}],
   "CDL_UPSIDE_GAP_TWO_CROWS": [{}],
   "CDL_GAP_THREE_METHODS": [{}],
-  "DIVERGENCE": [{}, {"oscillator": "MFI", "form": "hidden", "left": 3, "right": 3}, {"oscillator": "CCI", "osc_period": 20, "left": 2, "right": 4, "max_gap": 30}],
+  "DIVERGENCE": [{}, {"oscillator": "MFI", "form": "hidden", "left": 3, "right": 3}, {"oscillator": "CCI", "osc_period": 20, "left": 2, "right": 4, "max_gap": 30}, {"oscillator": "CMO_CHANDE"}, {"oscillator": "CMO_CHANDE", "osc_period": 9, "form": "hidden", "left": 3, "right": 3}, {"oscillator": "CMO"}],
   "SWING": [{}, {"left": 2, "right": 3}],
   "STRUCTURE": [{}, {"left": 3, "right": 2, "break_type": "bos"}, {"left": 3, "right": 2, "break_type": "choch"}],
   "FVG": [{}, {"min_size": 0.25}],

@@ -1,0 +1,16 @@
+{
+  "_comment": "Written once from the 1.4.0 catalog export and never regenerated. tests/test_release_1_4.py holds every later 1.x to it and pins this file's sha256. It records only what 1.4 added, beside 1.0's freeze, by the same rules: before 2.0 no select option, hyperopt choice or output listed here may go, and no output's role may change.",
+  "version": "1.4.0",
+  "options": {
+    "DIVERGENCE.oscillator": ["CMO_CHANDE"]
+  },
+  "hyperopt_choices": {
+    "DIVERGENCE.oscillator": ["CMO_CHANDE"]
+  },
+  "outputs": {
+    "VWAP_SESSION": {"session_gap_free": "line"},
+    "VWAP_BANDS": {"session_gap_free": "line"},
+    "PIVOT_SESSION": {"prev_session_complete": "line"},
+    "SESSION_LEVELS": {"session_gap_free": "line", "prev_session_complete": "line"}
+  }
+}

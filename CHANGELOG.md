@@ -1,5 +1,42 @@
 # Changelog
 
+## 1.4.0
+
+Additive: `schema_version` stays 4, no frozen field changes, and no published
+golden value moves. `tests/contract/1.4.json` freezes the additions.
+
+- DIVERGENCE's `CMO` oscillator is TA-Lib's CMO (#29), which smooths as RSI
+  does (2 * RSI - 100), not the `CMO` block, Chande's original. Its values
+  are published, so it stays, and its `source` now says so. A new select
+  option and hyperopt choice, `CMO_CHANDE`, reads the `CMO` block. A strategy
+  that hyperopts `oscillator` sees one more choice. Three parameter sets, two
+  on `CMO_CHANDE` and one on `CMO` (which no golden case read before), 18
+  cases over the six admission candle sets, are appended to each engine's
+  `tests/golden/<engine>/DIVERGENCE.json`, captured on x86_64 by the
+  capture-goldens job; the cases already there are byte-identical.
+- Session completeness (#26). `VWAP_SESSION`, `VWAP_BANDS` and
+  `SESSION_LEVELS` gain `session_gap_free`, 1 where the current session is
+  gap-free so far (through this candle), else 0. `PIVOT_SESSION` and
+  `SESSION_LEVELS` gain `prev_session_complete`, 1 where the
+  calendar-previous session was gap-free to its end, else 0. Both read one
+  rule: a session is gap-free when its candles (high, low and close present)
+  are exactly the candle grid from the first grid point at or after the
+  session start, stepping by the timeframe. An offset grid (hourly candles at
+  xx:13:20) or a timeframe that does not tile the session (1w on a month, 3d
+  on a week) is gap-free. The timeframe is the smallest positive spacing of
+  the candle dates so far, so the data's first candle reads 0 and no value
+  reads a later candle. They are `line` outputs with range (0, 1): an
+  indicator's outputs are all lines. The frozen outputs do not move, and a
+  session with candles missing inside it is still computed over the candles
+  that are there (#6). On month_cross the gapped week and February read 0
+  from the missing Monday on, and the sessions after them read
+  `prev_session_complete` 0. Inside Freqtrade these outputs do not see an
+  exchange outage: Freqtrade fills a missing candle with one at the previous
+  close and volume 0, which counts as present. The capture-goldens job added
+  the new keys to the existing cases with `--recapture`, which now adds an
+  output a case lacks, holds the keys it has to machine noise and refuses one
+  the block no longer returns. The keys already there are byte-identical.
+
 ## 1.3.0
 
 A value fix confined to candles no golden held, plus tests and texts:

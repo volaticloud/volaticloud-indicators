@@ -28,14 +28,20 @@ from ..registry import SIGNAL, ConfirmationDelay, Entry, Lookback, Output, Param
 from ._order import ORDER
 from ._params import period
 from ._structure import confirmed_swings
+from .momentum import chande_momentum
 
-OSCILLATORS = ("RSI", "MFI", "CCI", "MOM", "ROC", "WILLR", "CMO")
+# CMO is TA-Lib's CMO, which smooths as RSI does (2 * RSI - 100), not the CMO
+# block; its values are published, so it stays (#29). CMO_CHANDE (1.4.0) is
+# the CMO block, Chande's original unsmoothed oscillator.
+OSCILLATORS = ("RSI", "MFI", "CCI", "MOM", "ROC", "WILLR", "CMO", "CMO_CHANDE")
 
 
 def oscillator(df: pd.DataFrame, name: str, n: int) -> np.ndarray:
     h, low, c, v = (df[k].to_numpy(dtype=float) for k in ("high", "low", "close", "volume"))
     if name == "MFI":
         return talib.MFI(h, low, c, v, timeperiod=n)
+    if name == "CMO_CHANDE":
+        return chande_momentum(df, {"period": n})["cmo"].to_numpy(dtype=float)
     if name in ("CCI", "WILLR"):
         return getattr(talib, name)(h, low, c, timeperiod=n)
     return getattr(talib, name)(c, timeperiod=n)
@@ -88,8 +94,9 @@ def _compare_with_tie(a: float, b: float) -> tuple[bool, bool]:
         ),
         source=(
             "Regular and hidden divergence (Murphy 1999, ch. 10; Brown 1999) between consecutive confirmed "
-            "swing lows or highs (Williams fractals of left and right candles) and TA-Lib's RSI, MFI, CCI, MOM, "
-            "ROC, WILLR or CMO"
+            "swing lows or highs (Williams fractals of left and right candles) and an oscillator: TA-Lib's RSI, "
+            "MFI, CCI, MOM, ROC or WILLR; CMO, which is TA-Lib's CMO, smoothed as RSI is (2 * RSI - 100), not the "
+            "CMO block; or CMO_CHANDE (1.4.0), the CMO block, Chande and Kroll's unsmoothed original"
         ),
     )
 )
