@@ -33,6 +33,12 @@ value moves.
   (#18). It never fired on the pattern candles, so the test adds one
   confirming candle after each formation and checks that both directions read
   as their sign.
+- `CMO` is held to TA-Lib's `CMOU` (#28), Chande's unsmoothed original, which
+  TA-Lib added in 0.8.1 (its `CMO` smooths as RSI does). The two agree to
+  1e-9, NaN for NaN, on every candle set CMO's goldens hold, at periods 2, 9,
+  14 and 100. The test runs where TA-Lib has `CMOU` and must run in the
+  2026.11 engine image. Delegating to `CMOU` waits for the engine floor to
+  pass 2025.10, whose TA-Lib 0.6.8 lacks it.
 
 ## 1.2.0
 
