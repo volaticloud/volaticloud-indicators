@@ -389,6 +389,16 @@ class Entry:
             return ()
         return tuple(o for o in self.outputs if o.role == "level")
 
+    def calculations(self) -> int:
+        """The distinct calculations this block offers: one per option of the
+        select parameter that chooses its calculation (the Moving Average's
+        type, which declares a lookback per option), otherwise one. What a
+        public count of the block's kind counts (VolatiCloud #5081, decision
+        35)."""
+        if self.lookback is not None and self.lookback.param is not None:
+            return len(self.lookback.options)
+        return 1
+
     def i18n(self) -> dict:
         base = f"buildingBlocks.{self.id}"
         return {

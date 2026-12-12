@@ -90,12 +90,6 @@ def _entry(e: registry.Entry) -> dict:
 _COUNTED_AS = {"indicator": "indicators", "pattern": "patterns", "market_event": "market_events"}
 
 
-def _calculations(e: registry.Entry) -> int:
-    # A block whose calculation a select parameter chooses (the Moving
-    # Average's type) declares a lookback per option: each is a calculation.
-    return len(e.lookback.options) if e.lookback and e.lookback.param is not None else 1
-
-
 def counts() -> dict[str, int]:
     """Distinct calculations per kind, legacy blocks left out.
 
@@ -106,7 +100,7 @@ def counts() -> dict[str, int]:
     totals = dict.fromkeys(_COUNTED_AS.values(), 0)
     for b in registry.all_blocks():
         if not b.entry.legacy:
-            totals[_COUNTED_AS[b.entry.kind]] += _calculations(b.entry)
+            totals[_COUNTED_AS[b.entry.kind]] += b.entry.calculations()
     return totals
 
 

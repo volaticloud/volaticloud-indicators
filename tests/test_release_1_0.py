@@ -23,6 +23,10 @@ def _doc():
     return json.loads(vci.export_catalog())
 
 
+def _blocks():
+    return {b["id"]: b for b in _doc()["blocks"]}
+
+
 def test_version_is_1_0_and_says_it_is_stable():
     assert vci.__version__ == "1.0.0"
     classifiers = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["classifiers"]
@@ -57,24 +61,46 @@ def test_the_public_names_are_the_ones_the_readme_promises():
 
 
 def test_every_1_0_block_keeps_its_id_and_kind():
-    blocks = {b["id"]: b for b in _doc()["blocks"]}
+    blocks = _blocks()
     for block_id, frozen in CONTRACT["blocks"].items():
         assert block_id in blocks, f"{block_id} was published in 1.0 and is gone: that is a major release"
         assert blocks[block_id]["kind"] == frozen["kind"], block_id
 
 
 def test_every_1_0_parameter_keeps_its_name_type_and_default():
-    blocks = {b["id"]: b for b in _doc()["blocks"]}
+    blocks = _blocks()
     for block_id, frozen in CONTRACT["blocks"].items():
         params = {p["name"]: p for p in blocks[block_id]["params"]}
-        for name, (ptype, default) in frozen["params"].items():
+        for name, was in frozen["params"].items():
             assert name in params, f"{block_id}.{name} was published in 1.0 and is gone"
-            assert params[name]["type"] == ptype, f"{block_id}.{name} changed type"
-            assert params[name]["default"] == default, f"{block_id}.{name} changed its default, so its values"
+            assert params[name]["type"] == was["type"], f"{block_id}.{name} changed type"
+            assert params[name]["default"] == was["default"], f"{block_id}.{name} changed its default, so its values"
+
+
+def test_a_1_0_select_keeps_every_option():
+    """A saved strategy names an option (an MA type, a source): none may go."""
+    blocks = _blocks()
+    for block_id, frozen in CONTRACT["blocks"].items():
+        params = {p["name"]: p for p in blocks[block_id]["params"]}
+        for name, was in frozen["params"].items():
+            if "options" in was:
+                gone = set(was["options"]) - set(params[name]["options"])
+                assert not gone, f"{block_id}.{name} lost options {sorted(gone)}"
+
+
+def test_a_1_0_bound_only_widens():
+    """A value an editor accepted at 1.0 stays acceptable."""
+    blocks = _blocks()
+    for block_id, frozen in CONTRACT["blocks"].items():
+        params = {p["name"]: p for p in blocks[block_id]["params"]}
+        for name, was in frozen["params"].items():
+            if "min" in was:
+                assert params[name]["min"] <= was["min"], f"{block_id}.{name} raised its minimum"
+                assert params[name]["max"] >= was["max"], f"{block_id}.{name} lowered its maximum"
 
 
 def test_every_1_0_output_keeps_its_key_and_role():
-    blocks = {b["id"]: b for b in _doc()["blocks"]}
+    blocks = _blocks()
     for block_id, frozen in CONTRACT["blocks"].items():
         outputs = {o["key"]: o["role"] for o in blocks[block_id]["outputs"]}
         for key, role in frozen["outputs"].items():
@@ -84,7 +110,7 @@ def test_every_1_0_output_keeps_its_key_and_role():
 
 def test_a_1_0_block_is_never_un_legacied():
     """Legacy is one-way: a frozen id does not come back to the picker."""
-    blocks = {b["id"]: b for b in _doc()["blocks"]}
+    blocks = _blocks()
     for block_id, frozen in CONTRACT["blocks"].items():
         if frozen["legacy"]:
             assert blocks[block_id]["legacy"], block_id
@@ -102,25 +128,29 @@ def test_the_contract_file_covers_the_whole_1_0_catalog():
 # --- counts per kind -------------------------------------------------------------
 
 
-def _calculations(block):
-    """A block whose calculation a select chooses counts once per option."""
-    lookback = block["lookback"] or {}
-    return len(lookback["options"]) if "param" in lookback else 1
+def _current(kind):
+    return [b for b in _doc()["blocks"] if b["kind"] == kind and not b["legacy"]]
 
 
-def test_counts_are_distinct_calculations_per_kind_without_legacy():
-    expected = {"indicators": 0, "patterns": 0, "market_events": 0}
-    plural = {"indicator": "indicators", "pattern": "patterns", "market_event": "market_events"}
-    for b in _doc()["blocks"]:
-        if not b["legacy"]:
-            expected[plural[b["kind"]]] += _calculations(b)
-    assert vci.counts() == expected
+def test_patterns_and_market_events_count_one_per_block_without_legacy():
+    assert vci.counts()["patterns"] == len(_current("pattern"))
+    assert vci.counts()["market_events"] == len(_current("market_event"))
 
 
 def test_the_moving_average_counts_as_its_eight_types():
-    doc = _doc()
-    indicator_blocks = sum(1 for b in doc["blocks"] if b["kind"] == "indicator" and not b["legacy"])
-    assert vci.counts()["indicators"] == indicator_blocks + 7
+    """The one family: its type chooses among SMA, EMA, WMA, DEMA, TEMA,
+    TRIMA, KAMA and T3 (MAMA is no type: it has no period). Every other
+    current indicator is one calculation; the nine legacy ones are none."""
+    assert vci.counts()["indicators"] == len(_current("indicator")) + 7
+
+
+def test_only_the_moving_average_chooses_its_calculation_by_a_select():
+    """counts() reads a block that declares a lookback per option as one
+    calculation per option. Today that is the Moving Average alone; a second
+    such block must be checked to really be a family before it is counted so.
+    """
+    families = [b["id"] for b in _doc()["blocks"] if "param" in (b["lookback"] or {})]
+    assert families == ["MA"]
 
 
 def test_the_catalog_carries_the_counts():

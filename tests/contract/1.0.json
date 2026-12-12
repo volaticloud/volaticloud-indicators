@@ -1,19 +1,27 @@
 {
-  "_comment": "Written once from the 1.0.0 catalog export and never regenerated. tests/test_release_1_0.py holds every later catalog to it: a block, parameter or output listed here may not disappear or change kind, type, default or role before 2.0. Add nothing here: a block published after 1.0 is covered by its golden values.",
+  "_comment": "Written once from the 1.0.0 catalog export and never regenerated. tests/test_release_1_0.py holds every later catalog to it: before 2.0 a block, parameter, select option or output listed here may not disappear, a kind, type, default or role may not change, a bound may only widen, and a legacy block stays legacy. Add nothing here: a block published after 1.0 is covered by its golden values.",
   "schema_version": 4,
   "blocks": {
     "SMA": {
       "kind": "indicator",
       "legacy": true,
       "params": {
-        "period": [
-          "int",
-          20
-        ],
-        "source": [
-          "select",
-          "close"
-        ]
+        "period": {
+          "type": "int",
+          "default": 20,
+          "min": 1,
+          "max": 500
+        },
+        "source": {
+          "type": "select",
+          "default": "close",
+          "options": [
+            "open",
+            "high",
+            "low",
+            "close"
+          ]
+        }
       },
       "outputs": {
         "sma": "line"
@@ -23,14 +31,22 @@
       "kind": "indicator",
       "legacy": true,
       "params": {
-        "period": [
-          "int",
-          20
-        ],
-        "source": [
-          "select",
-          "close"
-        ]
+        "period": {
+          "type": "int",
+          "default": 20,
+          "min": 1,
+          "max": 500
+        },
+        "source": {
+          "type": "select",
+          "default": "close",
+          "options": [
+            "open",
+            "high",
+            "low",
+            "close"
+          ]
+        }
       },
       "outputs": {
         "ema": "line"
@@ -40,14 +56,22 @@
       "kind": "indicator",
       "legacy": true,
       "params": {
-        "period": [
-          "int",
-          20
-        ],
-        "source": [
-          "select",
-          "close"
-        ]
+        "period": {
+          "type": "int",
+          "default": 20,
+          "min": 1,
+          "max": 500
+        },
+        "source": {
+          "type": "select",
+          "default": "close",
+          "options": [
+            "open",
+            "high",
+            "low",
+            "close"
+          ]
+        }
       },
       "outputs": {
         "wma": "line"
@@ -57,14 +81,22 @@
       "kind": "indicator",
       "legacy": true,
       "params": {
-        "period": [
-          "int",
-          20
-        ],
-        "source": [
-          "select",
-          "close"
-        ]
+        "period": {
+          "type": "int",
+          "default": 20,
+          "min": 1,
+          "max": 500
+        },
+        "source": {
+          "type": "select",
+          "default": "close",
+          "options": [
+            "open",
+            "high",
+            "low",
+            "close"
+          ]
+        }
       },
       "outputs": {
         "dema": "line"
@@ -74,14 +106,22 @@
       "kind": "indicator",
       "legacy": true,
       "params": {
-        "period": [
-          "int",
-          20
-        ],
-        "source": [
-          "select",
-          "close"
-        ]
+        "period": {
+          "type": "int",
+          "default": 20,
+          "min": 1,
+          "max": 500
+        },
+        "source": {
+          "type": "select",
+          "default": "close",
+          "options": [
+            "open",
+            "high",
+            "low",
+            "close"
+          ]
+        }
       },
       "outputs": {
         "tema": "line"
@@ -91,14 +131,22 @@
       "kind": "indicator",
       "legacy": true,
       "params": {
-        "period": [
-          "int",
-          10
-        ],
-        "source": [
-          "select",
-          "close"
-        ]
+        "period": {
+          "type": "int",
+          "default": 10,
+          "min": 1,
+          "max": 500
+        },
+        "source": {
+          "type": "select",
+          "default": "close",
+          "options": [
+            "open",
+            "high",
+            "low",
+            "close"
+          ]
+        }
       },
       "outputs": {
         "kama": "line"
@@ -108,18 +156,36 @@
       "kind": "indicator",
       "legacy": false,
       "params": {
-        "period": [
-          "int",
-          20
-        ],
-        "type": [
-          "select",
-          "SMA"
-        ],
-        "source": [
-          "select",
-          "close"
-        ]
+        "period": {
+          "type": "int",
+          "default": 20,
+          "min": 2,
+          "max": 500
+        },
+        "type": {
+          "type": "select",
+          "default": "SMA",
+          "options": [
+            "SMA",
+            "EMA",
+            "WMA",
+            "DEMA",
+            "TEMA",
+            "TRIMA",
+            "KAMA",
+            "T3"
+          ]
+        },
+        "source": {
+          "type": "select",
+          "default": "close",
+          "options": [
+            "open",
+            "high",
+            "low",
+            "close"
+          ]
+        }
       },
       "outputs": {
         "ma": "line"
@@ -129,14 +195,22 @@
       "kind": "indicator",
       "legacy": false,
       "params": {
-        "period": [
-          "int",
-          14
-        ],
-        "source": [
-          "select",
-          "close"
-        ]
+        "period": {
+          "type": "int",
+          "default": 14,
+          "min": 2,
+          "max": 500
+        },
+        "source": {
+          "type": "select",
+          "default": "close",
+          "options": [
+            "open",
+            "high",
+            "low",
+            "close"
+          ]
+        }
       },
       "outputs": {
         "line": "line",
@@ -148,18 +222,24 @@
       "kind": "indicator",
       "legacy": false,
       "params": {
-        "fast": [
-          "int",
-          12
-        ],
-        "slow": [
-          "int",
-          26
-        ],
-        "signal": [
-          "int",
-          9
-        ]
+        "fast": {
+          "type": "int",
+          "default": 12,
+          "min": 2,
+          "max": 100
+        },
+        "slow": {
+          "type": "int",
+          "default": 26,
+          "min": 2,
+          "max": 200
+        },
+        "signal": {
+          "type": "int",
+          "default": 9,
+          "min": 1,
+          "max": 50
+        }
       },
       "outputs": {
         "macd": "line",
@@ -171,10 +251,12 @@
       "kind": "indicator",
       "legacy": false,
       "params": {
-        "period": [
-          "int",
-          14
-        ]
+        "period": {
+          "type": "int",
+          "default": 14,
+          "min": 2,
+          "max": 100
+        }
       },
       "outputs": {
         "adx": "line",
@@ -186,10 +268,12 @@
       "kind": "indicator",
       "legacy": false,
       "params": {
-        "period": [
-          "int",
-          14
-        ]
+        "period": {
+          "type": "int",
+          "default": 14,
+          "min": 2,
+          "max": 200
+        }
       },
       "outputs": {
         "up": "line",
@@ -201,18 +285,24 @@
       "kind": "indicator",
       "legacy": false,
       "params": {
-        "conv": [
-          "int",
-          9
-        ],
-        "base": [
-          "int",
-          26
-        ],
-        "span": [
-          "int",
-          52
-        ]
+        "conv": {
+          "type": "int",
+          "default": 9,
+          "min": 1,
+          "max": 100
+        },
+        "base": {
+          "type": "int",
+          "default": 26,
+          "min": 1,
+          "max": 200
+        },
+        "span": {
+          "type": "int",
+          "default": 52,
+          "min": 1,
+          "max": 500
+        }
       },
       "outputs": {
         "tenkan": "line",
@@ -225,14 +315,18 @@
       "kind": "indicator",
       "legacy": false,
       "params": {
-        "acceleration": [
-          "float",
-          0.02
-        ],
-        "maximum": [
-          "float",
-          0.2
-        ]
+        "acceleration": {
+          "type": "float",
+          "default": 0.02,
+          "min": 0.001,
+          "max": 0.5
+        },
+        "maximum": {
+          "type": "float",
+          "default": 0.2,
+          "min": 0.01,
+          "max": 1.0
+        }
       },
       "outputs": {
         "sar": "line"
@@ -242,14 +336,18 @@
       "kind": "indicator",
       "legacy": true,
       "params": {
-        "period": [
-          "int",
-          10
-        ],
-        "multiplier": [
-          "float",
-          3.0
-        ]
+        "period": {
+          "type": "int",
+          "default": 10,
+          "min": 1,
+          "max": 100
+        },
+        "multiplier": {
+          "type": "float",
+          "default": 3.0,
+          "min": 0.1,
+          "max": 10
+        }
       },
       "outputs": {
         "upper": "line",
@@ -260,14 +358,18 @@
       "kind": "indicator",
       "legacy": false,
       "params": {
-        "period": [
-          "int",
-          10
-        ],
-        "multiplier": [
-          "float",
-          3.0
-        ]
+        "period": {
+          "type": "int",
+          "default": 10,
+          "min": 1,
+          "max": 100
+        },
+        "multiplier": {
+          "type": "float",
+          "default": 3.0,
+          "min": 0.1,
+          "max": 10
+        }
       },
       "outputs": {
         "line": "line",
@@ -288,10 +390,15 @@
       "kind": "indicator",
       "legacy": false,
       "params": {
-        "anchor": [
-          "select",
-          "day"
-        ]
+        "anchor": {
+          "type": "select",
+          "default": "day",
+          "options": [
+            "day",
+            "week",
+            "month"
+          ]
+        }
       },
       "outputs": {
         "pivot": "line",
@@ -307,10 +414,15 @@
       "kind": "indicator",
       "legacy": false,
       "params": {
-        "anchor": [
-          "select",
-          "day"
-        ]
+        "anchor": {
+          "type": "select",
+          "default": "day",
+          "options": [
+            "day",
+            "week",
+            "month"
+          ]
+        }
       },
       "outputs": {
         "open": "line",
@@ -325,10 +437,12 @@
       "kind": "indicator",
       "legacy": false,
       "params": {
-        "period": [
-          "int",
-          14
-        ]
+        "period": {
+          "type": "int",
+          "default": 14,
+          "min": 2,
+          "max": 100
+        }
       },
       "outputs": {
         "rsi": "line"
@@ -338,18 +452,24 @@
       "kind": "indicator",
       "legacy": false,
       "params": {
-        "k": [
-          "int",
-          14
-        ],
-        "d": [
-          "int",
-          3
-        ],
-        "smooth": [
-          "int",
-          3
-        ]
+        "k": {
+          "type": "int",
+          "default": 14,
+          "min": 1,
+          "max": 100
+        },
+        "d": {
+          "type": "int",
+          "default": 3,
+          "min": 1,
+          "max": 50
+        },
+        "smooth": {
+          "type": "int",
+          "default": 3,
+          "min": 1,
+          "max": 50
+        }
       },
       "outputs": {
         "k": "line",
@@ -360,18 +480,24 @@
       "kind": "indicator",
       "legacy": false,
       "params": {
-        "period": [
-          "int",
-          14
-        ],
-        "k": [
-          "int",
-          3
-        ],
-        "d": [
-          "int",
-          3
-        ]
+        "period": {
+          "type": "int",
+          "default": 14,
+          "min": 2,
+          "max": 100
+        },
+        "k": {
+          "type": "int",
+          "default": 3,
+          "min": 1,
+          "max": 50
+        },
+        "d": {
+          "type": "int",
+          "default": 3,
+          "min": 1,
+          "max": 50
+        }
       },
       "outputs": {
         "k": "line",
@@ -382,10 +508,12 @@
       "kind": "indicator",
       "legacy": false,
       "params": {
-        "period": [
-          "int",
-          20
-        ]
+        "period": {
+          "type": "int",
+          "default": 20,
+          "min": 2,
+          "max": 200
+        }
       },
       "outputs": {
         "cci": "line"
@@ -395,10 +523,12 @@
       "kind": "indicator",
       "legacy": false,
       "params": {
-        "period": [
-          "int",
-          14
-        ]
+        "period": {
+          "type": "int",
+          "default": 14,
+          "min": 2,
+          "max": 100
+        }
       },
       "outputs": {
         "willr": "line"
@@ -408,10 +538,12 @@
       "kind": "indicator",
       "legacy": false,
       "params": {
-        "period": [
-          "int",
-          10
-        ]
+        "period": {
+          "type": "int",
+          "default": 10,
+          "min": 1,
+          "max": 100
+        }
       },
       "outputs": {
         "mom": "line"
@@ -421,10 +553,12 @@
       "kind": "indicator",
       "legacy": false,
       "params": {
-        "period": [
-          "int",
-          10
-        ]
+        "period": {
+          "type": "int",
+          "default": 10,
+          "min": 1,
+          "max": 100
+        }
       },
       "outputs": {
         "roc": "line"
@@ -434,18 +568,24 @@
       "kind": "indicator",
       "legacy": false,
       "params": {
-        "fast": [
-          "int",
-          7
-        ],
-        "medium": [
-          "int",
-          14
-        ],
-        "slow": [
-          "int",
-          28
-        ]
+        "fast": {
+          "type": "int",
+          "default": 7,
+          "min": 2,
+          "max": 100
+        },
+        "medium": {
+          "type": "int",
+          "default": 14,
+          "min": 2,
+          "max": 100
+        },
+        "slow": {
+          "type": "int",
+          "default": 28,
+          "min": 2,
+          "max": 200
+        }
       },
       "outputs": {
         "ultosc": "line"
@@ -455,18 +595,24 @@
       "kind": "indicator",
       "legacy": false,
       "params": {
-        "fast": [
-          "int",
-          12
-        ],
-        "slow": [
-          "int",
-          26
-        ],
-        "signal": [
-          "int",
-          9
-        ]
+        "fast": {
+          "type": "int",
+          "default": 12,
+          "min": 2,
+          "max": 100
+        },
+        "slow": {
+          "type": "int",
+          "default": 26,
+          "min": 2,
+          "max": 200
+        },
+        "signal": {
+          "type": "int",
+          "default": 9,
+          "min": 2,
+          "max": 50
+        }
       },
       "outputs": {
         "ppo": "line",
@@ -478,10 +624,12 @@
       "kind": "indicator",
       "legacy": false,
       "params": {
-        "period": [
-          "int",
-          14
-        ]
+        "period": {
+          "type": "int",
+          "default": 14,
+          "min": 2,
+          "max": 100
+        }
       },
       "outputs": {
         "cmo": "line"
@@ -491,10 +639,12 @@
       "kind": "indicator",
       "legacy": false,
       "params": {
-        "period": [
-          "int",
-          15
-        ]
+        "period": {
+          "type": "int",
+          "default": 15,
+          "min": 2,
+          "max": 100
+        }
       },
       "outputs": {
         "trix": "line"
@@ -504,10 +654,12 @@
       "kind": "indicator",
       "legacy": false,
       "params": {
-        "period": [
-          "int",
-          14
-        ]
+        "period": {
+          "type": "int",
+          "default": 14,
+          "min": 1,
+          "max": 100
+        }
       },
       "outputs": {
         "atr": "line"
@@ -517,10 +669,12 @@
       "kind": "indicator",
       "legacy": false,
       "params": {
-        "period": [
-          "int",
-          14
-        ]
+        "period": {
+          "type": "int",
+          "default": 14,
+          "min": 1,
+          "max": 100
+        }
       },
       "outputs": {
         "natr": "line"
@@ -530,14 +684,22 @@
       "kind": "indicator",
       "legacy": false,
       "params": {
-        "period": [
-          "int",
-          20
-        ],
-        "source": [
-          "select",
-          "close"
-        ]
+        "period": {
+          "type": "int",
+          "default": 20,
+          "min": 2,
+          "max": 500
+        },
+        "source": {
+          "type": "select",
+          "default": "close",
+          "options": [
+            "open",
+            "high",
+            "low",
+            "close"
+          ]
+        }
       },
       "outputs": {
         "stddev": "line"
@@ -547,10 +709,12 @@
       "kind": "indicator",
       "legacy": false,
       "params": {
-        "period": [
-          "int",
-          500
-        ]
+        "period": {
+          "type": "int",
+          "default": 500,
+          "min": 2,
+          "max": 2000
+        }
       },
       "outputs": {
         "drawdown": "line"
@@ -560,14 +724,22 @@
       "kind": "indicator",
       "legacy": false,
       "params": {
-        "period": [
-          "int",
-          20
-        ],
-        "source": [
-          "select",
-          "close"
-        ]
+        "period": {
+          "type": "int",
+          "default": 20,
+          "min": 3,
+          "max": 500
+        },
+        "source": {
+          "type": "select",
+          "default": "close",
+          "options": [
+            "open",
+            "high",
+            "low",
+            "close"
+          ]
+        }
       },
       "outputs": {
         "zscore": "line"
@@ -577,14 +749,18 @@
       "kind": "indicator",
       "legacy": false,
       "params": {
-        "period": [
-          "int",
-          20
-        ],
-        "std_dev": [
-          "float",
-          2.0
-        ]
+        "period": {
+          "type": "int",
+          "default": 20,
+          "min": 2,
+          "max": 200
+        },
+        "std_dev": {
+          "type": "float",
+          "default": 2.0,
+          "min": 0.1,
+          "max": 5.0
+        }
       },
       "outputs": {
         "upper": "line",
@@ -597,22 +773,34 @@
       "kind": "indicator",
       "legacy": false,
       "params": {
-        "period": [
-          "int",
-          20
-        ],
-        "multiplier": [
-          "float",
-          2.0
-        ],
-        "atr_period": [
-          "int",
-          10
-        ],
-        "source": [
-          "select",
-          "close"
-        ]
+        "period": {
+          "type": "int",
+          "default": 20,
+          "min": 1,
+          "max": 200
+        },
+        "multiplier": {
+          "type": "float",
+          "default": 2.0,
+          "min": 0.1,
+          "max": 5.0
+        },
+        "atr_period": {
+          "type": "int",
+          "default": 10,
+          "min": 1,
+          "max": 100
+        },
+        "source": {
+          "type": "select",
+          "default": "close",
+          "options": [
+            "open",
+            "high",
+            "low",
+            "close"
+          ]
+        }
       },
       "outputs": {
         "upper": "line",
@@ -632,10 +820,12 @@
       "kind": "indicator",
       "legacy": false,
       "params": {
-        "period": [
-          "int",
-          14
-        ]
+        "period": {
+          "type": "int",
+          "default": 14,
+          "min": 2,
+          "max": 100
+        }
       },
       "outputs": {
         "mfi": "line"
@@ -653,10 +843,15 @@
       "kind": "indicator",
       "legacy": false,
       "params": {
-        "anchor": [
-          "select",
-          "day"
-        ]
+        "anchor": {
+          "type": "select",
+          "default": "day",
+          "options": [
+            "day",
+            "week",
+            "month"
+          ]
+        }
       },
       "outputs": {
         "vwap": "line"
@@ -666,14 +861,21 @@
       "kind": "indicator",
       "legacy": false,
       "params": {
-        "anchor": [
-          "select",
-          "day"
-        ],
-        "multiplier": [
-          "float",
-          2.0
-        ]
+        "anchor": {
+          "type": "select",
+          "default": "day",
+          "options": [
+            "day",
+            "week",
+            "month"
+          ]
+        },
+        "multiplier": {
+          "type": "float",
+          "default": 2.0,
+          "min": 0.1,
+          "max": 5.0
+        }
       },
       "outputs": {
         "vwap": "line",
@@ -685,10 +887,12 @@
       "kind": "indicator",
       "legacy": false,
       "params": {
-        "period": [
-          "int",
-          20
-        ]
+        "period": {
+          "type": "int",
+          "default": 20,
+          "min": 1,
+          "max": 100
+        }
       },
       "outputs": {
         "cmf": "line"
@@ -706,14 +910,18 @@
       "kind": "indicator",
       "legacy": false,
       "params": {
-        "fast": [
-          "int",
-          3
-        ],
-        "slow": [
-          "int",
-          10
-        ]
+        "fast": {
+          "type": "int",
+          "default": 3,
+          "min": 2,
+          "max": 50
+        },
+        "slow": {
+          "type": "int",
+          "default": 10,
+          "min": 2,
+          "max": 100
+        }
       },
       "outputs": {
         "adosc": "line"
@@ -1211,30 +1419,51 @@
       "kind": "market_event",
       "legacy": false,
       "params": {
-        "oscillator": [
-          "select",
-          "RSI"
-        ],
-        "osc_period": [
-          "int",
-          14
-        ],
-        "form": [
-          "select",
-          "regular"
-        ],
-        "left": [
-          "int",
-          5
-        ],
-        "right": [
-          "int",
-          5
-        ],
-        "max_gap": [
-          "int",
-          60
-        ]
+        "oscillator": {
+          "type": "select",
+          "default": "RSI",
+          "options": [
+            "RSI",
+            "MFI",
+            "CCI",
+            "MOM",
+            "ROC",
+            "WILLR",
+            "CMO"
+          ]
+        },
+        "osc_period": {
+          "type": "int",
+          "default": 14,
+          "min": 2,
+          "max": 100
+        },
+        "form": {
+          "type": "select",
+          "default": "regular",
+          "options": [
+            "regular",
+            "hidden"
+          ]
+        },
+        "left": {
+          "type": "int",
+          "default": 5,
+          "min": 1,
+          "max": 50
+        },
+        "right": {
+          "type": "int",
+          "default": 5,
+          "min": 1,
+          "max": 50
+        },
+        "max_gap": {
+          "type": "int",
+          "default": 60,
+          "min": 5,
+          "max": 500
+        }
       },
       "outputs": {
         "signal": "signal",
@@ -1246,14 +1475,18 @@
       "kind": "market_event",
       "legacy": false,
       "params": {
-        "left": [
-          "int",
-          5
-        ],
-        "right": [
-          "int",
-          5
-        ]
+        "left": {
+          "type": "int",
+          "default": 5,
+          "min": 1,
+          "max": 50
+        },
+        "right": {
+          "type": "int",
+          "default": 5,
+          "min": 1,
+          "max": 50
+        }
       },
       "outputs": {
         "signal": "signal",
@@ -1265,18 +1498,27 @@
       "kind": "market_event",
       "legacy": false,
       "params": {
-        "left": [
-          "int",
-          5
-        ],
-        "right": [
-          "int",
-          5
-        ],
-        "break_type": [
-          "select",
-          "any"
-        ]
+        "left": {
+          "type": "int",
+          "default": 5,
+          "min": 1,
+          "max": 50
+        },
+        "right": {
+          "type": "int",
+          "default": 5,
+          "min": 1,
+          "max": 50
+        },
+        "break_type": {
+          "type": "select",
+          "default": "any",
+          "options": [
+            "any",
+            "bos",
+            "choch"
+          ]
+        }
       },
       "outputs": {
         "signal": "signal",
@@ -1288,10 +1530,12 @@
       "kind": "market_event",
       "legacy": false,
       "params": {
-        "min_size": [
-          "float",
-          0.0
-        ]
+        "min_size": {
+          "type": "float",
+          "default": 0.0,
+          "min": 0.0,
+          "max": 5.0
+        }
       },
       "outputs": {
         "signal": "signal",
@@ -1305,22 +1549,30 @@
       "kind": "market_event",
       "legacy": false,
       "params": {
-        "left": [
-          "int",
-          5
-        ],
-        "right": [
-          "int",
-          5
-        ],
-        "bounce": [
-          "float",
-          3.0
-        ],
-        "crack": [
-          "float",
-          3.0
-        ]
+        "left": {
+          "type": "int",
+          "default": 5,
+          "min": 1,
+          "max": 50
+        },
+        "right": {
+          "type": "int",
+          "default": 5,
+          "min": 1,
+          "max": 50
+        },
+        "bounce": {
+          "type": "float",
+          "default": 3.0,
+          "min": 0.5,
+          "max": 20.0
+        },
+        "crack": {
+          "type": "float",
+          "default": 3.0,
+          "min": 0.5,
+          "max": 20.0
+        }
       },
       "outputs": {
         "signal": "signal",
@@ -1331,14 +1583,22 @@
       "kind": "indicator",
       "legacy": false,
       "params": {
-        "gamma": [
-          "float",
-          0.5
-        ],
-        "source": [
-          "select",
-          "close"
-        ]
+        "gamma": {
+          "type": "float",
+          "default": 0.5,
+          "min": 0.0,
+          "max": 0.9
+        },
+        "source": {
+          "type": "select",
+          "default": "close",
+          "options": [
+            "open",
+            "high",
+            "low",
+            "close"
+          ]
+        }
       },
       "outputs": {
         "rsi": "line"
@@ -1348,10 +1608,12 @@
       "kind": "indicator",
       "legacy": false,
       "params": {
-        "period": [
-          "int",
-          10
-        ]
+        "period": {
+          "type": "int",
+          "default": 10,
+          "min": 2,
+          "max": 200
+        }
       },
       "outputs": {
         "up": "line",
@@ -1363,22 +1625,30 @@
       "kind": "indicator",
       "legacy": false,
       "params": {
-        "length": [
-          "int",
-          130
-        ],
-        "coef": [
-          "float",
-          0.2
-        ],
-        "vcoef": [
-          "float",
-          2.5
-        ],
-        "ma_length": [
-          "int",
-          5
-        ]
+        "length": {
+          "type": "int",
+          "default": 130,
+          "min": 30,
+          "max": 500
+        },
+        "coef": {
+          "type": "float",
+          "default": 0.2,
+          "min": 0.0,
+          "max": 1.0
+        },
+        "vcoef": {
+          "type": "float",
+          "default": 2.5,
+          "min": 1.0,
+          "max": 10.0
+        },
+        "ma_length": {
+          "type": "int",
+          "default": 5,
+          "min": 2,
+          "max": 50
+        }
       },
       "outputs": {
         "vfi": "line",
@@ -1389,22 +1659,33 @@
       "kind": "indicator",
       "legacy": false,
       "params": {
-        "length": [
-          "int",
-          10
-        ],
-        "ma_type": [
-          "select",
-          "EMA"
-        ],
-        "period": [
-          "int",
-          10
-        ],
-        "multiplier": [
-          "float",
-          3.0
-        ]
+        "length": {
+          "type": "int",
+          "default": 10,
+          "min": 2,
+          "max": 200
+        },
+        "ma_type": {
+          "type": "select",
+          "default": "EMA",
+          "options": [
+            "EMA",
+            "SMA",
+            "WMA"
+          ]
+        },
+        "period": {
+          "type": "int",
+          "default": 10,
+          "min": 1,
+          "max": 100
+        },
+        "multiplier": {
+          "type": "float",
+          "default": 3.0,
+          "min": 0.1,
+          "max": 10.0
+        }
       },
       "outputs": {
         "pmax": "line",

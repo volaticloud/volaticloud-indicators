@@ -24,9 +24,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.12"
+      # Only a commit main holds: one that passed CI as a pull request and on
+      # its push to main. The tests are not run again here.
+      - name: The tagged commit is on main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "${GITHUB_REF_NAME} is not on main"; exit 1; }
       - name: The tag names the package version and the changelog's first entry
         run: |
           version=$(python -c 'import re; print(re.search(r"\"(.+)\"", open("src/volaticloud_indicators/_version.py").read()).group(1))')

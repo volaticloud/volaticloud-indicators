@@ -46,7 +46,10 @@ pip install "volaticloud-indicators>=1,<2"
 
 From 1.0 the package follows [semantic versioning](https://semver.org). A
 strategy written against 1.x keeps computing the same values on every later
-1.x.
+1.x, on the same Freqtrade engine: values are published per engine (see
+Guarantees), and a new engine's pandas and TA-Lib can move them, as TA-Lib 0.8
+moved STOCH_RSI on candles with no range. Such a difference is named in the
+changelog and visible with `tools/golden_drift.py`.
 
 **The public interface** is what the promise covers:
 
@@ -65,9 +68,10 @@ the test harness this README cites, documented so its checks can be read, not
 called), and everything under `tools/`.
 
 **A major release (2.0)** is the only one that may remove or rename a block,
-a parameter or an output, change a parameter's type or default, change an
-output's role, narrow a parameter's bounds, raise `schema_version`, or change
-a value a block computes. In practice a value never changes: a wrong block is
+a parameter, a select option or an output, change a parameter's type or
+default, change an output's role, narrow a parameter's bounds, raise
+`schema_version`, or change a value a block computes on an engine it already
+supports. In practice a value never changes: a wrong block is
 fixed under a new id and the old one is frozen as legacy (see Guarantees), and
 legacy is one-way.
 
@@ -81,8 +85,9 @@ catalog.json ignores keys it does not know.
 **A patch release** fixes documentation, texts (`i18n`, `source`) and tests,
 and never changes a value.
 
-`tests/contract/1.0.json` records every block, parameter and output 1.0
-published, and the tests hold every later catalog to it.
+`tests/contract/1.0.json` records every block, parameter (type, default,
+bounds or options) and output 1.0 published, and the tests hold every later
+catalog to it.
 
 ## Guarantees
 
@@ -224,7 +229,13 @@ candles later; `events.find_event_violations` holds its signal and levels to
 the contract on every candle set.
 Then add its parameter sets to `tools/block_golden_params.json`, capture its
 golden values with `tools/capture_block_goldens.py` (see tools/README.md), and
-re-export `catalog.json`.
+re-export `catalog.json`. Never regenerate `tests/contract/1.0.json`: it is the
+1.0 promise, and a test that fails against it is a major change.
+
+To release, set the version in `src/volaticloud_indicators/_version.py`, open
+CHANGELOG.md with it, merge, and push the tag `vX.Y.Z` on that commit of main:
+`.github/workflows/release.yml` publishes it to PyPI and refuses a tag that is
+not on main or disagrees with either file.
 
 Library policy: TA-Lib where it has the calculation; otherwise our own code. TA-Lib's calculation is not used where it is not the published one (its CMO is 2 * RSI - 100, not Chande's) or loses precision at crypto prices (its STDDEV's running sums); the block's `source` says which, and a test pins the difference.
 Implementations of indicators that only exist in GPL-licensed code are written
