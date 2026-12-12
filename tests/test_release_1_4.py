@@ -5,7 +5,7 @@ tests/contract/1.4.json records the additions as 1.4.0 published them:
 - DIVERGENCE's oscillator option CMO_CHANDE, and its hyperopt choice (#29):
   the CMO block, Chande's original. The CMO option stays TA-Lib's smoothed
   CMO, whose values are published.
-- session_complete and prev_session_complete on the session blocks (#26),
+- session_gap_free and prev_session_complete on the session blocks (#26),
   lines reading 1 or 0.
 
 Each is additive: a 1.x minor may add a select option and an output
@@ -27,7 +27,7 @@ import volaticloud_indicators as vci
 ROOT = Path(__file__).parent.parent
 CONTRACT_PATH = ROOT / "tests" / "contract" / "1.4.json"
 CONTRACT = json.loads(CONTRACT_PATH.read_text())
-CONTRACT_SHA256 = "6cbdf35b3e889e12273bfe68f13089dcb4c43c9ce46c94fee679342b285f9d95"
+CONTRACT_SHA256 = "c4fdb14b5d0f65cb8b081d45d112b26a6d8f816461831c78993185dc2d8a615e"
 
 
 def _doc():
@@ -75,10 +75,10 @@ def test_the_1_4_additions_are_what_1_4_published():
     assert _param(doc, "DIVERGENCE.oscillator")["default"] == "RSI"
     outputs = {b["id"]: [o["key"] for o in b["outputs"]] for b in doc["blocks"]}
     # Appended after the frozen outputs, which keep their order.
-    assert outputs["VWAP_SESSION"] == ["vwap", "session_complete"]
-    assert outputs["VWAP_BANDS"] == ["vwap", "upper", "lower", "session_complete"]
+    assert outputs["VWAP_SESSION"] == ["vwap", "session_gap_free"]
+    assert outputs["VWAP_BANDS"] == ["vwap", "upper", "lower", "session_gap_free"]
     assert outputs["PIVOT_SESSION"][-1] == "prev_session_complete"
-    assert outputs["SESSION_LEVELS"][-2:] == ["session_complete", "prev_session_complete"]
+    assert outputs["SESSION_LEVELS"][-2:] == ["session_gap_free", "prev_session_complete"]
 
 
 def _drop_option(doc):
@@ -96,7 +96,7 @@ def _drop_output(doc):
 
 def _change_role(doc):
     block = next(b for b in doc["blocks"] if b["id"] == "VWAP_SESSION")
-    next(o for o in block["outputs"] if o["key"] == "session_complete")["role"] = "signal"
+    next(o for o in block["outputs"] if o["key"] == "session_gap_free")["role"] = "signal"
 
 
 @pytest.mark.parametrize(
@@ -105,7 +105,7 @@ def _change_role(doc):
         (_drop_option, "DIVERGENCE.oscillator lost options"),
         (_drop_choice, "DIVERGENCE.oscillator lost hyperopt choices"),
         (_drop_output, "PIVOT_SESSION output prev_session_complete is gone"),
-        (_change_role, "VWAP_SESSION output session_complete changed role"),
+        (_change_role, "VWAP_SESSION output session_gap_free changed role"),
     ],
 )
 def test_each_rule_of_the_1_4_freeze_is_checked(mutate, message):

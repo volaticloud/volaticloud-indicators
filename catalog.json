@@ -2298,7 +2298,7 @@
           "prev_session_complete": "buildingBlocks.PIVOT_SESSION.outputs.prev_session_complete"
         }
       },
-      "source": "Classic floor-trader pivot points of the previous complete UTC day, week (Monday) or month: P = (H + L + C) / 3, R1 = 2P - L, S1 = 2P - H, R2 = P + (H - L), S2 = P - (H - L), R3 = H + 2(P - L), S3 = L - 2(H - P); missing when that session is not in the data whole; a session is whole once its first candle is in the data, unless the data starts inside it, and candles missing inside a session are not detected: it reads the candles that are there; prev_session_complete (1.4.0) is 1 where the calendar-previous session held a priced candle (high, low and close present) at every timeframe step from its start to its end and the data did not start inside it, else 0, the timeframe being the smallest spacing of the candle dates so far"
+      "source": "Classic floor-trader pivot points of the previous complete UTC day, week (Monday) or month: P = (H + L + C) / 3, R1 = 2P - L, S1 = 2P - H, R2 = P + (H - L), S2 = P - (H - L), R3 = H + 2(P - L), S3 = L - 2(H - P); missing when that session is not in the data whole; a session is whole once its first candle is in the data, unless the data starts inside it, and candles missing inside a session are not detected: it reads the candles that are there; prev_session_complete (1.4.0) is 1 where the calendar-previous session was gap-free to its end, else 0, the candles (high, low and close present) being exactly the grid from the first grid point at or after the session start, stepping by the timeframe, so an offset grid or a timeframe that does not tile the session is gap-free; the timeframe is the smallest spacing of the candle dates so far, so the data's first candle reads 0; a candle a host fills in for a missing one (Freqtrade's zero-volume candle at the previous close) counts as present"
     },
     {
       "id": "SESSION_LEVELS",
@@ -2368,8 +2368,8 @@
           "role": "line"
         },
         {
-          "key": "session_complete",
-          "field": "session_complete",
+          "key": "session_gap_free",
+          "field": "session_gap_free",
           "range": [
             0,
             1
@@ -2416,11 +2416,11 @@
           "prev_high": "buildingBlocks.SESSION_LEVELS.outputs.prev_high",
           "prev_low": "buildingBlocks.SESSION_LEVELS.outputs.prev_low",
           "prev_close": "buildingBlocks.SESSION_LEVELS.outputs.prev_close",
-          "session_complete": "buildingBlocks.SESSION_LEVELS.outputs.session_complete",
+          "session_gap_free": "buildingBlocks.SESSION_LEVELS.outputs.session_gap_free",
           "prev_session_complete": "buildingBlocks.SESSION_LEVELS.outputs.prev_session_complete"
         }
       },
-      "source": "Session levels of the UTC day, week (Monday) or month: the current session's open and its high and low so far (through this candle), and the previous complete session's high, low and close; missing for a session the data does not hold from its start; a session is whole once its first candle is in the data, unless the data starts inside it, and candles missing inside a session are not detected: it reads the candles that are there; session_complete (1.4.0) is 1 where the session holds a priced candle (high, low and close present) at every timeframe step from its start through this candle and the data did not start inside it, else 0, the timeframe being the smallest spacing of the candle dates so far; prev_session_complete (1.4.0) is 1 where the calendar-previous session held a priced candle (high, low and close present) at every timeframe step from its start to its end and the data did not start inside it, else 0, the timeframe being the smallest spacing of the candle dates so far"
+      "source": "Session levels of the UTC day, week (Monday) or month: the current session's open and its high and low so far (through this candle), and the previous complete session's high, low and close; missing for a session the data does not hold from its start; a session is whole once its first candle is in the data, unless the data starts inside it, and candles missing inside a session are not detected: it reads the candles that are there; session_gap_free (1.4.0) is 1 where the current session is gap-free so far, and prev_session_complete (1.4.0) 1 where the calendar-previous session was gap-free to its end, else 0, the candles (high, low and close present) being exactly the grid from the first grid point at or after the session start, stepping by the timeframe, so an offset grid or a timeframe that does not tile the session is gap-free; the timeframe is the smallest spacing of the candle dates so far, so the data's first candle reads 0; a candle a host fills in for a missing one (Freqtrade's zero-volume candle at the previous close) counts as present"
     },
     {
       "id": "RSI",
@@ -4488,8 +4488,8 @@
           "role": "line"
         },
         {
-          "key": "session_complete",
-          "field": "session_complete",
+          "key": "session_gap_free",
+          "field": "session_gap_free",
           "range": [
             0,
             1
@@ -4520,10 +4520,10 @@
         },
         "outputs": {
           "vwap": "buildingBlocks.VWAP_SESSION.outputs.vwap",
-          "session_complete": "buildingBlocks.VWAP_SESSION.outputs.session_complete"
+          "session_gap_free": "buildingBlocks.VWAP_SESSION.outputs.session_gap_free"
         }
       },
-      "source": "Volume-weighted average of the typical price (high + low + close) / 3, restarting at each UTC day, week (Monday) or month; a session is whole once its first candle is in the data, unless the data starts inside it, and candles missing inside a session are not detected: it reads the candles that are there; session_complete (1.4.0) is 1 where the session holds a priced candle (high, low and close present) at every timeframe step from its start through this candle and the data did not start inside it, else 0, the timeframe being the smallest spacing of the candle dates so far"
+      "source": "Volume-weighted average of the typical price (high + low + close) / 3, restarting at each UTC day, week (Monday) or month; a session is whole once its first candle is in the data, unless the data starts inside it, and candles missing inside a session are not detected: it reads the candles that are there; session_gap_free (1.4.0) is 1 where the current session is gap-free so far, else 0, the candles (high, low and close present) being exactly the grid from the first grid point at or after the session start, stepping by the timeframe, so an offset grid or a timeframe that does not tile the session is gap-free; the timeframe is the smallest spacing of the candle dates so far, so the data's first candle reads 0; a candle a host fills in for a missing one (Freqtrade's zero-volume candle at the previous close) counts as present"
     },
     {
       "id": "VWAP_BANDS",
@@ -4589,8 +4589,8 @@
           "role": "line"
         },
         {
-          "key": "session_complete",
-          "field": "session_complete",
+          "key": "session_gap_free",
+          "field": "session_gap_free",
           "range": [
             0,
             1
@@ -4624,10 +4624,10 @@
           "vwap": "buildingBlocks.VWAP_BANDS.outputs.vwap",
           "upper": "buildingBlocks.VWAP_BANDS.outputs.upper",
           "lower": "buildingBlocks.VWAP_BANDS.outputs.lower",
-          "session_complete": "buildingBlocks.VWAP_BANDS.outputs.session_complete"
+          "session_gap_free": "buildingBlocks.VWAP_BANDS.outputs.session_gap_free"
         }
       },
-      "source": "VWAP_SESSION with bands at multiplier volume-weighted standard deviations of the typical price from the session start: sigma^2 = sum(v * tp^2) / sum(v) - vwap^2; a session is whole once its first candle is in the data, unless the data starts inside it, and candles missing inside a session are not detected: it reads the candles that are there; session_complete (1.4.0) is 1 where the session holds a priced candle (high, low and close present) at every timeframe step from its start through this candle and the data did not start inside it, else 0, the timeframe being the smallest spacing of the candle dates so far"
+      "source": "VWAP_SESSION with bands at multiplier volume-weighted standard deviations of the typical price from the session start: sigma^2 = sum(v * tp^2) / sum(v) - vwap^2; a session is whole once its first candle is in the data, unless the data starts inside it, and candles missing inside a session are not detected: it reads the candles that are there; session_gap_free (1.4.0) is 1 where the current session is gap-free so far, else 0, the candles (high, low and close present) being exactly the grid from the first grid point at or after the session start, stepping by the timeframe, so an offset grid or a timeframe that does not tile the session is gap-free; the timeframe is the smallest spacing of the candle dates so far, so the data's first candle reads 0; a candle a host fills in for a missing one (Freqtrade's zero-volume candle at the previous close) counts as present"
     },
     {
       "id": "CMF",

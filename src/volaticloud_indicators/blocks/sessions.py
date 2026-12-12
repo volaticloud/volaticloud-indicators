@@ -22,15 +22,33 @@ it waits for 2.0 (#6).
 
 From 1.4.0 each block also says whether the session it reads is gap-free
 (#26), in outputs added beside the frozen ones, which do not move:
-session_complete for the current session up to this candle (VWAP_SESSION,
-VWAP_BANDS, SESSION_LEVELS) and prev_session_complete for the previous session
-whole (PIVOT_SESSION, SESSION_LEVELS). Each reads 1 or 0. A candle counts when
-its high, low and close are present. The timeframe is the smallest positive
-spacing of the candle dates so far, so the first candle, with no spacing yet,
-reads 0, and the value at a candle never depends on a later one. A session is
-complete when it holds a candle at every timeframe step from its start (through
-this candle, or to its end for the previous one), and the data did not start
-inside it.
+session_gap_free for the current session so far (VWAP_SESSION, VWAP_BANDS,
+SESSION_LEVELS) and prev_session_complete for the previous session, read after
+it ended (PIVOT_SESSION, SESSION_LEVELS). Each reads 1 or 0, by one rule
+(_on_grid): a session is gap-free when its candles are exactly the candle grid
+from the first grid point at or after the session start, stepping by the
+timeframe, with none missing up to this candle (session_gap_free) or up to the
+session's end (prev_session_complete). A candle counts when its high, low and
+close are present. Candles offset from the session start (hourly candles at
+xx:13:20) and a timeframe that does not tile the session (1w candles on a
+month, 3d candles on a week) are gap-free; data that starts after a session's
+first grid point leaves that session not gap-free.
+
+The timeframe is the smallest positive spacing of the candle dates so far, so
+the value at a candle never depends on a later one. The data's first candle has
+no spacing yet and reads 0 even when it opens its session; from the second
+candle on, a session reads 1 from its first candle when that candle is its
+first grid point. session_gap_free means gap-free so far: it does not say the
+session will stay so.
+
+What these outputs cannot see: a candle a host made up for a missing one.
+Freqtrade fills a missing candle between the first and last it holds with one
+whose open, high, low and close are the previous close and whose volume is 0
+(data/converter ohlcv_fill_up_missing_data), for backtesting and hyperopt
+(history.load_data fills by default) and live (Exchange.refresh_latest_ohlcv).
+That candle is priced, so it counts as present: inside Freqtrade an exchange
+outage reads gap-free, and these outputs flag only missing data Freqtrade did
+not fill, such as data that starts inside a session.
 """
 
 import numpy as np
@@ -56,15 +74,20 @@ def anchor(default: str = "day") -> Param:
 
 
 # What the completeness outputs read (#26), appended to each block's source.
-COMPLETE_NOW = (
-    "; session_complete (1.4.0) is 1 where the session holds a priced candle (high, low and close present) "
-    "at every timeframe step from its start through this candle and the data did not start inside it, else 0, "
-    "the timeframe being the smallest spacing of the candle dates so far"
+GRID = (
+    "the candles (high, low and close present) being exactly the grid from the first grid point at or after "
+    "the session start, stepping by the timeframe, so an offset grid or a timeframe that does not tile the "
+    "session is gap-free; the timeframe is the smallest spacing of the candle dates so far, so the data's first "
+    "candle reads 0; a candle a host fills in for a missing one (Freqtrade's zero-volume candle at the previous "
+    "close) counts as present"
 )
+COMPLETE_NOW = "; session_gap_free (1.4.0) is 1 where the current session is gap-free so far, else 0, " + GRID
 COMPLETE_PREV = (
-    "; prev_session_complete (1.4.0) is 1 where the calendar-previous session held a priced candle (high, low "
-    "and close present) at every timeframe step from its start to its end and the data did not start inside "
-    "it, else 0, the timeframe being the smallest spacing of the candle dates so far"
+    "; prev_session_complete (1.4.0) is 1 where the calendar-previous session was gap-free to its end, else 0, " + GRID
+)
+COMPLETE_BOTH = (
+    "; session_gap_free (1.4.0) is 1 where the current session is gap-free so far, and prev_session_complete "
+    "(1.4.0) 1 where the calendar-previous session was gap-free to its end, else 0, " + GRID
 )
 
 
@@ -104,39 +127,67 @@ def _timeframe_so_far(df: pd.DataFrame) -> pd.Series:
     read from a later candle."""
     date = pd.to_datetime(df["date"], utc=True)
     step = date.diff()
-    return step.where(step > pd.Timedelta(0)).cummin()
+    return step.where(step > pd.Timedelta(0)).cummin().reset_index(drop=True)
+
+
+def _on_grid(first, last, count, lo, hi, tf) -> np.ndarray:
+    """The one rule both outputs read (#26): the priced candles of a session
+    in [lo, hi), count of them from first to last, are exactly the grid of
+    step tf from the first grid point at or after lo up to the last one before
+    hi. The first is that first grid point when it lies within a step of lo;
+    the last is the final one when hi is within a step of it; and nothing is
+    missing between them when count - 1 steps span them, because tf is the
+    smallest spacing of the dates, so no two candles are closer than a step.
+    Missing values (no candle, no timeframe yet) read False."""
+    ns = [
+        pd.to_datetime(pd.Series(x).reset_index(drop=True)).to_numpy("datetime64[ns]").astype("int64")
+        for x in (first, last, lo, hi)
+    ]
+    first, last, lo, hi = ns
+    step = pd.Series(tf).reset_index(drop=True).to_numpy("timedelta64[ns]").astype("int64")
+    n = pd.Series(count).reset_index(drop=True).to_numpy(dtype=float)
+    nat = np.iinfo(np.int64).min
+    known = (first != nat) & (last != nat) & (lo != nat) & (hi != nat) & (step != nat) & (n >= 1)
+    with np.errstate(invalid="ignore"):
+        span = np.where(known, (np.nan_to_num(n, nan=1).astype("int64") - 1) * step, 0)
+    return known & (first - lo < step) & (hi - last <= step) & (last - first == span)
 
 
 def _priced(df: pd.DataFrame) -> pd.Series:
     return df[["high", "low", "close"]].notna().all(axis=1)
 
 
-def session_complete(df: pd.DataFrame, anchor: str) -> pd.Series:
-    """1 where the current session holds a priced candle at every timeframe
-    step from its start through this candle, and the data did not start inside
-    it; else 0 (#26)."""
-    start, whole = sessions(df, anchor)
+def session_gap_free(df: pd.DataFrame, anchor: str) -> pd.Series:
+    """1 where the current session's priced candles, through this one, are
+    exactly the grid this candle sits on, from its first point at or after the
+    session start; else 0 (#26)."""
+    start, _ = sessions(df, anchor)
     if len(start) == 0:
         return pd.Series(dtype=float, index=df.index)
     date = pd.to_datetime(df["date"], utc=True).dt.tz_convert(None)
-    tf = _timeframe_so_far(df)
     priced = _priced(df)
-    observed = priced.astype(int).groupby(start).cumsum()
-    elapsed = date - start
-    # Steps from the session start to this candle, this one included.
-    expected = np.floor(elapsed / tf) + 1
-    # A candle missing earlier in the session leaves observed short of
-    # expected for the rest of it.
-    ok = whole & priced & (observed.astype(float) == expected)
-    return ok.astype(float)
+    counted = date.where(priced)
+    tf = _timeframe_so_far(df)
+    ok = _on_grid(
+        first=counted.groupby(start).cummin(),
+        # The last priced candle so far: this one when it is priced, and only then
+        # is the session's grid reached up to this candle.
+        last=counted.groupby(start).cummax(),
+        count=priced.astype(int).groupby(start).cumsum(),
+        lo=start,
+        hi=date + tf.to_numpy(),
+        tf=tf,
+    )
+    return pd.Series(ok.astype(float), index=df.index)
 
 
 def previous_session_complete(df: pd.DataFrame, anchor: str) -> pd.Series:
-    """1 where the calendar-previous session held a priced candle at every
-    timeframe step from its start to its end, and the data did not start
-    inside it; else 0 (#26). Each candle measures with the timeframe known at
-    it."""
-    start, whole = sessions(df, anchor)
+    """1 where the calendar-previous session's priced candles were exactly the
+    grid its first one sits on, from its first point at or after the session
+    start to its last before the session's end; else 0 (#26). The same rule as
+    session_gap_free, read at the session's end, each candle measuring with
+    the timeframe known at it."""
+    start, _ = sessions(df, anchor)
     if len(start) == 0:
         return pd.Series(dtype=float, index=df.index)
     date = pd.to_datetime(df["date"], utc=True).dt.tz_convert(None)
@@ -147,31 +198,21 @@ def previous_session_complete(df: pd.DataFrame, anchor: str) -> pd.Series:
             "count": priced.astype(int).groupby(start).sum(),
             "first": counted.groupby(start).min(),
             "last": counted.groupby(start).max(),
-            "whole": whole.groupby(start).all(),
         }
     )
-    per["end"] = _next_start(per.index, anchor)
-    prev = per.shift(1)
-    calendar_previous = pd.Series(
-        per.index.to_series().shift(1).to_numpy() == previous_start(per.index, anchor), index=per.index
+    # Each candle's calendar-previous session; a session the data lacks has no row.
+    prev_of = pd.Series(previous_start(per.index, anchor), index=per.index)
+    prev_start = pd.Series(prev_of.reindex(start.to_numpy()).to_numpy())
+    rows = per.reindex(prev_start.to_numpy())
+    ok = _on_grid(
+        first=rows["first"],
+        last=rows["last"],
+        count=rows["count"],
+        lo=prev_start,
+        hi=start,
+        tf=_timeframe_so_far(df),
     )
-    prev_start = pd.Series(per.index.to_series().shift(1).to_numpy(), index=per.index)
-    rows = prev.reindex(start.to_numpy())
-    rows.index = df.index
-    p_start = prev_start.reindex(start.to_numpy())
-    p_start.index = df.index
-    p_cal = calendar_previous.reindex(start.to_numpy())
-    p_cal.index = df.index
-    tf = _timeframe_so_far(df)
-    # No gap from the session start through its last priced candle ...
-    steps = np.floor((rows["last"] - p_start) / tf) + 1
-    gap_free = rows["count"].astype(float) == steps
-    # ... at its start (its first priced candle opens it) and at its end (the
-    # last one is the final step before the session after it).
-    opens = rows["first"] == p_start
-    closes = rows["last"] + tf >= rows["end"]
-    ok = p_cal.fillna(False).astype(bool) & (rows["whole"] == True) & opens & gap_free & closes  # noqa: E712
-    return ok.astype(float)
+    return pd.Series(ok.astype(float), index=df.index)
 
 
 def _next_start(start: pd.DatetimeIndex, anchor: str) -> pd.Series:
@@ -192,7 +233,7 @@ def _next_start(start: pd.DatetimeIndex, anchor: str) -> pd.Series:
         params=(anchor(),),
         outputs=(
             Output("vwap", "", pane="price"),
-            Output("session_complete", "session_complete", range=(0, 1)),
+            Output("session_gap_free", "session_gap_free", range=(0, 1)),
         ),
         # The current session, from its start.
         warmup=SessionWarmup(sessions=1),
@@ -212,7 +253,7 @@ def vwap_session(df: pd.DataFrame, p: dict) -> pd.DataFrame:
     v = volume.groupby(start).cumsum()
     value = (pv / v.where(v > 0)).where(complete & priced)
     return pd.DataFrame(
-        {"vwap": value.to_numpy(dtype=float), "session_complete": session_complete(df, p["anchor"]).to_numpy()},
+        {"vwap": value.to_numpy(dtype=float), "session_gap_free": session_gap_free(df, p["anchor"]).to_numpy()},
         index=df.index,
     )
 
@@ -307,7 +348,7 @@ def pivot_session(df: pd.DataFrame, p: dict) -> pd.DataFrame:
             Output("prev_high", "prev_high", pane="price"),
             Output("prev_low", "prev_low", pane="price"),
             Output("prev_close", "prev_close", pane="price"),
-            Output("session_complete", "session_complete", range=(0, 1)),
+            Output("session_gap_free", "session_gap_free", range=(0, 1)),
             Output("prev_session_complete", "prev_session_complete", range=(0, 1)),
         ),
         # The previous session whole, and the current one begun.
@@ -315,7 +356,7 @@ def pivot_session(df: pd.DataFrame, p: dict) -> pd.DataFrame:
         source=(
             "Session levels of the UTC day, week (Monday) or month: the current session's open and its high and "
             "low so far (through this candle), and the previous complete session's high, low and close; "
-            "missing for a session the data does not hold from its start" + WHOLE + COMPLETE_NOW + COMPLETE_PREV
+            "missing for a session the data does not hold from its start" + WHOLE + COMPLETE_BOTH
         ),
     )
 )
@@ -336,7 +377,7 @@ def session_levels(df: pd.DataFrame, p: dict) -> pd.DataFrame:
     levels = pd.concat([current, out], axis=1)[["open", "high", "low", "prev_high", "prev_low", "prev_close"]].astype(
         float
     )
-    levels["session_complete"] = session_complete(df, p["anchor"]).to_numpy()
+    levels["session_gap_free"] = session_gap_free(df, p["anchor"]).to_numpy()
     levels["prev_session_complete"] = previous_session_complete(df, p["anchor"]).to_numpy()
     return levels
 
@@ -352,7 +393,7 @@ def session_levels(df: pd.DataFrame, p: dict) -> pd.DataFrame:
             Output("vwap", "", pane="price"),
             Output("upper", "upper", pane="price"),
             Output("lower", "lower", pane="price"),
-            Output("session_complete", "session_complete", range=(0, 1)),
+            Output("session_gap_free", "session_gap_free", range=(0, 1)),
         ),
         warmup=SessionWarmup(sessions=1),
         source=(
@@ -384,7 +425,7 @@ def vwap_bands(df: pd.DataFrame, p: dict) -> pd.DataFrame:
             "vwap": vwap.where(keep).to_numpy(dtype=float),
             "upper": (vwap + band).where(keep).to_numpy(dtype=float),
             "lower": (vwap - band).where(keep).to_numpy(dtype=float),
-            "session_complete": session_complete(df, p["anchor"]).to_numpy(),
+            "session_gap_free": session_gap_free(df, p["anchor"]).to_numpy(),
         },
         index=df.index,
     )

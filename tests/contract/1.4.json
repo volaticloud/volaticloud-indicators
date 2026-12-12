@@ -8,9 +8,9 @@
     "DIVERGENCE.oscillator": ["CMO_CHANDE"]
   },
   "outputs": {
-    "VWAP_SESSION": {"session_complete": "line"},
-    "VWAP_BANDS": {"session_complete": "line"},
+    "VWAP_SESSION": {"session_gap_free": "line"},
+    "VWAP_BANDS": {"session_gap_free": "line"},
     "PIVOT_SESSION": {"prev_session_complete": "line"},
-    "SESSION_LEVELS": {"session_complete": "line", "prev_session_complete": "line"}
+    "SESSION_LEVELS": {"session_gap_free": "line", "prev_session_complete": "line"}
   }
 }

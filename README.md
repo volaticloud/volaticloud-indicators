@@ -87,7 +87,7 @@ outside the promise:
   `ordered` windows, as `tests/contract/1.1.json` records them;
 - from 1.2, each category's `palette` slot, as `tests/contract/1.2.json` records it;
 - from 1.4, DIVERGENCE's `CMO_CHANDE` oscillator and the session blocks'
-  `session_complete` and `prev_session_complete` outputs, as
+  `session_gap_free` and `prev_session_complete` outputs, as
   `tests/contract/1.4.json` records them;
 - every published block: its id, kind, `min_engine`, `directions`, the
   kind of its convergence,
@@ -214,9 +214,24 @@ It describes every block:
   the candles that are there. `tests/test_session_gaps.py` pins this;
   folding such gaps into those values would change published values, so only
   2.0 may. From 1.4 a block says whether its session is gap-free in outputs
-  of its own, which a strategy can gate on: `session_complete` (the current
-  session, through this candle) and `prev_session_complete` (the previous
-  session, whole), each 1 or 0;
+  of its own, which a strategy can gate on, each 1 or 0:
+  `session_gap_free` (the current session so far, through this candle) and
+  `prev_session_complete` (the previous session, read after it ended). Both
+  read one rule: a session is gap-free when its candles (high, low and close
+  present) are exactly the candle grid from the first grid point at or after
+  the session start, stepping by the timeframe, with none missing up to this
+  candle or up to the session's end. Candles offset from the session start
+  (hourly candles at xx:13:20) and a timeframe that does not tile the session
+  (1w candles on a month, 3d on a week) are gap-free. The timeframe is the
+  smallest spacing of the candle dates so far, so the data's first candle
+  reads 0 even when it opens its session; from the second candle on, a
+  session reads 1 from its first candle when that is its first grid point.
+  What they cannot see: Freqtrade fills a missing candle between the first
+  and last it holds with one whose open, high, low and close are the previous
+  close and whose volume is 0 (`ohlcv_fill_up_missing_data`), in backtesting,
+  hyperopt and live alike. That candle counts as present, so inside Freqtrade
+  an exchange outage reads gap-free; these outputs catch only what Freqtrade
+  leaves missing, such as data that starts inside a session;
 - for every other block, its `lookback`: the candles it needs before its first
   value, the sum of its `stages` (each the largest of the period parameters it
   names: windows side by side share a stage, chained windows are stages of

@@ -8,7 +8,7 @@ candles for fixed parameters, captured inside that engine's image. The rules:
 - --recapture recomputes the cases a file holds, on this machine, and refuses a
   value that moves more than machine noise. It exists to move goldens onto the
   capture architecture (x86_64, CI's), and to add an output a minor release
-  adds to a block (1.4.0's session_complete, #26): a key the case lacks is
+  adds to a block (1.4.0's session_gap_free, #26): a key the case lacks is
   added, a key it holds is held to noise, and a key it holds that the block no
   longer returns is refused.
 - A file is appended to only on the architecture it was captured on.
