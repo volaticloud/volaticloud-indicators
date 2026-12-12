@@ -75,6 +75,9 @@ answers differently from TA-Lib 0.6 (2025.10) by up to 100;
   `BuildingBlockError`, `ParameterError` and `UnknownBlockError`;
 - `python -m volaticloud_indicators`, which prints catalog.json;
 - catalog.json at its `schema_version`;
+- from 1.1, its `categories` (each one's key, `order`, `icon` and `i18n`
+  keys; the English `label` and `description` are texts) and every block's
+  `ordered` windows, as `tests/contract/1.1.json` records them;
 - every published block: its id, kind, `min_engine`, `directions`, the
   kind of its convergence,
   parameters (name, type, default, bounds, select options, `step`,
@@ -101,13 +104,16 @@ called), and everything under `tools/`.
 - raise any block's `min_engine`, drop a supported engine, or raise the
   Python or any dependency floor;
 - raise `schema_version`;
-- change a value a block computes on a supported engine.
+- change a value a block computes on a supported engine;
+- remove a category, or change its key, `order`, `icon` or `i18n` keys;
+- change an existing block's `ordered` windows, adding a chain included: a
+  host refuses saves by them.
 
 In practice a value never changes: a wrong block is fixed under a new id and
 the old one is frozen as legacy (see Guarantees), and legacy is one-way.
 
 **A minor release** may add blocks, parameters whose default keeps every
-existing value, select options, outputs and catalog keys; widen bounds or a
+existing value, select options, outputs, categories and catalog keys; widen bounds or a
 hyperopt `safe_max`; mark a block legacy; make a declared `lookback`,
 `warmup` or `convergence` more accurate; and support a new Freqtrade engine,
 whose golden values are captured and whose differences from the others are
@@ -118,7 +124,8 @@ know.
 and never changes a value.
 
 `tests/contract/1.0.json` records all of the above as 1.0 published it, and
-the tests hold every 1.x to it, each rule mutation-checked. The tests pin the
+`tests/contract/1.1.json` what 1.1 added; the tests hold every later 1.x to
+both, each rule mutation-checked. The tests pin each
 file's sha256: changing it is an explicit act a review sees, never a
 regeneration.
 

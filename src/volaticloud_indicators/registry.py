@@ -49,7 +49,7 @@ class Category:
     description: str
 
     def i18n(self) -> dict:
-        # The keys VolatiCloud's console already holds the 12 locales' texts at.
+        # The keys VolatiCloud's console already holds its 13 locales' texts at.
         base = f"indicators.categories.{self.key}"
         return {"label": f"{base}.label", "description": f"{base}.description"}
 
@@ -70,6 +70,23 @@ CATEGORY_SPECS = (
         "Structure in price, confirmed once its candles have closed: swings, breaks, gaps and divergences",
     ),
 )
+
+
+def check_categories(specs: tuple[Category, ...]) -> None:
+    """Each category once, each in a palette place of its own: two at one
+    order would leave a host's palette to the order it happened to read them
+    in."""
+    keys, orders = set(), set()
+    for c in specs:
+        if c.key in keys:
+            raise ValueError(f"category {c.key} is declared twice")
+        if c.order in orders:
+            raise ValueError(f"category {c.key}: another category already has order {c.order}")
+        keys.add(c.key)
+        orders.add(c.order)
+
+
+check_categories(CATEGORY_SPECS)
 CATEGORIES = tuple(c.key for c in CATEGORY_SPECS)
 KIND_CATEGORY = {"pattern": "patterns", "market_event": "market_events"}
 # The value a signal reads where a form of that direction fires.
