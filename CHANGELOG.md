@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.2
+
+Tests only: no value, key or catalog field changes.
+
+- The 1.1 contract test asserts that the contract's categories are a subset
+  of the live ones, in their order, instead of the same list. A 1.x minor
+  may add a category (README), and the test now lets it; removing or
+  reordering one still fails. `tests/contract/1.1.json` is unchanged.
+
 ## 1.1.1
 
 Tests and documentation: no value, key or catalog field changes.
