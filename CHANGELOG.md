@@ -25,11 +25,19 @@ supported engine, golden values on both captured on x86_64.
   and market_events, and a Pattern is in patterns and a Market event in
   market_events: each kind has its own picker section.
 - Convergence measured as 0.11.0 measures it (joint corners, every select
-  option, ten frames): `DIVERGENCE` 7 oscillator periods plus its swing and
-  gap candles; empirical worst cases, not bounded by any formula in the
-  periods, for `QFL` (its base holds until a bounce: 4 x left + 6 x right +
-  400) and `PMAX` (its trailing stop holds until it flips: max(10 x length,
-  16 x period) + 3500), as for `STRUCTURE` and `LAGUERRE_RSI`.
+  option, ten frames, 30 mid-grid settings on twenty more walks, and the
+  review's 60-walk stress), about 20% over the worst measured: `DIVERGENCE`
+  7 oscillator periods plus its swing and gap candles, `SSL` 1.5n + 40,
+  `VFI` 1.2 x each length window + 8 x its signal + 30. Empirical worst
+  cases, not bounded by any formula in the periods, for `QFL` (its base
+  holds until a bounce: 4 x left + 6 x right + 400), `STRUCTURE` and
+  `LAGUERRE_RSI`. `PMAX`'s trailing stop holds until it flips, a
+  heavy-tailed first-passage time: its declaration is a **percentile, not a
+  bound**, twice the worst seen over 200 seeds with dense starts,
+  40 x length + 16 x period + 5600 (worst 6837 at length 200).
+- `VWAP_BANDS` and `SESSION_LEVELS` warm up in whole sessions, which a host
+  converts to candles; a harness that reads their convergence in candles
+  reads 0.
 - The look-ahead test also runs every option of each select parameter.
 - No existing block computes anything differently.
 

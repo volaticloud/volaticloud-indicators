@@ -79,8 +79,9 @@ def laguerre_rsi(df: pd.DataFrame, p: dict) -> pd.DataFrame:
         ),
         lookback=Lookback(stages=(("period",),)),
         # The direction holds until a close leaves the channel: it reads 0
-        # until the first such close, and depends on it after.
-        convergence=Lookback(stages=(("period",),), scales=((1.5,),), candles=20),
+        # until the first such close, and depends on it after. Measured up to
+        # 30 candles at period 2 (a 60-walk stress); about 20% over that.
+        convergence=Lookback(stages=(("period",),), scales=((1.5,),), candles=40),
         source=(
             "SSL channel, Beckers (TradingView, 2016): the SMAs of the highs and the lows over period; the "
             "direction turns up on a close above the high SMA and down on a close below the low SMA, else "
@@ -133,9 +134,12 @@ VFI_SMOOTHING = 3
         # length more; then the 3-candle smoothing and the EMA.
         lookback=Lookback(stages=(("length",), ("length",), ("ma_length",)), candles=VFI_SMOOTHING),
         # Measured: the EMAs settle at about 8 of their periods each, over the
-        # two length windows and the 30-candle volatility.
+        # two length windows and the 30-candle volatility (1019 candles at
+        # length 500); the windows carry about 20% headroom.
         convergence=Lookback(
-            stages=(("length",), ("length",), ("ma_length",)), scales=((1,), (1,), (8,)), candles=VFI_VOLATILITY_WINDOW
+            stages=(("length",), ("length",), ("ma_length",)),
+            scales=((1.2,), (1.2,), (8,)),
+            candles=VFI_VOLATILITY_WINDOW,
         ),
         source=(
             "Volume Flow Indicator, Katsanos, 'Using Money Flow to Stay with the Trend', Technical Analysis of "
@@ -188,12 +192,14 @@ PMAX_MA_TYPES = ("EMA", "SMA", "WMA")
         ),
         lookback=Lookback(stages=(("length", "period"),)),
         # Wilder's ATR and the EMA settle like ATR's and EMA's own; the
-        # trailing stop carries its state until it flips, which a wide
-        # multiplier on a trending market does rarely, so no formula bounds it:
-        # an empirical worst case. Measured at joint corners on the ten frames
-        # of tests/test_convergence.py: 266 candles at the defaults, a median
-        # of 1280 and a worst of 4997 at length 200, period 100, multiplier 10.
-        convergence=Lookback(stages=(("length", "period"),), scales=((10, 16),), candles=3500),
+        # trailing stop carries its state until it flips, a first-passage time,
+        # heavy-tailed, which a wide multiplier on a trending market makes rare.
+        # No formula bounds it, so the declaration is a percentile, not a
+        # bound: twice the worst seen over 200 seeds with dense starts and the
+        # review's 60-walk stress (266 candles at the defaults; worst 6837 at
+        # length 200, period 50, multiplier 10; 3842 at length 50, period 10).
+        # A rarer history can settle later.
+        convergence=Lookback(stages=(("length",), ("period",)), scales=((40,), (16,)), candles=5600),
         source=(
             "PMax (Profit Maximizer), Ozbilgic (TradingView, 2020): MAvg = MA(hl2, length); long stop = MAvg - "
             "multiplier * ATR(period), raised only while MAvg stays above the previous one; short stop = MAvg + "
