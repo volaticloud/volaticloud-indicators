@@ -12,6 +12,7 @@ import json
 import pytest
 
 import volaticloud_indicators as vci
+from volaticloud_indicators import registry
 from volaticloud_indicators.registry import ConfirmationDelay, Entry, Lookback, Output, Param
 
 
@@ -27,7 +28,6 @@ def _event(**kwargs):
     base = {
         "id": "X",
         "kind": "market_event",
-        "category": "test",
         "params": (_right(),),
         "outputs": (_signal(), Output(key="price", field="price", pane="price")),
         "directions": ("bullish", "bearish"),
@@ -35,6 +35,7 @@ def _event(**kwargs):
         "confirmation_delay": ConfirmationDelay(param="right"),
     }
     base.update(kwargs)
+    base.setdefault("category", registry.KIND_CATEGORY.get(base["kind"], "trend"))
     return Entry(**base)
 
 
@@ -107,7 +108,7 @@ def test_signal_is_reserved_for_patterns_and_market_events():
         Entry(
             id="X",
             kind="indicator",
-            category="test",
+            category="trend",
             params=(),
             outputs=(Output(key="signal", field=""),),
             lookback=Lookback(),
@@ -312,4 +313,27 @@ def test_an_indicator_declares_only_lines():
             params=(),
             outputs=(Output(key="x", field="", role="level"),),
             lookback=Lookback(),
+        )
+
+
+def test_every_block_is_in_a_category_a_picker_has_a_section_for():
+    """A host's picker lists blocks under fixed sections; a block in a category
+    it does not know would never be shown. A Pattern is in patterns and a
+    Market event in market_events, so each kind has its own section."""
+    for b in registry.all_blocks():
+        e = b.entry
+        assert e.category in registry.CATEGORIES, e.id
+        assert (e.kind == "pattern") == (e.category == "patterns"), e.id
+        assert (e.kind == "market_event") == (e.category == "market_events"), e.id
+
+
+def test_a_category_must_be_one_of_the_known_ones():
+    with pytest.raises(ValueError, match="category"):
+        Entry(
+            id="X",
+            kind="indicator",
+            category="structure",
+            params=(),
+            outputs=(Output("x", ""),),
+            lookback=Lookback(candles=1),
         )

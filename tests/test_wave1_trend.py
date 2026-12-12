@@ -159,7 +159,7 @@ def test_a_lookback_by_option_names_a_select_parameter_and_covers_its_options():
         return Entry(
             id="X",
             kind="indicator",
-            category="test",
+            category="trend",
             params=params,
             outputs=(Output("x", ""),),
             lookback=lookback,

@@ -1,6 +1,6 @@
 {
   "schema_version": 4,
-  "package_version": "0.12.0",
+  "package_version": "0.13.0",
   "blocks": [
     {
       "id": "SMA",
@@ -2178,6 +2178,103 @@
       "source": "Classic floor-trader pivot points of the previous complete UTC day, week (Monday) or month: P = (H + L + C) / 3, R1 = 2P - L, S1 = 2P - H, R2 = P + (H - L), S2 = P - (H - L), R3 = H + 2(P - L), S3 = L - 2(H - P); missing when that session is not in the data whole"
     },
     {
+      "id": "SESSION_LEVELS",
+      "order": 127,
+      "kind": "indicator",
+      "category": "trend",
+      "params": [
+        {
+          "name": "anchor",
+          "type": "select",
+          "default": "day",
+          "options": [
+            "day",
+            "week",
+            "month"
+          ],
+          "optimisable": false
+        }
+      ],
+      "outputs": [
+        {
+          "key": "open",
+          "field": "open",
+          "range": null,
+          "levels": [],
+          "pane": "price",
+          "role": "line"
+        },
+        {
+          "key": "high",
+          "field": "high",
+          "range": null,
+          "levels": [],
+          "pane": "price",
+          "role": "line"
+        },
+        {
+          "key": "low",
+          "field": "low",
+          "range": null,
+          "levels": [],
+          "pane": "price",
+          "role": "line"
+        },
+        {
+          "key": "prev_high",
+          "field": "prev_high",
+          "range": null,
+          "levels": [],
+          "pane": "price",
+          "role": "line"
+        },
+        {
+          "key": "prev_low",
+          "field": "prev_low",
+          "range": null,
+          "levels": [],
+          "pane": "price",
+          "role": "line"
+        },
+        {
+          "key": "prev_close",
+          "field": "prev_close",
+          "range": null,
+          "levels": [],
+          "pane": "price",
+          "role": "line"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [],
+      "warmup": {
+        "sessions": 2,
+        "param": "anchor"
+      },
+      "lookback": null,
+      "convergence": null,
+      "cumulative": false,
+      "i18n": {
+        "name": "buildingBlocks.SESSION_LEVELS.name",
+        "description": "buildingBlocks.SESSION_LEVELS.description",
+        "params": {
+          "anchor": "buildingBlocks.SESSION_LEVELS.params.anchor"
+        },
+        "outputs": {
+          "open": "buildingBlocks.SESSION_LEVELS.outputs.open",
+          "high": "buildingBlocks.SESSION_LEVELS.outputs.high",
+          "low": "buildingBlocks.SESSION_LEVELS.outputs.low",
+          "prev_high": "buildingBlocks.SESSION_LEVELS.outputs.prev_high",
+          "prev_low": "buildingBlocks.SESSION_LEVELS.outputs.prev_low",
+          "prev_close": "buildingBlocks.SESSION_LEVELS.outputs.prev_close"
+        }
+      },
+      "source": "Session levels of the UTC day, week (Monday) or month: the current session's open and its high and low so far (through this candle), and the previous complete session's high, low and close; missing for a session the data does not hold from its start"
+    },
+    {
       "id": "RSI",
       "order": 130,
       "kind": "indicator",
@@ -3575,6 +3672,78 @@
       "source": "The population standard deviation of the source over the period, computed two-pass per window. Not TA-Lib's STDDEV: its running sums cancel at crypto prices, 5% off on a near-flat window of BTC near 94,000"
     },
     {
+      "id": "ATH_DRAWDOWN",
+      "order": 205,
+      "kind": "indicator",
+      "category": "volatility",
+      "params": [
+        {
+          "name": "period",
+          "type": "int",
+          "default": 500,
+          "min": 2,
+          "max": 2000,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              250,
+              1000
+            ],
+            "safe_max": [
+              2,
+              2000
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "drawdown",
+          "field": "",
+          "range": [
+            -100,
+            0
+          ],
+          "levels": [],
+          "pane": "own",
+          "role": "line"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [],
+      "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "period"
+          ]
+        ],
+        "scales": [
+          [
+            1
+          ]
+        ],
+        "candles": 0
+      },
+      "convergence": null,
+      "cumulative": false,
+      "i18n": {
+        "name": "buildingBlocks.ATH_DRAWDOWN.name",
+        "description": "buildingBlocks.ATH_DRAWDOWN.description",
+        "params": {
+          "period": "buildingBlocks.ATH_DRAWDOWN.params.period"
+        },
+        "outputs": {
+          "drawdown": "buildingBlocks.ATH_DRAWDOWN.outputs.drawdown"
+        }
+      },
+      "source": "Drawdown from the high: (close / highest high of the last `period` candles - 1) * 100"
+    },
+    {
       "id": "ZSCORE",
       "order": 206,
       "kind": "indicator",
@@ -4155,6 +4324,97 @@
         }
       },
       "source": "Volume-weighted average of the typical price (high + low + close) / 3, restarting at each UTC day, week (Monday) or month"
+    },
+    {
+      "id": "VWAP_BANDS",
+      "order": 257,
+      "kind": "indicator",
+      "category": "volume",
+      "params": [
+        {
+          "name": "anchor",
+          "type": "select",
+          "default": "day",
+          "options": [
+            "day",
+            "week",
+            "month"
+          ],
+          "optimisable": false
+        },
+        {
+          "name": "multiplier",
+          "type": "float",
+          "default": 2.0,
+          "min": 0.1,
+          "max": 5.0,
+          "step": 0.1,
+          "decimals": 1,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              1.0,
+              4.0
+            ],
+            "safe_max": [
+              0.1,
+              5.0
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "vwap",
+          "field": "",
+          "range": null,
+          "levels": [],
+          "pane": "price",
+          "role": "line"
+        },
+        {
+          "key": "upper",
+          "field": "upper",
+          "range": null,
+          "levels": [],
+          "pane": "price",
+          "role": "line"
+        },
+        {
+          "key": "lower",
+          "field": "lower",
+          "range": null,
+          "levels": [],
+          "pane": "price",
+          "role": "line"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [],
+      "warmup": {
+        "sessions": 1,
+        "param": "anchor"
+      },
+      "lookback": null,
+      "convergence": null,
+      "cumulative": false,
+      "i18n": {
+        "name": "buildingBlocks.VWAP_BANDS.name",
+        "description": "buildingBlocks.VWAP_BANDS.description",
+        "params": {
+          "anchor": "buildingBlocks.VWAP_BANDS.params.anchor",
+          "multiplier": "buildingBlocks.VWAP_BANDS.params.multiplier"
+        },
+        "outputs": {
+          "vwap": "buildingBlocks.VWAP_BANDS.outputs.vwap",
+          "upper": "buildingBlocks.VWAP_BANDS.outputs.upper",
+          "lower": "buildingBlocks.VWAP_BANDS.outputs.lower"
+        }
+      },
+      "source": "VWAP_SESSION with bands at multiplier volume-weighted standard deviations of the typical price from the session start: sigma^2 = sum(v * tp^2) / sum(v) - vwap^2"
     },
     {
       "id": "CMF",
@@ -7058,6 +7318,1334 @@
         }
       },
       "source": "TA-Lib CDLXSIDEGAP3METHODS"
+    },
+    {
+      "id": "DIVERGENCE",
+      "order": 700,
+      "kind": "market_event",
+      "category": "market_events",
+      "params": [
+        {
+          "name": "oscillator",
+          "type": "select",
+          "default": "RSI",
+          "options": [
+            "RSI",
+            "MFI",
+            "CCI",
+            "MOM",
+            "ROC",
+            "WILLR",
+            "CMO"
+          ],
+          "optimisable": true,
+          "hyperopt": {
+            "choices": [
+              "RSI",
+              "MFI",
+              "CCI",
+              "MOM",
+              "ROC",
+              "WILLR",
+              "CMO"
+            ]
+          }
+        },
+        {
+          "name": "osc_period",
+          "type": "int",
+          "default": 14,
+          "min": 2,
+          "max": 100,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              7,
+              28
+            ],
+            "safe_max": [
+              2,
+              100
+            ]
+          }
+        },
+        {
+          "name": "form",
+          "type": "select",
+          "default": "regular",
+          "options": [
+            "regular",
+            "hidden"
+          ],
+          "optimisable": true,
+          "hyperopt": {
+            "choices": [
+              "regular",
+              "hidden"
+            ]
+          }
+        },
+        {
+          "name": "left",
+          "type": "int",
+          "default": 5,
+          "min": 1,
+          "max": 50,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              2,
+              10
+            ],
+            "safe_max": [
+              1,
+              50
+            ]
+          }
+        },
+        {
+          "name": "right",
+          "type": "int",
+          "default": 5,
+          "min": 1,
+          "max": 50,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              2,
+              10
+            ],
+            "safe_max": [
+              1,
+              50
+            ]
+          }
+        },
+        {
+          "name": "max_gap",
+          "type": "int",
+          "default": 60,
+          "min": 5,
+          "max": 500,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              30,
+              120
+            ],
+            "safe_max": [
+              5,
+              500
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own",
+          "role": "signal"
+        },
+        {
+          "key": "low",
+          "field": "low",
+          "range": null,
+          "levels": [],
+          "pane": "price",
+          "role": "level"
+        },
+        {
+          "key": "high",
+          "field": "high",
+          "range": null,
+          "levels": [],
+          "pane": "price",
+          "role": "level"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": {
+        "candles": 0,
+        "param": "right"
+      },
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "osc_period"
+          ],
+          [
+            "left"
+          ],
+          [
+            "right"
+          ]
+        ],
+        "scales": [
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ],
+        "candles": 0
+      },
+      "convergence": {
+        "stages": [
+          [
+            "osc_period"
+          ],
+          [
+            "left"
+          ],
+          [
+            "max_gap"
+          ],
+          [
+            "right"
+          ]
+        ],
+        "scales": [
+          [
+            7
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ],
+        "candles": 0
+      },
+      "cumulative": false,
+      "i18n": {
+        "name": "buildingBlocks.DIVERGENCE.name",
+        "description": "buildingBlocks.DIVERGENCE.description",
+        "params": {
+          "oscillator": "buildingBlocks.DIVERGENCE.params.oscillator",
+          "osc_period": "buildingBlocks.DIVERGENCE.params.osc_period",
+          "form": "buildingBlocks.DIVERGENCE.params.form",
+          "left": "buildingBlocks.DIVERGENCE.params.left",
+          "right": "buildingBlocks.DIVERGENCE.params.right",
+          "max_gap": "buildingBlocks.DIVERGENCE.params.max_gap"
+        },
+        "outputs": {
+          "signal": "buildingBlocks.DIVERGENCE.outputs.signal",
+          "low": "buildingBlocks.DIVERGENCE.outputs.low",
+          "high": "buildingBlocks.DIVERGENCE.outputs.high"
+        }
+      },
+      "source": "Regular and hidden divergence (Murphy 1999, ch. 10; Brown 1999) between consecutive confirmed swing lows or highs (Williams fractals of left and right candles) and TA-Lib's RSI, MFI, CCI, MOM, ROC, WILLR or CMO"
+    },
+    {
+      "id": "SWING",
+      "order": 710,
+      "kind": "market_event",
+      "category": "market_events",
+      "params": [
+        {
+          "name": "left",
+          "type": "int",
+          "default": 5,
+          "min": 1,
+          "max": 50,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              2,
+              10
+            ],
+            "safe_max": [
+              1,
+              50
+            ]
+          }
+        },
+        {
+          "name": "right",
+          "type": "int",
+          "default": 5,
+          "min": 1,
+          "max": 50,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              2,
+              10
+            ],
+            "safe_max": [
+              1,
+              50
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own",
+          "role": "signal"
+        },
+        {
+          "key": "low",
+          "field": "low",
+          "range": null,
+          "levels": [],
+          "pane": "price",
+          "role": "level"
+        },
+        {
+          "key": "high",
+          "field": "high",
+          "range": null,
+          "levels": [],
+          "pane": "price",
+          "role": "level"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": {
+        "candles": 0,
+        "param": "right"
+      },
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "left"
+          ],
+          [
+            "right"
+          ]
+        ],
+        "scales": [
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ],
+        "candles": 0
+      },
+      "convergence": null,
+      "cumulative": false,
+      "i18n": {
+        "name": "buildingBlocks.SWING.name",
+        "description": "buildingBlocks.SWING.description",
+        "params": {
+          "left": "buildingBlocks.SWING.params.left",
+          "right": "buildingBlocks.SWING.params.right"
+        },
+        "outputs": {
+          "signal": "buildingBlocks.SWING.outputs.signal",
+          "low": "buildingBlocks.SWING.outputs.low",
+          "high": "buildingBlocks.SWING.outputs.high"
+        }
+      },
+      "source": "Swing low and swing high: a low strictly below the `left` lows before it and not above the `right` lows after it, and the mirror on highs (Williams fractals of any width), confirmed `right` candles later"
+    },
+    {
+      "id": "STRUCTURE",
+      "order": 720,
+      "kind": "market_event",
+      "category": "market_events",
+      "params": [
+        {
+          "name": "left",
+          "type": "int",
+          "default": 5,
+          "min": 1,
+          "max": 50,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              2,
+              10
+            ],
+            "safe_max": [
+              1,
+              50
+            ]
+          }
+        },
+        {
+          "name": "right",
+          "type": "int",
+          "default": 5,
+          "min": 1,
+          "max": 50,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              2,
+              10
+            ],
+            "safe_max": [
+              1,
+              50
+            ]
+          }
+        },
+        {
+          "name": "break_type",
+          "type": "select",
+          "default": "any",
+          "options": [
+            "any",
+            "bos",
+            "choch"
+          ],
+          "optimisable": true,
+          "hyperopt": {
+            "choices": [
+              "any",
+              "bos",
+              "choch"
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own",
+          "role": "signal"
+        },
+        {
+          "key": "low",
+          "field": "low",
+          "range": null,
+          "levels": [],
+          "pane": "price",
+          "role": "level"
+        },
+        {
+          "key": "high",
+          "field": "high",
+          "range": null,
+          "levels": [],
+          "pane": "price",
+          "role": "level"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": {
+        "candles": 0,
+        "param": null
+      },
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "left"
+          ],
+          [
+            "right"
+          ]
+        ],
+        "scales": [
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ],
+        "candles": 0
+      },
+      "convergence": {
+        "stages": [
+          [
+            "left"
+          ],
+          [
+            "right"
+          ]
+        ],
+        "scales": [
+          [
+            4
+          ],
+          [
+            6
+          ]
+        ],
+        "candles": 20
+      },
+      "cumulative": false,
+      "i18n": {
+        "name": "buildingBlocks.STRUCTURE.name",
+        "description": "buildingBlocks.STRUCTURE.description",
+        "params": {
+          "left": "buildingBlocks.STRUCTURE.params.left",
+          "right": "buildingBlocks.STRUCTURE.params.right",
+          "break_type": "buildingBlocks.STRUCTURE.params.break_type"
+        },
+        "outputs": {
+          "signal": "buildingBlocks.STRUCTURE.outputs.signal",
+          "low": "buildingBlocks.STRUCTURE.outputs.low",
+          "high": "buildingBlocks.STRUCTURE.outputs.high"
+        }
+      },
+      "source": "Market structure: a close above the latest confirmed swing high (bullish) or below the latest confirmed swing low (bearish), each swing broken once; a break of structure (BOS) continues the last break's direction, a change of character (CHOCH) reverses it"
+    },
+    {
+      "id": "FVG",
+      "order": 730,
+      "kind": "market_event",
+      "category": "market_events",
+      "params": [
+        {
+          "name": "min_size",
+          "type": "float",
+          "default": 0.0,
+          "min": 0.0,
+          "max": 5.0,
+          "step": 0.01,
+          "decimals": 2,
+          "optimisable": false
+        }
+      ],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own",
+          "role": "signal"
+        },
+        {
+          "key": "bull_top",
+          "field": "bull_top",
+          "range": null,
+          "levels": [],
+          "pane": "price",
+          "role": "level"
+        },
+        {
+          "key": "bull_bottom",
+          "field": "bull_bottom",
+          "range": null,
+          "levels": [],
+          "pane": "price",
+          "role": "level"
+        },
+        {
+          "key": "bear_top",
+          "field": "bear_top",
+          "range": null,
+          "levels": [],
+          "pane": "price",
+          "role": "level"
+        },
+        {
+          "key": "bear_bottom",
+          "field": "bear_bottom",
+          "range": null,
+          "levels": [],
+          "pane": "price",
+          "role": "level"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": {
+        "candles": 1,
+        "param": null
+      },
+      "directions": [
+        "bullish",
+        "bearish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "scales": [],
+        "candles": 2
+      },
+      "convergence": null,
+      "cumulative": false,
+      "i18n": {
+        "name": "buildingBlocks.FVG.name",
+        "description": "buildingBlocks.FVG.description",
+        "params": {
+          "min_size": "buildingBlocks.FVG.params.min_size"
+        },
+        "outputs": {
+          "signal": "buildingBlocks.FVG.outputs.signal",
+          "bull_top": "buildingBlocks.FVG.outputs.bull_top",
+          "bull_bottom": "buildingBlocks.FVG.outputs.bull_bottom",
+          "bear_top": "buildingBlocks.FVG.outputs.bear_top",
+          "bear_bottom": "buildingBlocks.FVG.outputs.bear_bottom"
+        }
+      },
+      "source": "Fair-value gap (ICT): candles 1-3 where candle 3's low is above candle 1's high (bullish, the gap from that high to that low) or candle 3's high is below candle 1's low (bearish), the gap at least min_size % of candle 2's close; confirmed on candle 3"
+    },
+    {
+      "id": "QFL",
+      "order": 740,
+      "kind": "market_event",
+      "category": "market_events",
+      "params": [
+        {
+          "name": "left",
+          "type": "int",
+          "default": 5,
+          "min": 1,
+          "max": 50,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              2,
+              10
+            ],
+            "safe_max": [
+              1,
+              50
+            ]
+          }
+        },
+        {
+          "name": "right",
+          "type": "int",
+          "default": 5,
+          "min": 1,
+          "max": 50,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              2,
+              10
+            ],
+            "safe_max": [
+              1,
+              50
+            ]
+          }
+        },
+        {
+          "name": "bounce",
+          "type": "float",
+          "default": 3.0,
+          "min": 0.5,
+          "max": 20.0,
+          "step": 0.1,
+          "decimals": 1,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              1.5,
+              6.0
+            ],
+            "safe_max": [
+              0.5,
+              20.0
+            ]
+          }
+        },
+        {
+          "name": "crack",
+          "type": "float",
+          "default": 3.0,
+          "min": 0.5,
+          "max": 20.0,
+          "step": 0.1,
+          "decimals": 1,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              1.5,
+              6.0
+            ],
+            "safe_max": [
+              0.5,
+              20.0
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "signal",
+          "field": "",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [],
+          "pane": "own",
+          "role": "signal"
+        },
+        {
+          "key": "base",
+          "field": "base",
+          "range": null,
+          "levels": [],
+          "pane": "price",
+          "role": "level"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": {
+        "candles": 0,
+        "param": null
+      },
+      "directions": [
+        "bullish"
+      ],
+      "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "left"
+          ],
+          [
+            "right"
+          ]
+        ],
+        "scales": [
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ],
+        "candles": 0
+      },
+      "convergence": {
+        "stages": [
+          [
+            "left"
+          ],
+          [
+            "right"
+          ]
+        ],
+        "scales": [
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ],
+        "candles": 900
+      },
+      "cumulative": false,
+      "i18n": {
+        "name": "buildingBlocks.QFL.name",
+        "description": "buildingBlocks.QFL.description",
+        "params": {
+          "left": "buildingBlocks.QFL.params.left",
+          "right": "buildingBlocks.QFL.params.right",
+          "bounce": "buildingBlocks.QFL.params.bounce",
+          "crack": "buildingBlocks.QFL.params.crack"
+        },
+        "outputs": {
+          "signal": "buildingBlocks.QFL.outputs.signal",
+          "base": "buildingBlocks.QFL.outputs.base"
+        }
+      },
+      "source": "QFL base crack (Quickfingers Luc, as 3Commas and Gainium describe it): a swing low price then bounced `bounce` % from becomes the base; a close `crack` % below it cracks the base, once. Its convergence is a percentile, not a bound: the 98th of 200 random walks of 12,000 candles, volatility 0.05% to 3% per candle, wicks of one and five times it, starts every 149 candles, at the corners of every parameter"
+    },
+    {
+      "id": "LAGUERRE_RSI",
+      "order": 750,
+      "kind": "indicator",
+      "category": "momentum",
+      "params": [
+        {
+          "name": "gamma",
+          "type": "float",
+          "default": 0.5,
+          "min": 0.0,
+          "max": 0.9,
+          "step": 0.01,
+          "decimals": 2,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              0.25,
+              0.9
+            ],
+            "safe_max": [
+              0.0,
+              0.9
+            ]
+          }
+        },
+        {
+          "name": "source",
+          "type": "select",
+          "default": "close",
+          "options": [
+            "open",
+            "high",
+            "low",
+            "close"
+          ],
+          "column": true,
+          "optimisable": true,
+          "hyperopt": {
+            "choices": [
+              "open",
+              "high",
+              "low",
+              "close"
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "rsi",
+          "field": "",
+          "range": [
+            0,
+            1
+          ],
+          "levels": [
+            0.2,
+            0.8
+          ],
+          "pane": "own",
+          "role": "line"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [],
+      "warmup": null,
+      "lookback": {
+        "stages": [],
+        "scales": [],
+        "candles": 1
+      },
+      "convergence": {
+        "stages": [],
+        "scales": [],
+        "candles": 300
+      },
+      "cumulative": false,
+      "i18n": {
+        "name": "buildingBlocks.LAGUERRE_RSI.name",
+        "description": "buildingBlocks.LAGUERRE_RSI.description",
+        "params": {
+          "gamma": "buildingBlocks.LAGUERRE_RSI.params.gamma",
+          "source": "buildingBlocks.LAGUERRE_RSI.params.source"
+        },
+        "outputs": {
+          "rsi": "buildingBlocks.LAGUERRE_RSI.outputs.rsi"
+        }
+      },
+      "source": "Laguerre RSI, Ehlers, Cybernetic Analysis for Stocks and Futures (2004), ch. 14: L0 = (1 - g) p + g L0[1]; Lk = -g L(k-1) + L(k-1)[1] + g Lk[1] for k = 1..3; RSI = CU / (CU + CD) over the three differences, held where CU + CD = 0; the filters start at the first price"
+    },
+    {
+      "id": "SSL",
+      "order": 760,
+      "kind": "indicator",
+      "category": "trend",
+      "params": [
+        {
+          "name": "period",
+          "type": "int",
+          "default": 10,
+          "min": 2,
+          "max": 200,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              5,
+              20
+            ],
+            "safe_max": [
+              2,
+              200
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "up",
+          "field": "up",
+          "range": null,
+          "levels": [],
+          "pane": "price",
+          "role": "line"
+        },
+        {
+          "key": "down",
+          "field": "down",
+          "range": null,
+          "levels": [],
+          "pane": "price",
+          "role": "line"
+        },
+        {
+          "key": "direction",
+          "field": "direction",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [
+            0
+          ],
+          "pane": "own",
+          "role": "line"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [],
+      "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "period"
+          ]
+        ],
+        "scales": [
+          [
+            1
+          ]
+        ],
+        "candles": 0
+      },
+      "convergence": {
+        "stages": [
+          [
+            "period"
+          ]
+        ],
+        "scales": [
+          [
+            2
+          ]
+        ],
+        "candles": 1000
+      },
+      "cumulative": false,
+      "i18n": {
+        "name": "buildingBlocks.SSL.name",
+        "description": "buildingBlocks.SSL.description",
+        "params": {
+          "period": "buildingBlocks.SSL.params.period"
+        },
+        "outputs": {
+          "up": "buildingBlocks.SSL.outputs.up",
+          "down": "buildingBlocks.SSL.outputs.down",
+          "direction": "buildingBlocks.SSL.outputs.direction"
+        }
+      },
+      "source": "SSL channel, Beckers (TradingView, 2016): the SMAs of the highs and the lows over period; the direction turns up on a close above the high SMA and down on a close below the low SMA, else holds (0 until the first such close); up is the high SMA and down the low SMA, swapped while the direction is down. Its convergence is a percentile, not a bound: the 98th of 200 random walks of 12,000 candles, volatility 0.05% to 3% per candle, wicks of one and five times it, starts every 149 candles, at the corners of every parameter"
+    },
+    {
+      "id": "VFI",
+      "order": 770,
+      "kind": "indicator",
+      "category": "volume",
+      "params": [
+        {
+          "name": "length",
+          "type": "int",
+          "default": 130,
+          "min": 30,
+          "max": 500,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              65,
+              260
+            ],
+            "safe_max": [
+              30,
+              500
+            ]
+          }
+        },
+        {
+          "name": "coef",
+          "type": "float",
+          "default": 0.2,
+          "min": 0.0,
+          "max": 1.0,
+          "step": 0.01,
+          "decimals": 2,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              0.1,
+              0.4
+            ],
+            "safe_max": [
+              0.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "name": "vcoef",
+          "type": "float",
+          "default": 2.5,
+          "min": 1.0,
+          "max": 10.0,
+          "step": 0.1,
+          "decimals": 1,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              1.25,
+              5.0
+            ],
+            "safe_max": [
+              1.0,
+              10.0
+            ]
+          }
+        },
+        {
+          "name": "ma_length",
+          "type": "int",
+          "default": 5,
+          "min": 2,
+          "max": 50,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              2,
+              10
+            ],
+            "safe_max": [
+              2,
+              50
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "vfi",
+          "field": "",
+          "range": null,
+          "levels": [
+            0
+          ],
+          "pane": "own",
+          "role": "line"
+        },
+        {
+          "key": "ma",
+          "field": "ma",
+          "range": null,
+          "levels": [
+            0
+          ],
+          "pane": "own",
+          "role": "line"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [],
+      "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "length"
+          ],
+          [
+            "length"
+          ],
+          [
+            "ma_length"
+          ]
+        ],
+        "scales": [
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ],
+        "candles": 3
+      },
+      "convergence": {
+        "stages": [
+          [
+            "length"
+          ],
+          [
+            "length"
+          ],
+          [
+            "ma_length"
+          ]
+        ],
+        "scales": [
+          [
+            1.2
+          ],
+          [
+            1.2
+          ],
+          [
+            8
+          ]
+        ],
+        "candles": 30
+      },
+      "cumulative": false,
+      "i18n": {
+        "name": "buildingBlocks.VFI.name",
+        "description": "buildingBlocks.VFI.description",
+        "params": {
+          "length": "buildingBlocks.VFI.params.length",
+          "coef": "buildingBlocks.VFI.params.coef",
+          "vcoef": "buildingBlocks.VFI.params.vcoef",
+          "ma_length": "buildingBlocks.VFI.params.ma_length"
+        },
+        "outputs": {
+          "vfi": "buildingBlocks.VFI.outputs.vfi",
+          "ma": "buildingBlocks.VFI.outputs.ma"
+        }
+      },
+      "source": "Volume Flow Indicator, Katsanos, 'Using Money Flow to Stay with the Trend', Technical Analysis of Stocks & Commodities, June 2004: typical price tp = (H + L + C) / 3; cutoff = coef * stdev(ln tp - ln tp[1], 30) * C; vave = SMA(V, length)[1]; vc = min(V, vcoef * vave); vcp = vc if tp - tp[1] > cutoff, -vc if < -cutoff, else 0; VFI = EMA(sum(vcp, length) / vave, 3), undefined where no volume traded over the window. The 3-candle EMA is Katsanos's; freqtrade's technical.vfi leaves VFI unsmoothed by default. ma = EMA(VFI, ma_length) is not Katsanos's: the signal line common platform ports add"
+    },
+    {
+      "id": "PMAX",
+      "order": 780,
+      "kind": "indicator",
+      "category": "trend",
+      "params": [
+        {
+          "name": "length",
+          "type": "int",
+          "default": 10,
+          "min": 2,
+          "max": 200,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              5,
+              20
+            ],
+            "safe_max": [
+              2,
+              200
+            ]
+          }
+        },
+        {
+          "name": "ma_type",
+          "type": "select",
+          "default": "EMA",
+          "options": [
+            "EMA",
+            "SMA",
+            "WMA"
+          ],
+          "optimisable": true,
+          "hyperopt": {
+            "choices": [
+              "EMA",
+              "SMA",
+              "WMA"
+            ]
+          }
+        },
+        {
+          "name": "period",
+          "type": "int",
+          "default": 10,
+          "min": 1,
+          "max": 100,
+          "period": true,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              5,
+              20
+            ],
+            "safe_max": [
+              1,
+              100
+            ]
+          }
+        },
+        {
+          "name": "multiplier",
+          "type": "float",
+          "default": 3.0,
+          "min": 0.1,
+          "max": 10.0,
+          "step": 0.1,
+          "decimals": 1,
+          "optimisable": true,
+          "hyperopt": {
+            "default": [
+              1.5,
+              6.0
+            ],
+            "safe_max": [
+              0.1,
+              10.0
+            ]
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "pmax",
+          "field": "",
+          "range": null,
+          "levels": [],
+          "pane": "price",
+          "role": "line"
+        },
+        {
+          "key": "mavg",
+          "field": "mavg",
+          "range": null,
+          "levels": [],
+          "pane": "price",
+          "role": "line"
+        },
+        {
+          "key": "direction",
+          "field": "direction",
+          "range": [
+            -1,
+            1
+          ],
+          "levels": [
+            0
+          ],
+          "pane": "own",
+          "role": "line"
+        }
+      ],
+      "min_engine": "2025.10",
+      "legacy": false,
+      "replaced_by": null,
+      "confirmation_delay": null,
+      "directions": [],
+      "warmup": null,
+      "lookback": {
+        "stages": [
+          [
+            "length",
+            "period"
+          ]
+        ],
+        "scales": [
+          [
+            1,
+            1
+          ]
+        ],
+        "candles": 0
+      },
+      "convergence": {
+        "stages": [],
+        "scales": [],
+        "candles": 5000
+      },
+      "cumulative": false,
+      "i18n": {
+        "name": "buildingBlocks.PMAX.name",
+        "description": "buildingBlocks.PMAX.description",
+        "params": {
+          "length": "buildingBlocks.PMAX.params.length",
+          "ma_type": "buildingBlocks.PMAX.params.ma_type",
+          "period": "buildingBlocks.PMAX.params.period",
+          "multiplier": "buildingBlocks.PMAX.params.multiplier"
+        },
+        "outputs": {
+          "pmax": "buildingBlocks.PMAX.outputs.pmax",
+          "mavg": "buildingBlocks.PMAX.outputs.mavg",
+          "direction": "buildingBlocks.PMAX.outputs.direction"
+        }
+      },
+      "source": "PMax (Profit Maximizer), Ozbilgic (TradingView, 2020): MAvg = MA(hl2, length); long stop = MAvg - multiplier * ATR(period), raised only while MAvg stays above the previous one; short stop = MAvg + multiplier * ATR, lowered only while MAvg stays below the previous one; the direction starts long and turns short when MAvg falls below the previous long stop, long when it rises above the previous short stop; PMax is the stop of the current direction. Its convergence is a percentile, not a bound: the 98th of 200 random walks of 12,000 candles, volatility 0.05% to 3% per candle, wicks of one and five times it, starts every 149 candles, at the corners of every parameter, every MA type alike, capped at 5000 candles; a calm market with a wide multiplier can carry the stop longer. Ozbilgic's script is published under the Mozilla Public License 2.0, as it states; this is written from the formula, not from the script"
     }
   ]
 }

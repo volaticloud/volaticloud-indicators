@@ -1,4 +1,10 @@
-"""Session-anchored building blocks: VWAP and Pivot points (VolatiCloud #5110).
+"""Session-anchored building blocks: VWAP and Pivot points (VolatiCloud #5110),
+VWAP bands and session levels (#5117).
+
+The anchor is a calendar session, not a user-chosen candle: research/21's
+Wave 2 rows 2 and 3 ("anchored / session VWAP with sigma bands (day/week/month
+anchor)", "previous day/week high/low/open/close"; Gainium and TradingView
+offer both) are the demand.
 
 A session is the UTC day, week (from Monday) or month a candle opens in. A
 block reads only the candles of the current session and of sessions already
@@ -11,6 +17,7 @@ import pandas as pd
 from ..errors import BuildingBlockError
 from ..registry import Entry, Output, Param, SessionWarmup, block
 from ._order import ORDER
+from ._params import factor
 
 ANCHORS = ("day", "week", "month")
 
@@ -77,6 +84,35 @@ def vwap_session(df: pd.DataFrame, p: dict) -> pd.DataFrame:
     return pd.DataFrame({"vwap": value.to_numpy(dtype=float)}, index=df.index)
 
 
+def previous_session(df: pd.DataFrame, anchor: str) -> tuple[pd.DataFrame, pd.Series]:
+    """Each session's calendar-previous session's high, low and close, one row
+    per session (NaN unless the data holds that session whole: never an older
+    session standing in for it), and each candle's session key."""
+    start, complete = sessions(df, anchor)
+    priced = df[["high", "low", "close"]].notna().all(axis=1)
+    per = pd.DataFrame(
+        {
+            "high": df["high"].groupby(start).max(),
+            "low": df["low"].groupby(start).min(),
+            "close": df["close"].groupby(start).last(),
+            "complete": (complete & priced).groupby(start).all(),
+        }
+    )
+    prev = per.shift(1)
+    calendar_previous = pd.Series(
+        per.index.to_series().shift(1).to_numpy() == previous_start(per.index, anchor), index=per.index
+    )
+    prev.loc[~(calendar_previous & (prev["complete"] == True)), ["high", "low", "close"]] = float("nan")  # noqa: E712
+    return prev[["high", "low", "close"]], start
+
+
+def per_candle(per_session: pd.DataFrame, keys: pd.Series, index) -> pd.DataFrame:
+    """Session rows spread over the candles of each session."""
+    out = per_session.reindex(keys.to_numpy())
+    out.index = index
+    return out.astype(float)
+
+
 @block(
     Entry(
         id="PIVOT_SESSION",
@@ -104,24 +140,7 @@ def vwap_session(df: pd.DataFrame, p: dict) -> pd.DataFrame:
     )
 )
 def pivot_session(df: pd.DataFrame, p: dict) -> pd.DataFrame:
-    start, complete = sessions(df, p["anchor"])
-    keys = start
-    priced = df[["high", "low", "close"]].notna().all(axis=1)
-    per = pd.DataFrame(
-        {
-            "high": df["high"].groupby(keys).max(),
-            "low": df["low"].groupby(keys).min(),
-            "close": df["close"].groupby(keys).last(),
-            "complete": (complete & priced).groupby(keys).all(),
-        }
-    )
-    # Each session reads its calendar-previous session, and only when the data
-    # holds that one whole: never an older session standing in for it.
-    prev = per.shift(1)
-    calendar_previous = pd.Series(
-        per.index.to_series().shift(1).to_numpy() == previous_start(per.index, p["anchor"]), index=per.index
-    )
-    prev.loc[~(calendar_previous & (prev["complete"] == True)), ["high", "low", "close"]] = float("nan")  # noqa: E712
+    prev, keys = previous_session(df, p["anchor"])
     h, low, c = prev["high"], prev["low"], prev["close"]
     pp = (h + low + c) / 3
     levels = pd.DataFrame(
@@ -135,6 +154,94 @@ def pivot_session(df: pd.DataFrame, p: dict) -> pd.DataFrame:
             "s3": low - 2 * (h - pp),
         }
     )
-    out = levels.reindex(keys.to_numpy())
-    out.index = df.index
-    return out.astype(float)
+    return per_candle(levels, keys, df.index)
+
+
+@block(
+    Entry(
+        id="SESSION_LEVELS",
+        order=ORDER["SESSION_LEVELS"],
+        kind="indicator",
+        category="trend",
+        params=(anchor(),),
+        outputs=(
+            Output("open", "open", pane="price"),
+            Output("high", "high", pane="price"),
+            Output("low", "low", pane="price"),
+            Output("prev_high", "prev_high", pane="price"),
+            Output("prev_low", "prev_low", pane="price"),
+            Output("prev_close", "prev_close", pane="price"),
+        ),
+        # The previous session whole, and the current one begun.
+        warmup=SessionWarmup(sessions=2),
+        source=(
+            "Session levels of the UTC day, week (Monday) or month: the current session's open and its high and "
+            "low so far (through this candle), and the previous complete session's high, low and close; "
+            "missing for a session the data does not hold from its start"
+        ),
+    )
+)
+def session_levels(df: pd.DataFrame, p: dict) -> pd.DataFrame:
+    prev, keys = previous_session(df, p["anchor"])
+    _, complete = sessions(df, p["anchor"])
+    out = per_candle(prev, keys, df.index).rename(
+        columns={"high": "prev_high", "low": "prev_low", "close": "prev_close"}
+    )
+    current = pd.DataFrame(
+        {
+            "open": df["open"].groupby(keys).transform("first"),
+            "high": df["high"].groupby(keys).cummax(),
+            "low": df["low"].groupby(keys).cummin(),
+        },
+        index=df.index,
+    ).where(complete, float("nan"))
+    return pd.concat([current, out], axis=1)[["open", "high", "low", "prev_high", "prev_low", "prev_close"]].astype(
+        float
+    )
+
+
+@block(
+    Entry(
+        id="VWAP_BANDS",
+        order=ORDER["VWAP_BANDS"],
+        kind="indicator",
+        category="volume",
+        params=(anchor(), factor("multiplier", 2.0, 0.1, 5.0, decimals=1)),
+        outputs=(
+            Output("vwap", "", pane="price"),
+            Output("upper", "upper", pane="price"),
+            Output("lower", "lower", pane="price"),
+        ),
+        warmup=SessionWarmup(sessions=1),
+        source=(
+            "VWAP_SESSION with bands at multiplier volume-weighted standard deviations of the typical price "
+            "from the session start: sigma^2 = sum(v * tp^2) / sum(v) - vwap^2"
+        ),
+    )
+)
+def vwap_bands(df: pd.DataFrame, p: dict) -> pd.DataFrame:
+    start, complete = sessions(df, p["anchor"])
+    typical = (df["high"] + df["low"] + df["close"]) / 3
+    priced = typical.notna()
+    volume = df["volume"].where(priced & df["volume"].notna(), 0.0)
+    tp = typical.where(priced, 0.0)
+    v = volume.groupby(start).cumsum().where(lambda s: s > 0)
+    vwap = (tp * volume).groupby(start).cumsum() / v
+    # The variance from deviations off the session's first price, known from
+    # its first candle: squaring prices near 30000 directly would cancel away
+    # the digits that matter.
+    x = tp - tp.groupby(start).transform("first")
+    mean_x = (x * volume).groupby(start).cumsum() / v
+    variance = (x * x * volume).groupby(start).cumsum() / v - mean_x * mean_x
+    # Rounding can leave a tiny negative where every price is the same.
+    sd = variance.clip(lower=0) ** 0.5
+    keep = complete & priced
+    band = p["multiplier"] * sd
+    return pd.DataFrame(
+        {
+            "vwap": vwap.where(keep).to_numpy(dtype=float),
+            "upper": (vwap + band).where(keep).to_numpy(dtype=float),
+            "lower": (vwap - band).where(keep).to_numpy(dtype=float),
+        },
+        index=df.index,
+    )

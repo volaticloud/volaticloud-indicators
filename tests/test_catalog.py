@@ -90,11 +90,40 @@ PRICE_PANE = {
     ("KC", "lower"),
     ("VWAP", "vwap"),
     ("VWAP_SESSION", "vwap"),
+    ("VWAP_BANDS", "vwap"),
+    ("VWAP_BANDS", "upper"),
+    ("VWAP_BANDS", "lower"),
+    ("SESSION_LEVELS", "open"),
+    ("SESSION_LEVELS", "high"),
+    ("SESSION_LEVELS", "low"),
+    ("SESSION_LEVELS", "prev_high"),
+    ("SESSION_LEVELS", "prev_low"),
+    ("SESSION_LEVELS", "prev_close"),
+    ("DIVERGENCE", "low"),
+    ("DIVERGENCE", "high"),
+    ("SWING", "low"),
+    ("SWING", "high"),
+    ("STRUCTURE", "low"),
+    ("STRUCTURE", "high"),
+    ("FVG", "bull_top"),
+    ("FVG", "bull_bottom"),
+    ("FVG", "bear_top"),
+    ("FVG", "bear_bottom"),
+    ("QFL", "base"),
+    ("SSL", "up"),
+    ("SSL", "down"),
+    ("PMAX", "pmax"),
+    ("PMAX", "mavg"),
 }
 
 # The conventional levels an output is read against.
 LEVELS = {
     ("RSI", "rsi"): [30, 70],
+    ("LAGUERRE_RSI", "rsi"): [0.2, 0.8],
+    ("SSL", "direction"): [0],
+    ("PMAX", "direction"): [0],
+    ("VFI", "vfi"): [0],
+    ("VFI", "ma"): [0],
     ("STOCH", "k"): [20, 80],
     ("STOCH", "d"): [20, 80],
     ("STOCH_RSI", "k"): [20, 80],
@@ -143,6 +172,7 @@ PALETTE = [
     "SUPERTREND_TRAILING",
     "PIVOT",
     "PIVOT_SESSION",
+    "SESSION_LEVELS",
     "RSI",
     "STOCH",
     "STOCH_RSI",
@@ -157,6 +187,7 @@ PALETTE = [
     "ATR",
     "NATR",
     "STDDEV",
+    "ATH_DRAWDOWN",
     "ZSCORE",
     "BB",
     "KC",
@@ -164,6 +195,7 @@ PALETTE = [
     "MFI",
     "VWAP",
     "VWAP_SESSION",
+    "VWAP_BANDS",
     "CMF",
     "AD",
     "ADOSC",
@@ -228,6 +260,15 @@ PALETTE = [
     "CDL_UNIQUE_THREE_RIVER",
     "CDL_UPSIDE_GAP_TWO_CROWS",
     "CDL_GAP_THREE_METHODS",
+    "DIVERGENCE",
+    "SWING",
+    "STRUCTURE",
+    "FVG",
+    "QFL",
+    "LAGUERRE_RSI",
+    "SSL",
+    "VFI",
+    "PMAX",
 ]
 
 
@@ -305,7 +346,7 @@ def test_source_is_an_optimisable_categorical_parameter():
             seen += 1
             assert p["optimisable"] is True, b["id"]
             assert p["hyperopt"] == {"choices": ["open", "high", "low", "close"]}, b["id"]
-    assert seen == 11  # SMA, EMA, WMA, DEMA, TEMA, KAMA, MA, LINREG, STDDEV, ZSCORE, KC
+    assert seen == 12  # SMA, EMA, WMA, DEMA, TEMA, KAMA, MA, LINREG, STDDEV, ZSCORE, KC, LAGUERRE_RSI
 
 
 def test_a_categorical_hyperopt_offers_only_the_parameters_options():

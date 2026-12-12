@@ -1,12 +1,12 @@
 # volaticloud-indicators
 
 Building blocks for [Freqtrade](https://www.freqtrade.io) strategies. Today that
-is 32 technical indicators and 61 candle patterns. Counted as distinct
-calculations, the indicators are 39: the Moving Average is one block with
-eight types. Nine more indicators are legacy (frozen; pickers offer their
+is 39 technical indicators, 61 candle patterns and 5 market events. Counted
+as distinct calculations, the indicators are 46: the Moving Average is one
+block with eight types. Nine more indicators are legacy (frozen; pickers offer their
 replacement): the three corrected in wave 0, and the six single averages the
-Moving Average now computes; market events are planned. Every block is
-called the same way, and every block is tested for look-ahead.
+Moving Average now computes. Every block is called the same way, and every
+block is tested for look-ahead.
 
 ```python
 import volaticloud_indicators as vci
@@ -110,7 +110,12 @@ block:
   a reversal, a heavy-tailed first-passage time no formula bounds: their
   declaration is a **percentile, not a bound**, twice the worst seen over 200
   seeds with dense starts (SAR 3400 candles, Supertrend 16 periods plus 2400),
-  and a rarer history can settle later. `cumulative` marks a running total (OBV, A/D): its level depends
+  and a rarer history can settle later. `SSL`, `QFL` and `PMAX` hold a state
+  until an event too: theirs is the 98th percentile over 200 random walks of
+  12,000 candles, calm to wild, with ordinary and heavy wicks. No percentile
+  declaration exceeds 5000 candles (`registry.PERCENTILE_MAX_CANDLES`), past
+  which most exchanges serve no startup history; a calm market with a wide
+  multiplier can carry the state longer. `cumulative` marks a running total (OBV, A/D): its level depends
   on the first candle loaded whatever the history, and only its changes
   converge;
 - for patterns and market events, the `directions` their one `signal` output

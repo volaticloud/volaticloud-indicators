@@ -27,11 +27,18 @@ TALIB_08 = tuple(int(x) for x in talib.__version__.split(".")[:2]) >= (0, 8)
 
 
 def param_sets(block):
-    """Default parameters, plus the smallest allowed value of each numeric parameter."""
+    """Default parameters, the smallest allowed value of each numeric
+    parameter, and each other option of each select parameter that chooses a
+    calculation (STRUCTURE's break_type, PMAX's ma_type; not a source
+    column)."""
     yield {}
     for p in block.entry.params:
         if p.type in ("int", "float") and p.min is not None:
             yield {p.name: p.min if p.type == "float" else int(p.min)}
+        elif p.type == "select" and not p.column:
+            for option in p.options:
+                if option != p.default:
+                    yield {p.name: option}
 
 
 def lookahead(block, df, params):

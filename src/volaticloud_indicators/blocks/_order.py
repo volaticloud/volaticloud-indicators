@@ -2,7 +2,9 @@
 
 The original 27 keep the order the builder always listed them in, ten apart so
 a new block can go between two without renumbering. A correction sits right
-after the legacy block it replaces.
+after the legacy block it replaces. Wave 2's levels sit next to the blocks
+they extend; its Market events and community indicators come after the
+candle Patterns.
 """
 
 ORDER = {
@@ -24,6 +26,7 @@ ORDER = {
     "SUPERTREND_TRAILING": 115,
     "PIVOT": 120,
     "PIVOT_SESSION": 125,
+    "SESSION_LEVELS": 127,  # wave 2 (#5117), after the session pivots
     "RSI": 130,
     "STOCH": 140,
     "STOCH_RSI": 150,
@@ -40,6 +43,7 @@ ORDER = {
     # Wave 1 (#5113).
     "NATR": 202,
     "STDDEV": 204,
+    "ATH_DRAWDOWN": 205,  # wave 2 (#5118)
     "ZSCORE": 206,
     "BB": 210,
     "KC": 220,
@@ -47,6 +51,7 @@ ORDER = {
     "MFI": 240,
     "VWAP": 250,
     "VWAP_SESSION": 255,
+    "VWAP_BANDS": 257,  # wave 2 (#5117), after the session VWAP
     "CMF": 260,
     "AD": 270,
     "ADOSC": 275,
@@ -113,4 +118,15 @@ ORDER = {
     "CDL_UNIQUE_THREE_RIVER": 620,
     "CDL_UPSIDE_GAP_TWO_CROWS": 625,
     "CDL_GAP_THREE_METHODS": 630,
+    # Wave 2. The Market events (#5115-#5118 in the monorepo)...
+    "DIVERGENCE": 700,
+    "SWING": 710,
+    "STRUCTURE": 720,
+    "FVG": 730,
+    "QFL": 740,
+    # ...then the community indicators (#5119).
+    "LAGUERRE_RSI": 750,
+    "SSL": 760,
+    "VFI": 770,
+    "PMAX": 780,
 }

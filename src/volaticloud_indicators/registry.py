@@ -26,6 +26,10 @@ Role = Literal["signal", "level", "line"]
 ROLES = ("signal", "level", "line")
 Direction = Literal["bullish", "bearish"]
 DIRECTIONS = ("bullish", "bearish")
+# The sections a host's picker lists blocks under. A Pattern is in patterns
+# and a Market event in market_events, so each kind has its own section.
+CATEGORIES = ("trend", "momentum", "volatility", "volume", "patterns", "market_events")
+KIND_CATEGORY = {"pattern": "patterns", "market_event": "market_events"}
 # The value a signal reads where a form of that direction fires.
 DIRECTION_SIGN = {"bullish": 1.0, "bearish": -1.0}
 # The output of a Pattern or Market event that says where it fired: +1 a
@@ -133,6 +137,20 @@ class ConfirmationDelay:
     def delay(self, params: dict) -> int:
         """The delay with params (the block's parameter values)."""
         return self.candles + (int(params[self.param]) if self.param is not None else 0)
+
+
+# A block whose state persists until an event (a trailing stop flipping, a
+# base cracking) has no convergence a formula bounds: its declaration is a
+# percentile, not a bound. It is the 98th percentile of PERCENTILE_METHOD,
+# rounded up, and never above PERCENTILE_MAX_CANDLES: past that a host cannot
+# load the history from most exchanges, and loading less never stops a
+# strategy starting (a host refuses only below the lookback). A calm market
+# with an extreme multiplier can carry the state longer.
+PERCENTILE_MAX_CANDLES = 5000
+PERCENTILE_METHOD = (
+    "200 random walks of 12,000 candles, volatility 0.05% to 3% per candle, wicks of one and five times "
+    "it, starts every 149 candles, at the corners of every parameter"
+)
 
 
 @dataclass(frozen=True)
@@ -306,6 +324,13 @@ class Entry:
     def _check_kind(self):
         """Each kind's contract: what a condition may do with the block depends
         on it (a Pattern is detected, never compared as a number)."""
+        if self.category not in CATEGORIES:
+            raise ValueError(f"block {self.id}: category {self.category!r} is not one of {CATEGORIES}")
+        own = KIND_CATEGORY.get(self.kind)
+        if own is not None and self.category != own:
+            raise ValueError(f"block {self.id}: a {self.kind} is in category {own}")
+        if own is None and self.category in KIND_CATEGORY.values():
+            raise ValueError(f"block {self.id}: category {self.category} is for {self.category.replace('_', ' ')}")
         if len(set(self.directions)) != len(self.directions) or not set(self.directions) <= set(DIRECTIONS):
             raise ValueError(f"block {self.id}: directions must be distinct, from {DIRECTIONS}")
         keys = [o.key for o in self.outputs]
@@ -392,7 +417,7 @@ class Block:
         entry = Entry(
             id=block_id,
             kind="indicator",
-            category="test",
+            category="trend",
             params=(),
             outputs=tuple(Output(key=k, field=k) for k in outputs),
             lookback=Lookback(),
