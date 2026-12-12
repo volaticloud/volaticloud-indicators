@@ -75,7 +75,8 @@ answers differently from TA-Lib 0.6 (2025.10) by up to 100;
   `BuildingBlockError`, `ParameterError` and `UnknownBlockError`;
 - `python -m volaticloud_indicators`, which prints catalog.json;
 - catalog.json at its `schema_version`;
-- every published block: its id, kind, `min_engine`, `directions`,
+- every published block: its id, kind, `min_engine`, `directions`, the
+  kind of its convergence,
   parameters (name, type, default, bounds, select options, `step`,
   `decimals`, `column`, `optimisable` and its hyperopt choices, default range
   and `safe_max`), outputs (key, role) and the values it computes, as above;
@@ -94,8 +95,8 @@ called), and everything under `tools/`.
 - remove or rename a block, a parameter, a select option, a hyperopt choice
   or an output;
 - change a parameter's type, default, step, decimals, column flag,
-  optimisable flag or hyperopt default range, or an output's role, or a
-  Pattern's or Market event's directions;
+  optimisable flag or hyperopt default range, or an output's role, a
+  Pattern's or Market event's directions, or a convergence's kind;
 - narrow a parameter's bounds or a hyperopt `safe_max`;
 - raise any block's `min_engine`, drop a supported engine, or raise the
   Python or any dependency floor;
@@ -197,7 +198,10 @@ block:
   12,000 candles, calm to wild, with ordinary and heavy wicks. No percentile
   declaration exceeds 5000 candles (`registry.PERCENTILE_MAX_CANDLES`), past
   which most exchanges serve no startup history; a calm market with a wide
-  multiplier can carry the state longer. `cumulative` marks a running total (OBV, A/D): its level depends
+  multiplier can carry the state longer. A convergence says which it is in
+  `kind`: `bound` for a declaration over the worst measured, `percentile`
+  for one a history can exceed (SAR, the trailing Supertrend, `SSL`, `QFL`,
+  `PMAX`), so a host need not keep its own list. `cumulative` marks a running total (OBV, A/D): its level depends
   on the first candle loaded whatever the history, and only its changes
   converge;
 - for patterns and market events, the `directions` their one `signal` output

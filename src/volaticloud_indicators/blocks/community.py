@@ -84,6 +84,7 @@ def laguerre_rsi(df: pd.DataFrame, p: dict) -> pd.DataFrame:
         # (PERCENTILE_METHOD). p98 450 candles at period 2 (worst 552), 121 at
         # period 10, 249 at period 200.
         convergence=Lookback(stages=(("period",),), scales=((2,),), candles=1000),
+        convergence_kind="percentile",
         source=(
             "SSL channel, Beckers (TradingView, 2016): the SMAs of the highs and the lows over period; the "
             "direction turns up on a close above the high SMA and down on a close below the low SMA, else "
@@ -228,6 +229,7 @@ PMAX_MA_TYPES = ("EMA", "SMA", "WMA")
         # past PERCENTILE_MAX_CANDLES at every multiplier-10 corner, so PMAX
         # declares the cap.
         convergence=Lookback(candles=PERCENTILE_MAX_CANDLES),
+        convergence_kind="percentile",
         source=(
             "PMax (Profit Maximizer), Ozbilgic (TradingView, 2020): MAvg = MA(hl2, length); long stop = MAvg - "
             "multiplier * ATR(period), raised only while MAvg stays above the previous one; short stop = MAvg + "

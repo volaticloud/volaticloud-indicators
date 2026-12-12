@@ -31,7 +31,7 @@ CONTRACT = json.loads(CONTRACT_PATH.read_text())
 # Changing tests/contract/1.0.json means changing this line in the same
 # review. Only a correction of the file to what 1.0.0 really published is a
 # reason to; anything else is a 2.0.
-CONTRACT_SHA256 = "217d59eb3c7857d60c3e71bb88f012203b634aa369016aeee8c8dd00f36c46da"
+CONTRACT_SHA256 = "0fe3310a34d43b37739a5b95334149421417b3651ba4f78810062b98609843d7"
 
 
 def _doc():
@@ -75,6 +75,9 @@ def contract_violations(doc, project, engines, contract=CONTRACT):
         for field in ("kind", "min_engine"):
             if now[field] != was[field]:
                 out.append(f"{block_id} changed {field}")
+        kind = (now["convergence"] or {}).get("kind")
+        if kind != was["convergence_kind"]:
+            out.append(f"{block_id} changed its convergence kind")
         if sorted(now["directions"]) != sorted(was["directions"]):
             out.append(f"{block_id} changed directions")
         if was["legacy"] and not now["legacy"]:
@@ -263,6 +266,10 @@ def _drop_hyperopt_choice(doc, project, engines):
     _param(doc, "MA", "type")["hyperopt"]["choices"].remove("SMA")
 
 
+def _change_convergence_kind(doc, project, engines):
+    _block(doc, "SAR")["convergence"]["kind"] = "bound"
+
+
 def _bump_schema(doc, project, engines):
     doc["schema_version"] += 1
 
@@ -299,6 +306,7 @@ BREAKS = [
     (_change_hyperopt_default, "RSI.period changed its hyperopt default"),
     (_narrow_safe_max, "RSI.period narrowed its hyperopt safe_max"),
     (_drop_hyperopt_choice, "MA.type lost hyperopt choices"),
+    (_change_convergence_kind, "SAR changed its convergence kind"),
     (_bump_schema, "schema_version changed"),
     (_drop_engine, "engine 2025.10 is no longer supported"),
     (_raise_python, "requires-python changed"),

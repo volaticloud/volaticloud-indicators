@@ -21,12 +21,19 @@ differently from 0.13.0, and no golden value moves.
     column and optimisable flags, and hyperopt ranges and choices;
   - outputs, with their keys and roles;
   - the engines and the dependency floors.
-  Each of its 23 rules is mutation-checked, and the tests pin the file's
+  Each of its 24 rules is mutation-checked, and the tests pin the file's
   sha256.
 - `counts()`, and `counts` in catalog.json: distinct calculations per kind,
   legacy left out, so a page states "46 indicators, 61 candle patterns and 5
   market events" from the catalog and never one blended total. The Moving
   Average counts as its eight types. Additive: `schema_version` stays 4.
+- A convergence declares its `kind`: `bound` (a formula over the worst
+  measured) or `percentile` (SAR, `SUPERTREND_TRAILING`, `SSL`, `QFL` and
+  `PMAX`: a heavy-tailed first-passage time a history can exceed). It was
+  prose only, so a host had to keep its own list. The key is added, so
+  `schema_version` stays 4 (README: a minor-shaped addition a reader may
+  ignore; a reader of 4 reads every convergence as before). The kind is
+  frozen with the rest of the contract.
 - On PyPI: `pip install "volaticloud-indicators>=1,<2"`. A `vX.Y.Z` tag
   publishes through PyPI trusted publishing. Publishing waits until the
   tagged commit is on main, every CI job on that commit has passed, and the

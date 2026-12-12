@@ -1,5 +1,5 @@
 {
-  "_comment": "Written once from the 1.0.0 catalog export and never regenerated. tests/test_release_1_0.py holds every 1.x to it and pins this file's sha256, so changing it is an explicit act that a review sees. Before 2.0: no block, parameter, select option, hyperopt choice or output listed here may go; a kind, type, default, step, decimals, column flag, optimisable flag, hyperopt default, role, direction or min_engine may not change; a bound or a hyperopt safe_max may only widen; a legacy block stays legacy; every engine listed stays supported and no dependency floor rises. Add nothing here: a block published after 1.0 is held by its golden values.",
+  "_comment": "Written once from the 1.0.0 catalog export and never regenerated. tests/test_release_1_0.py holds every 1.x to it and pins this file's sha256, so changing it is an explicit act that a review sees. Before 2.0: no block, parameter, select option, hyperopt choice or output listed here may go; a kind, type, default, step, decimals, column flag, optimisable flag, hyperopt default, role, direction, min_engine or convergence kind may not change; a bound or a hyperopt safe_max may only widen; a legacy block stays legacy; every engine listed stays supported and no dependency floor rises. Add nothing here: a block published after 1.0 is held by its golden values.",
   "version": "1.0.0",
   "schema_version": 4,
   "engines": [
@@ -59,7 +59,8 @@
       },
       "outputs": {
         "sma": "line"
-      }
+      },
+      "convergence_kind": null
     },
     "EMA": {
       "kind": "indicator",
@@ -107,7 +108,8 @@
       },
       "outputs": {
         "ema": "line"
-      }
+      },
+      "convergence_kind": "bound"
     },
     "WMA": {
       "kind": "indicator",
@@ -155,7 +157,8 @@
       },
       "outputs": {
         "wma": "line"
-      }
+      },
+      "convergence_kind": null
     },
     "DEMA": {
       "kind": "indicator",
@@ -203,7 +206,8 @@
       },
       "outputs": {
         "dema": "line"
-      }
+      },
+      "convergence_kind": "bound"
     },
     "TEMA": {
       "kind": "indicator",
@@ -251,7 +255,8 @@
       },
       "outputs": {
         "tema": "line"
-      }
+      },
+      "convergence_kind": "bound"
     },
     "KAMA": {
       "kind": "indicator",
@@ -299,7 +304,8 @@
       },
       "outputs": {
         "kama": "line"
-      }
+      },
+      "convergence_kind": "bound"
     },
     "MA": {
       "kind": "indicator",
@@ -375,7 +381,8 @@
       },
       "outputs": {
         "ma": "line"
-      }
+      },
+      "convergence_kind": "bound"
     },
     "LINREG": {
       "kind": "indicator",
@@ -425,7 +432,8 @@
         "line": "line",
         "slope": "line",
         "forecast": "line"
-      }
+      },
+      "convergence_kind": null
     },
     "MACD": {
       "kind": "indicator",
@@ -489,7 +497,8 @@
         "macd": "line",
         "signal": "line",
         "histogram": "line"
-      }
+      },
+      "convergence_kind": "bound"
     },
     "ADX": {
       "kind": "indicator",
@@ -519,7 +528,8 @@
         "adx": "line",
         "plus_di": "line",
         "minus_di": "line"
-      }
+      },
+      "convergence_kind": "bound"
     },
     "AROON": {
       "kind": "indicator",
@@ -549,7 +559,8 @@
         "up": "line",
         "down": "line",
         "oscillator": "line"
-      }
+      },
+      "convergence_kind": null
     },
     "ICHIMOKU": {
       "kind": "indicator",
@@ -614,7 +625,8 @@
         "kijun": "line",
         "senkou_a": "line",
         "senkou_b": "line"
-      }
+      },
+      "convergence_kind": null
     },
     "SAR": {
       "kind": "indicator",
@@ -663,7 +675,8 @@
       },
       "outputs": {
         "sar": "line"
-      }
+      },
+      "convergence_kind": "percentile"
     },
     "SUPERTREND": {
       "kind": "indicator",
@@ -711,7 +724,8 @@
       "outputs": {
         "upper": "line",
         "lower": "line"
-      }
+      },
+      "convergence_kind": "bound"
     },
     "SUPERTREND_TRAILING": {
       "kind": "indicator",
@@ -759,7 +773,8 @@
       "outputs": {
         "line": "line",
         "direction": "line"
-      }
+      },
+      "convergence_kind": "percentile"
     },
     "PIVOT": {
       "kind": "indicator",
@@ -771,7 +786,8 @@
         "pivot": "line",
         "r1": "line",
         "s1": "line"
-      }
+      },
+      "convergence_kind": null
     },
     "PIVOT_SESSION": {
       "kind": "indicator",
@@ -799,7 +815,8 @@
         "s2": "line",
         "r3": "line",
         "s3": "line"
-      }
+      },
+      "convergence_kind": null
     },
     "SESSION_LEVELS": {
       "kind": "indicator",
@@ -826,7 +843,8 @@
         "prev_high": "line",
         "prev_low": "line",
         "prev_close": "line"
-      }
+      },
+      "convergence_kind": null
     },
     "RSI": {
       "kind": "indicator",
@@ -854,7 +872,8 @@
       },
       "outputs": {
         "rsi": "line"
-      }
+      },
+      "convergence_kind": "bound"
     },
     "STOCH": {
       "kind": "indicator",
@@ -917,7 +936,8 @@
       "outputs": {
         "k": "line",
         "d": "line"
-      }
+      },
+      "convergence_kind": null
     },
     "STOCH_RSI": {
       "kind": "indicator",
@@ -980,7 +1000,8 @@
       "outputs": {
         "k": "line",
         "d": "line"
-      }
+      },
+      "convergence_kind": "bound"
     },
     "CCI": {
       "kind": "indicator",
@@ -1008,7 +1029,8 @@
       },
       "outputs": {
         "cci": "line"
-      }
+      },
+      "convergence_kind": null
     },
     "WILLR": {
       "kind": "indicator",
@@ -1036,7 +1058,8 @@
       },
       "outputs": {
         "willr": "line"
-      }
+      },
+      "convergence_kind": null
     },
     "MOM": {
       "kind": "indicator",
@@ -1064,7 +1087,8 @@
       },
       "outputs": {
         "mom": "line"
-      }
+      },
+      "convergence_kind": null
     },
     "ROC": {
       "kind": "indicator",
@@ -1092,7 +1116,8 @@
       },
       "outputs": {
         "roc": "line"
-      }
+      },
+      "convergence_kind": null
     },
     "ULTOSC": {
       "kind": "indicator",
@@ -1154,7 +1179,8 @@
       },
       "outputs": {
         "ultosc": "line"
-      }
+      },
+      "convergence_kind": null
     },
     "PPO": {
       "kind": "indicator",
@@ -1218,7 +1244,8 @@
         "ppo": "line",
         "signal": "line",
         "histogram": "line"
-      }
+      },
+      "convergence_kind": "bound"
     },
     "CMO": {
       "kind": "indicator",
@@ -1246,7 +1273,8 @@
       },
       "outputs": {
         "cmo": "line"
-      }
+      },
+      "convergence_kind": null
     },
     "TRIX": {
       "kind": "indicator",
@@ -1274,7 +1302,8 @@
       },
       "outputs": {
         "trix": "line"
-      }
+      },
+      "convergence_kind": "bound"
     },
     "ATR": {
       "kind": "indicator",
@@ -1302,7 +1331,8 @@
       },
       "outputs": {
         "atr": "line"
-      }
+      },
+      "convergence_kind": "bound"
     },
     "NATR": {
       "kind": "indicator",
@@ -1330,7 +1360,8 @@
       },
       "outputs": {
         "natr": "line"
-      }
+      },
+      "convergence_kind": "bound"
     },
     "STDDEV": {
       "kind": "indicator",
@@ -1378,7 +1409,8 @@
       },
       "outputs": {
         "stddev": "line"
-      }
+      },
+      "convergence_kind": null
     },
     "ATH_DRAWDOWN": {
       "kind": "indicator",
@@ -1406,7 +1438,8 @@
       },
       "outputs": {
         "drawdown": "line"
-      }
+      },
+      "convergence_kind": null
     },
     "ZSCORE": {
       "kind": "indicator",
@@ -1454,7 +1487,8 @@
       },
       "outputs": {
         "zscore": "line"
-      }
+      },
+      "convergence_kind": null
     },
     "BB": {
       "kind": "indicator",
@@ -1504,7 +1538,8 @@
         "middle": "line",
         "lower": "line",
         "width": "line"
-      }
+      },
+      "convergence_kind": null
     },
     "KC": {
       "kind": "indicator",
@@ -1590,7 +1625,8 @@
         "upper": "line",
         "middle": "line",
         "lower": "line"
-      }
+      },
+      "convergence_kind": "bound"
     },
     "OBV": {
       "kind": "indicator",
@@ -1600,7 +1636,8 @@
       "params": {},
       "outputs": {
         "obv": "line"
-      }
+      },
+      "convergence_kind": null
     },
     "MFI": {
       "kind": "indicator",
@@ -1628,7 +1665,8 @@
       },
       "outputs": {
         "mfi": "line"
-      }
+      },
+      "convergence_kind": null
     },
     "VWAP": {
       "kind": "indicator",
@@ -1638,7 +1676,8 @@
       "params": {},
       "outputs": {
         "vwap": "line"
-      }
+      },
+      "convergence_kind": null
     },
     "VWAP_SESSION": {
       "kind": "indicator",
@@ -1660,7 +1699,8 @@
       },
       "outputs": {
         "vwap": "line"
-      }
+      },
+      "convergence_kind": null
     },
     "VWAP_BANDS": {
       "kind": "indicator",
@@ -1703,7 +1743,8 @@
         "vwap": "line",
         "upper": "line",
         "lower": "line"
-      }
+      },
+      "convergence_kind": null
     },
     "CMF": {
       "kind": "indicator",
@@ -1731,7 +1772,8 @@
       },
       "outputs": {
         "cmf": "line"
-      }
+      },
+      "convergence_kind": null
     },
     "AD": {
       "kind": "indicator",
@@ -1741,7 +1783,8 @@
       "params": {},
       "outputs": {
         "ad": "line"
-      }
+      },
+      "convergence_kind": null
     },
     "ADOSC": {
       "kind": "indicator",
@@ -1786,7 +1829,8 @@
       },
       "outputs": {
         "adosc": "line"
-      }
+      },
+      "convergence_kind": "bound"
     },
     "CDL_ENGULFING": {
       "kind": "pattern",
@@ -1799,7 +1843,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_HAMMER": {
       "kind": "pattern",
@@ -1811,7 +1856,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_SHOOTING_STAR": {
       "kind": "pattern",
@@ -1823,7 +1869,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_MORNING_STAR": {
       "kind": "pattern",
@@ -1835,7 +1882,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_EVENING_STAR": {
       "kind": "pattern",
@@ -1847,7 +1895,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_DOJI": {
       "kind": "pattern",
@@ -1857,7 +1906,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_TWO_CROWS": {
       "kind": "pattern",
@@ -1869,7 +1919,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_THREE_BLACK_CROWS": {
       "kind": "pattern",
@@ -1881,7 +1932,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_THREE_INSIDE": {
       "kind": "pattern",
@@ -1894,7 +1946,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_THREE_LINE_STRIKE": {
       "kind": "pattern",
@@ -1907,7 +1960,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_THREE_OUTSIDE": {
       "kind": "pattern",
@@ -1920,7 +1974,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_THREE_STARS_IN_SOUTH": {
       "kind": "pattern",
@@ -1932,7 +1987,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_THREE_WHITE_SOLDIERS": {
       "kind": "pattern",
@@ -1944,7 +2000,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_ABANDONED_BABY": {
       "kind": "pattern",
@@ -1957,7 +2014,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_ADVANCE_BLOCK": {
       "kind": "pattern",
@@ -1969,7 +2027,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_BELT_HOLD": {
       "kind": "pattern",
@@ -1982,7 +2041,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_BREAKAWAY": {
       "kind": "pattern",
@@ -1995,7 +2055,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_CLOSING_MARUBOZU": {
       "kind": "pattern",
@@ -2005,7 +2066,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_CONCEALING_BABY_SWALLOW": {
       "kind": "pattern",
@@ -2017,7 +2079,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_COUNTERATTACK": {
       "kind": "pattern",
@@ -2030,7 +2093,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_DARK_CLOUD_COVER": {
       "kind": "pattern",
@@ -2042,7 +2106,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_DOJI_STAR": {
       "kind": "pattern",
@@ -2055,7 +2120,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_DRAGONFLY_DOJI": {
       "kind": "pattern",
@@ -2065,7 +2131,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_EVENING_DOJI_STAR": {
       "kind": "pattern",
@@ -2077,7 +2144,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_GAP_SIDE_BY_SIDE_WHITE": {
       "kind": "pattern",
@@ -2090,7 +2158,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_GRAVESTONE_DOJI": {
       "kind": "pattern",
@@ -2100,7 +2169,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_HANGING_MAN": {
       "kind": "pattern",
@@ -2112,7 +2182,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_HARAMI": {
       "kind": "pattern",
@@ -2125,7 +2196,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_HARAMI_CROSS": {
       "kind": "pattern",
@@ -2138,7 +2210,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_HIGH_WAVE": {
       "kind": "pattern",
@@ -2148,7 +2221,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_HIKKAKE": {
       "kind": "pattern",
@@ -2161,7 +2235,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_HIKKAKE_MODIFIED": {
       "kind": "pattern",
@@ -2174,7 +2249,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_HOMING_PIGEON": {
       "kind": "pattern",
@@ -2186,7 +2262,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_IDENTICAL_THREE_CROWS": {
       "kind": "pattern",
@@ -2198,7 +2275,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_IN_NECK": {
       "kind": "pattern",
@@ -2210,7 +2288,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_INVERTED_HAMMER": {
       "kind": "pattern",
@@ -2222,7 +2301,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_KICKING": {
       "kind": "pattern",
@@ -2235,7 +2315,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_KICKING_BY_LENGTH": {
       "kind": "pattern",
@@ -2248,7 +2329,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_LADDER_BOTTOM": {
       "kind": "pattern",
@@ -2260,7 +2342,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_LONG_LEGGED_DOJI": {
       "kind": "pattern",
@@ -2270,7 +2353,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_LONG_LINE": {
       "kind": "pattern",
@@ -2280,7 +2364,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_MARUBOZU": {
       "kind": "pattern",
@@ -2290,7 +2375,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_MATCHING_LOW": {
       "kind": "pattern",
@@ -2302,7 +2388,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_MAT_HOLD": {
       "kind": "pattern",
@@ -2314,7 +2401,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_MORNING_DOJI_STAR": {
       "kind": "pattern",
@@ -2326,7 +2414,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_ON_NECK": {
       "kind": "pattern",
@@ -2338,7 +2427,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_PIERCING": {
       "kind": "pattern",
@@ -2350,7 +2440,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_RICKSHAW_MAN": {
       "kind": "pattern",
@@ -2360,7 +2451,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_RISING_FALLING_THREE_METHODS": {
       "kind": "pattern",
@@ -2373,7 +2465,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_SEPARATING_LINES": {
       "kind": "pattern",
@@ -2386,7 +2479,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_SHORT_LINE": {
       "kind": "pattern",
@@ -2396,7 +2490,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_SPINNING_TOP": {
       "kind": "pattern",
@@ -2406,7 +2501,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_STALLED_PATTERN": {
       "kind": "pattern",
@@ -2418,7 +2514,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_STICK_SANDWICH": {
       "kind": "pattern",
@@ -2430,7 +2527,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_TAKURI": {
       "kind": "pattern",
@@ -2442,7 +2540,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_TASUKI_GAP": {
       "kind": "pattern",
@@ -2455,7 +2554,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_THRUSTING": {
       "kind": "pattern",
@@ -2467,7 +2567,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_TRISTAR": {
       "kind": "pattern",
@@ -2480,7 +2581,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_UNIQUE_THREE_RIVER": {
       "kind": "pattern",
@@ -2492,7 +2594,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_UPSIDE_GAP_TWO_CROWS": {
       "kind": "pattern",
@@ -2504,7 +2607,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "CDL_GAP_THREE_METHODS": {
       "kind": "pattern",
@@ -2517,7 +2621,8 @@
       "params": {},
       "outputs": {
         "signal": "signal"
-      }
+      },
+      "convergence_kind": null
     },
     "DIVERGENCE": {
       "kind": "market_event",
@@ -2643,7 +2748,8 @@
         "signal": "signal",
         "low": "level",
         "high": "level"
-      }
+      },
+      "convergence_kind": "bound"
     },
     "SWING": {
       "kind": "market_event",
@@ -2693,7 +2799,8 @@
         "signal": "signal",
         "low": "level",
         "high": "level"
-      }
+      },
+      "convergence_kind": null
     },
     "STRUCTURE": {
       "kind": "market_event",
@@ -2761,7 +2868,8 @@
         "signal": "signal",
         "low": "level",
         "high": "level"
-      }
+      },
+      "convergence_kind": "bound"
     },
     "FVG": {
       "kind": "market_event",
@@ -2788,7 +2896,8 @@
         "bull_bottom": "level",
         "bear_top": "level",
         "bear_bottom": "level"
-      }
+      },
+      "convergence_kind": null
     },
     "QFL": {
       "kind": "market_event",
@@ -2874,7 +2983,8 @@
       "outputs": {
         "signal": "signal",
         "base": "level"
-      }
+      },
+      "convergence_kind": "percentile"
     },
     "LAGUERRE_RSI": {
       "kind": "indicator",
@@ -2924,7 +3034,8 @@
       },
       "outputs": {
         "rsi": "line"
-      }
+      },
+      "convergence_kind": "bound"
     },
     "SSL": {
       "kind": "indicator",
@@ -2954,7 +3065,8 @@
         "up": "line",
         "down": "line",
         "direction": "line"
-      }
+      },
+      "convergence_kind": "percentile"
     },
     "VFI": {
       "kind": "indicator",
@@ -3038,7 +3150,8 @@
       "outputs": {
         "vfi": "line",
         "ma": "line"
-      }
+      },
+      "convergence_kind": "bound"
     },
     "PMAX": {
       "kind": "indicator",
@@ -3122,7 +3235,8 @@
         "pmax": "line",
         "mavg": "line",
         "direction": "line"
-      }
+      },
+      "convergence_kind": "percentile"
     }
   }
 }

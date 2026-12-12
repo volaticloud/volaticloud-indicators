@@ -51,6 +51,7 @@ from ._structure import confirmed_swings
         # 5, right 1, bounce and crack 20 (worst 959); at bounce 3 and crack
         # 20 the tail is the heaviest, p98 46, p99 2107, worst 5391.
         convergence=Lookback(stages=(("left",), ("right",)), candles=900),
+        convergence_kind="percentile",
         source=(
             "QFL base crack (Quickfingers Luc, as 3Commas and Gainium describe it): a swing low price then "
             "bounced `bounce` % from becomes the base; a close `crack` % below it cracks the base, once. Its "

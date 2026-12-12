@@ -12,6 +12,8 @@ from ._version import __version__
 # 2 would read such a block's need as 0 candles.
 # 4: confirmation_delay is {candles, param}, not a number (#9); a lookback
 # carries scales, and an entry its convergence and whether it is cumulative (#11).
+# Not bumped for an added key a reader may ignore: convergence.kind (1.0.0)
+# leaves a reader of 4 reading every convergence as it did before.
 SCHEMA_VERSION = 4
 
 
@@ -79,7 +81,7 @@ def _entry(e: registry.Entry) -> dict:
         "directions": list(e.directions),
         "warmup": {"sessions": e.warmup.sessions, "param": e.warmup.param} if e.warmup else None,
         "lookback": _lookback(e.lookback) if e.lookback else None,
-        "convergence": _lookback(e.convergence) if e.convergence else None,
+        "convergence": _lookback(e.convergence) | {"kind": e.convergence_kind} if e.convergence else None,
         "cumulative": e.cumulative,
         "i18n": e.i18n(),
         "source": e.source,
