@@ -15,7 +15,11 @@ never recomputed, so a new candle set or parameter set cannot change a published
 value. `make_zero_volume_candles.py` wrote `tests/data/zero_volume.csv`, and
 `make_month_cross_candles.py` wrote `tests/data/month_cross.csv`, and
 `make_forms_candles.py` wrote `tests/data/forms.csv`, where every candle
-Pattern completes.
+Pattern completes, and `make_missing_candles.py` wrote
+`tests/data/missing_candles.csv`, candles with missing values, on which a block
+in `MISSING_CANDLES_PINNED` (`tests/candles.py`) is also captured once its
+handling of a missing candle has been checked against a reference
+(SUPERTREND_TRAILING from 1.3.0).
 
 A block admitted after the package began has no legacy code to be compared
 with. Its maths is proven by its own tests against its published definition;
