@@ -87,7 +87,7 @@ def test_the_delay_is_the_right_parameter():
     assert entry.confirmation_delay.delay({"right": 7}) == 7
 
 
-@pytest.mark.parametrize("oscillator", ["RSI", "MFI", "CCI", "MOM", "ROC", "WILLR", "CMO"])
+@pytest.mark.parametrize("oscillator", ["RSI", "MFI", "CCI", "MOM", "ROC", "WILLR", "CMO", "CMO_CHANDE"])
 def test_every_oscillator_runs_and_never_looks_ahead(oscillator):
     from candles import load_candles
 
@@ -108,3 +108,20 @@ def test_swing_lows_on_a_tie_take_the_first_candle():
     # The swing at candle 2 is confirmed on candle 4.
     assert np.flatnonzero(lows).tolist() == [4]
     assert not highs.any()
+
+
+def test_cmo_is_ta_libs_cmo_and_cmo_chande_is_the_cmo_block():
+    """#29: the CMO option reads TA-Lib's smoothed CMO, as its published
+    goldens hold; CMO_CHANDE reads the CMO block (Chande's original), and the
+    two differ."""
+    import talib
+    from candles import load_candles
+
+    from volaticloud_indicators.blocks.divergence import oscillator
+
+    df = load_candles("btc_usdt_1h")
+    close = df["close"].to_numpy(dtype=float)
+    np.testing.assert_array_equal(oscillator(df, "CMO", 14), talib.CMO(close, timeperiod=14))
+    block = vci.compute(df, "CMO", {"period": 14})["cmo"].to_numpy(dtype=float)
+    np.testing.assert_array_equal(oscillator(df, "CMO_CHANDE", 14), block)
+    assert not np.allclose(oscillator(df, "CMO", 14)[50:], block[50:])

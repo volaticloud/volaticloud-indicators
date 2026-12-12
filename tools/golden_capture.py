@@ -7,7 +7,10 @@ candles for fixed parameters, captured inside that engine's image. The rules:
   a new candle set or parameter set cannot change a published value.
 - --recapture recomputes the cases a file holds, on this machine, and refuses a
   value that moves more than machine noise. It exists to move goldens onto the
-  capture architecture (x86_64, CI's), and nothing else.
+  capture architecture (x86_64, CI's), and to add an output a minor release
+  adds to a block (1.4.0's session_complete, #26): a key the case lacks is
+  added, a key it holds is held to noise, and a key it holds that the block no
+  longer returns is refused.
 - A file is appended to only on the architecture it was captured on.
 """
 
@@ -35,7 +38,15 @@ def case_key(candles, params):
 
 
 def check_noise_only(where, old, new):
-    """Refuse a recaptured value that is more than machine noise away."""
+    """Refuse a recaptured value that is more than machine noise away, and an
+    output the case holds that the block no longer returns. A new output is
+    reported and kept."""
+    gone = sorted(set(old) - set(new))
+    if gone:
+        raise SystemExit(f"{where}: outputs {gone} are gone; refusing to recapture")
+    added = sorted(set(new) - set(old))
+    if added:
+        print(f"{where}: adds outputs {added}")
     for key, olds in old.items():
         news = new[key]
         for i, (a, b) in enumerate(zip(olds, news, strict=True)):

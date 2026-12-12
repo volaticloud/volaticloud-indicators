@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.4.0
+
+Additive: `schema_version` stays 4, no frozen field changes, and no published
+golden value moves. `tests/contract/1.4.json` freezes the additions.
+
+- DIVERGENCE's `CMO` oscillator is TA-Lib's CMO (#29), which smooths as RSI
+  does (2 * RSI - 100), not the `CMO` block, Chande's original. Its goldens
+  pin those values, so it stays, and its `source` now says so. A new select
+  option and hyperopt choice, `CMO_CHANDE`, reads the `CMO` block. A strategy
+  that hyperopts `oscillator` sees one more choice. Two cases on it are
+  appended to each engine's `tests/golden/<engine>/DIVERGENCE.json`, captured
+  on x86_64 by the capture-goldens job.
+- Session completeness (#26). `VWAP_SESSION`, `VWAP_BANDS` and
+  `SESSION_LEVELS` gain `session_complete`: 1 where the current session holds
+  a priced candle (high, low and close present) at every timeframe step from
+  its start through this candle, and the data did not start inside it, else
+  0. `PIVOT_SESSION` and `SESSION_LEVELS` gain `prev_session_complete`: the
+  same for the calendar-previous session, from its start to its end. The
+  timeframe is the smallest positive spacing of the candle dates so far, so
+  the first candle reads 0 and no value reads a later candle. They are
+  `line` outputs with range (0, 1): an indicator's outputs are all lines. The
+  frozen outputs do not move, and a session with candles missing inside it is
+  still computed over the candles that are there (#6). On month_cross the
+  gapped week and February read 0 from the missing Monday on, and the
+  sessions after them read `prev_session_complete` 0. The capture-goldens job
+  added the new keys to the existing cases with `--recapture`, which now adds
+  an output a case lacks, holds the keys it has to machine noise and refuses
+  one the block no longer returns. The keys already there are byte-identical.
+
 ## 1.3.0
 
 A value fix confined to candles no golden held, plus tests and texts:

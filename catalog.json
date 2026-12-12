@@ -1,6 +1,6 @@
 {
   "schema_version": 4,
-  "package_version": "1.3.0",
+  "package_version": "1.4.0",
   "counts": {
     "indicators": 46,
     "patterns": 61,
@@ -2255,6 +2255,17 @@
           "levels": [],
           "pane": "price",
           "role": "line"
+        },
+        {
+          "key": "prev_session_complete",
+          "field": "prev_session_complete",
+          "range": [
+            0,
+            1
+          ],
+          "levels": [],
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -2283,10 +2294,11 @@
           "r2": "buildingBlocks.PIVOT_SESSION.outputs.r2",
           "s2": "buildingBlocks.PIVOT_SESSION.outputs.s2",
           "r3": "buildingBlocks.PIVOT_SESSION.outputs.r3",
-          "s3": "buildingBlocks.PIVOT_SESSION.outputs.s3"
+          "s3": "buildingBlocks.PIVOT_SESSION.outputs.s3",
+          "prev_session_complete": "buildingBlocks.PIVOT_SESSION.outputs.prev_session_complete"
         }
       },
-      "source": "Classic floor-trader pivot points of the previous complete UTC day, week (Monday) or month: P = (H + L + C) / 3, R1 = 2P - L, S1 = 2P - H, R2 = P + (H - L), S2 = P - (H - L), R3 = H + 2(P - L), S3 = L - 2(H - P); missing when that session is not in the data whole; a session is whole once its first candle is in the data, unless the data starts inside it, and candles missing inside a session are not detected: it reads the candles that are there"
+      "source": "Classic floor-trader pivot points of the previous complete UTC day, week (Monday) or month: P = (H + L + C) / 3, R1 = 2P - L, S1 = 2P - H, R2 = P + (H - L), S2 = P - (H - L), R3 = H + 2(P - L), S3 = L - 2(H - P); missing when that session is not in the data whole; a session is whole once its first candle is in the data, unless the data starts inside it, and candles missing inside a session are not detected: it reads the candles that are there; prev_session_complete (1.4.0) is 1 where the calendar-previous session held a priced candle (high, low and close present) at every timeframe step from its start to its end and the data did not start inside it, else 0, the timeframe being the smallest spacing of the candle dates so far"
     },
     {
       "id": "SESSION_LEVELS",
@@ -2354,6 +2366,28 @@
           "levels": [],
           "pane": "price",
           "role": "line"
+        },
+        {
+          "key": "session_complete",
+          "field": "session_complete",
+          "range": [
+            0,
+            1
+          ],
+          "levels": [],
+          "pane": "own",
+          "role": "line"
+        },
+        {
+          "key": "prev_session_complete",
+          "field": "prev_session_complete",
+          "range": [
+            0,
+            1
+          ],
+          "levels": [],
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -2381,10 +2415,12 @@
           "low": "buildingBlocks.SESSION_LEVELS.outputs.low",
           "prev_high": "buildingBlocks.SESSION_LEVELS.outputs.prev_high",
           "prev_low": "buildingBlocks.SESSION_LEVELS.outputs.prev_low",
-          "prev_close": "buildingBlocks.SESSION_LEVELS.outputs.prev_close"
+          "prev_close": "buildingBlocks.SESSION_LEVELS.outputs.prev_close",
+          "session_complete": "buildingBlocks.SESSION_LEVELS.outputs.session_complete",
+          "prev_session_complete": "buildingBlocks.SESSION_LEVELS.outputs.prev_session_complete"
         }
       },
-      "source": "Session levels of the UTC day, week (Monday) or month: the current session's open and its high and low so far (through this candle), and the previous complete session's high, low and close; missing for a session the data does not hold from its start; a session is whole once its first candle is in the data, unless the data starts inside it, and candles missing inside a session are not detected: it reads the candles that are there"
+      "source": "Session levels of the UTC day, week (Monday) or month: the current session's open and its high and low so far (through this candle), and the previous complete session's high, low and close; missing for a session the data does not hold from its start; a session is whole once its first candle is in the data, unless the data starts inside it, and candles missing inside a session are not detected: it reads the candles that are there; session_complete (1.4.0) is 1 where the session holds a priced candle (high, low and close present) at every timeframe step from its start through this candle and the data did not start inside it, else 0, the timeframe being the smallest spacing of the candle dates so far; prev_session_complete (1.4.0) is 1 where the calendar-previous session held a priced candle (high, low and close present) at every timeframe step from its start to its end and the data did not start inside it, else 0, the timeframe being the smallest spacing of the candle dates so far"
     },
     {
       "id": "RSI",
@@ -4450,6 +4486,17 @@
           "levels": [],
           "pane": "price",
           "role": "line"
+        },
+        {
+          "key": "session_complete",
+          "field": "session_complete",
+          "range": [
+            0,
+            1
+          ],
+          "levels": [],
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -4472,10 +4519,11 @@
           "anchor": "buildingBlocks.VWAP_SESSION.params.anchor"
         },
         "outputs": {
-          "vwap": "buildingBlocks.VWAP_SESSION.outputs.vwap"
+          "vwap": "buildingBlocks.VWAP_SESSION.outputs.vwap",
+          "session_complete": "buildingBlocks.VWAP_SESSION.outputs.session_complete"
         }
       },
-      "source": "Volume-weighted average of the typical price (high + low + close) / 3, restarting at each UTC day, week (Monday) or month; a session is whole once its first candle is in the data, unless the data starts inside it, and candles missing inside a session are not detected: it reads the candles that are there"
+      "source": "Volume-weighted average of the typical price (high + low + close) / 3, restarting at each UTC day, week (Monday) or month; a session is whole once its first candle is in the data, unless the data starts inside it, and candles missing inside a session are not detected: it reads the candles that are there; session_complete (1.4.0) is 1 where the session holds a priced candle (high, low and close present) at every timeframe step from its start through this candle and the data did not start inside it, else 0, the timeframe being the smallest spacing of the candle dates so far"
     },
     {
       "id": "VWAP_BANDS",
@@ -4539,6 +4587,17 @@
           "levels": [],
           "pane": "price",
           "role": "line"
+        },
+        {
+          "key": "session_complete",
+          "field": "session_complete",
+          "range": [
+            0,
+            1
+          ],
+          "levels": [],
+          "pane": "own",
+          "role": "line"
         }
       ],
       "min_engine": "2025.10",
@@ -4564,10 +4623,11 @@
         "outputs": {
           "vwap": "buildingBlocks.VWAP_BANDS.outputs.vwap",
           "upper": "buildingBlocks.VWAP_BANDS.outputs.upper",
-          "lower": "buildingBlocks.VWAP_BANDS.outputs.lower"
+          "lower": "buildingBlocks.VWAP_BANDS.outputs.lower",
+          "session_complete": "buildingBlocks.VWAP_BANDS.outputs.session_complete"
         }
       },
-      "source": "VWAP_SESSION with bands at multiplier volume-weighted standard deviations of the typical price from the session start: sigma^2 = sum(v * tp^2) / sum(v) - vwap^2; a session is whole once its first candle is in the data, unless the data starts inside it, and candles missing inside a session are not detected: it reads the candles that are there"
+      "source": "VWAP_SESSION with bands at multiplier volume-weighted standard deviations of the typical price from the session start: sigma^2 = sum(v * tp^2) / sum(v) - vwap^2; a session is whole once its first candle is in the data, unless the data starts inside it, and candles missing inside a session are not detected: it reads the candles that are there; session_complete (1.4.0) is 1 where the session holds a priced candle (high, low and close present) at every timeframe step from its start through this candle and the data did not start inside it, else 0, the timeframe being the smallest spacing of the candle dates so far"
     },
     {
       "id": "CMF",
@@ -7559,7 +7619,8 @@
             "MOM",
             "ROC",
             "WILLR",
-            "CMO"
+            "CMO",
+            "CMO_CHANDE"
           ],
           "optimisable": true,
           "hyperopt": {
@@ -7570,7 +7631,8 @@
               "MOM",
               "ROC",
               "WILLR",
-              "CMO"
+              "CMO",
+              "CMO_CHANDE"
             ]
           }
         },
@@ -7784,7 +7846,7 @@
           "high": "buildingBlocks.DIVERGENCE.outputs.high"
         }
       },
-      "source": "Regular and hidden divergence (Murphy 1999, ch. 10; Brown 1999) between consecutive confirmed swing lows or highs (Williams fractals of left and right candles) and TA-Lib's RSI, MFI, CCI, MOM, ROC, WILLR or CMO"
+      "source": "Regular and hidden divergence (Murphy 1999, ch. 10; Brown 1999) between consecutive confirmed swing lows or highs (Williams fractals of left and right candles) and an oscillator: TA-Lib's RSI, MFI, CCI, MOM, ROC or WILLR; CMO, which is TA-Lib's CMO, smoothed as RSI is (2 * RSI - 100), not the CMO block; or CMO_CHANDE (1.4.0), the CMO block, Chande and Kroll's unsmoothed original"
     },
     {
       "id": "SWING",

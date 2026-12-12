@@ -86,6 +86,9 @@ outside the promise:
   keys; the English `label` and `description` are texts) and every block's
   `ordered` windows, as `tests/contract/1.1.json` records them;
 - from 1.2, each category's `palette` slot, as `tests/contract/1.2.json` records it;
+- from 1.4, DIVERGENCE's `CMO_CHANDE` oscillator and the session blocks'
+  `session_complete` and `prev_session_complete` outputs, as
+  `tests/contract/1.4.json` records them;
 - every published block: its id, kind, `min_engine`, `directions`, the
   kind of its convergence,
   parameters (name, type, default, bounds, select options, `step`,
@@ -133,8 +136,9 @@ know.
 and never changes a value.
 
 `tests/contract/1.0.json` records all of the above as 1.0 published it, and
-`tests/contract/1.1.json` what 1.1 added; the tests hold every later 1.x to
-both, each rule mutation-checked. The tests pin each
+`tests/contract/1.1.json` what 1.1 added, `tests/contract/1.2.json` and
+`tests/contract/1.4.json` what 1.2 and 1.4 added; the tests hold every later
+1.x to each, each rule mutation-checked. The tests pin each
 file's sha256: changing it is an explicit act a review sees, never a
 regeneration.
 
@@ -208,7 +212,11 @@ It describes every block:
   data starts inside it: candles missing inside a session (an exchange
   outage, a delisting pause) are not detected, and the block computes over
   the candles that are there. `tests/test_session_gaps.py` pins this;
-  detecting such gaps would change published values, so only 2.0 may;
+  folding such gaps into those values would change published values, so only
+  2.0 may. From 1.4 a block says whether its session is gap-free in outputs
+  of its own, which a strategy can gate on: `session_complete` (the current
+  session, through this candle) and `prev_session_complete` (the previous
+  session, whole), each 1 or 0;
 - for every other block, its `lookback`: the candles it needs before its first
   value, the sum of its `stages` (each the largest of the period parameters it
   names: windows side by side share a stage, chained windows are stages of

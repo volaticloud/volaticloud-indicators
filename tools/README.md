@@ -47,5 +47,7 @@ whose `capture-goldens` job runs `capture_legacy_goldens.py --recapture` and
 `tests/golden/<engine>/`. `--recapture` recomputes the cases a file holds and
 refuses a value that moves more than machine noise (1e-7 relative plus 1e-6
 absolute), so it can only move goldens between machines, never change what a
-block computes. Each file records `captured_on`. Off x86_64 the golden test
+block computes. It also adds an output a minor release adds to a block
+(1.4.0's session completeness outputs, #26) to the cases a file holds, and
+refuses a case whose block no longer returns an output the case holds. Each file records `captured_on`. Off x86_64 the golden test
 uses a looser local-only tolerance (`OFF_ARCH_*` in tests/test_golden.py).

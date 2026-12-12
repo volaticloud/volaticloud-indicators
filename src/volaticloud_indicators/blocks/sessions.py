@@ -17,10 +17,23 @@ delisting pause) are not detected: a block computes over the candles that are
 there, so a VWAP accumulates without them and a pivot takes the high, low and
 close of the candles present. A session missing entirely is a missing session:
 what reads it as the previous one is missing. tests/test_session_gaps.py pins
-this; detecting interior gaps would change published values, so it waits for
-2.0 (#6).
+this; folding interior gaps into those values would change published values, so
+it waits for 2.0 (#6).
+
+From 1.4.0 each block also says whether the session it reads is gap-free
+(#26), in outputs added beside the frozen ones, which do not move:
+session_complete for the current session up to this candle (VWAP_SESSION,
+VWAP_BANDS, SESSION_LEVELS) and prev_session_complete for the previous session
+whole (PIVOT_SESSION, SESSION_LEVELS). Each reads 1 or 0. A candle counts when
+its high, low and close are present. The timeframe is the smallest positive
+spacing of the candle dates so far, so the first candle, with no spacing yet,
+reads 0, and the value at a candle never depends on a later one. A session is
+complete when it holds a candle at every timeframe step from its start (through
+this candle, or to its end for the previous one), and the data did not start
+inside it.
 """
 
+import numpy as np
 import pandas as pd
 
 from ..errors import BuildingBlockError
@@ -40,6 +53,19 @@ WHOLE = (
 def anchor(default: str = "day") -> Param:
     """The session a block restarts with."""
     return Param("anchor", "select", default, options=ANCHORS)
+
+
+# What the completeness outputs read (#26), appended to each block's source.
+COMPLETE_NOW = (
+    "; session_complete (1.4.0) is 1 where the session holds a priced candle (high, low and close present) "
+    "at every timeframe step from its start through this candle and the data did not start inside it, else 0, "
+    "the timeframe being the smallest spacing of the candle dates so far"
+)
+COMPLETE_PREV = (
+    "; prev_session_complete (1.4.0) is 1 where the calendar-previous session held a priced candle (high, low "
+    "and close present) at every timeframe step from its start to its end and the data did not start inside "
+    "it, else 0, the timeframe being the smallest spacing of the candle dates so far"
+)
 
 
 def previous_start(start: pd.DatetimeIndex, anchor: str) -> pd.DatetimeIndex:
@@ -72,6 +98,91 @@ def sessions(df: pd.DataFrame, anchor: str) -> tuple[pd.Series, pd.Series]:
     return start.dt.tz_convert(None), complete
 
 
+def _timeframe_so_far(df: pd.DataFrame) -> pd.Series:
+    """The smallest positive spacing of the candle dates up to each candle
+    (NaT before there is one): the timeframe as far as the data shows it, never
+    read from a later candle."""
+    date = pd.to_datetime(df["date"], utc=True)
+    step = date.diff()
+    return step.where(step > pd.Timedelta(0)).cummin()
+
+
+def _priced(df: pd.DataFrame) -> pd.Series:
+    return df[["high", "low", "close"]].notna().all(axis=1)
+
+
+def session_complete(df: pd.DataFrame, anchor: str) -> pd.Series:
+    """1 where the current session holds a priced candle at every timeframe
+    step from its start through this candle, and the data did not start inside
+    it; else 0 (#26)."""
+    start, whole = sessions(df, anchor)
+    if len(start) == 0:
+        return pd.Series(dtype=float, index=df.index)
+    date = pd.to_datetime(df["date"], utc=True).dt.tz_convert(None)
+    tf = _timeframe_so_far(df)
+    priced = _priced(df)
+    observed = priced.astype(int).groupby(start).cumsum()
+    elapsed = date - start
+    # Steps from the session start to this candle, this one included.
+    expected = np.floor(elapsed / tf) + 1
+    # A candle missing earlier in the session leaves observed short of
+    # expected for the rest of it.
+    ok = whole & priced & (observed.astype(float) == expected)
+    return ok.astype(float)
+
+
+def previous_session_complete(df: pd.DataFrame, anchor: str) -> pd.Series:
+    """1 where the calendar-previous session held a priced candle at every
+    timeframe step from its start to its end, and the data did not start
+    inside it; else 0 (#26). Each candle measures with the timeframe known at
+    it."""
+    start, whole = sessions(df, anchor)
+    if len(start) == 0:
+        return pd.Series(dtype=float, index=df.index)
+    date = pd.to_datetime(df["date"], utc=True).dt.tz_convert(None)
+    priced = _priced(df)
+    counted = date.where(priced)
+    per = pd.DataFrame(
+        {
+            "count": priced.astype(int).groupby(start).sum(),
+            "first": counted.groupby(start).min(),
+            "last": counted.groupby(start).max(),
+            "whole": whole.groupby(start).all(),
+        }
+    )
+    per["end"] = _next_start(per.index, anchor)
+    prev = per.shift(1)
+    calendar_previous = pd.Series(
+        per.index.to_series().shift(1).to_numpy() == previous_start(per.index, anchor), index=per.index
+    )
+    prev_start = pd.Series(per.index.to_series().shift(1).to_numpy(), index=per.index)
+    rows = prev.reindex(start.to_numpy())
+    rows.index = df.index
+    p_start = prev_start.reindex(start.to_numpy())
+    p_start.index = df.index
+    p_cal = calendar_previous.reindex(start.to_numpy())
+    p_cal.index = df.index
+    tf = _timeframe_so_far(df)
+    # No gap from the session start through its last priced candle ...
+    steps = np.floor((rows["last"] - p_start) / tf) + 1
+    gap_free = rows["count"].astype(float) == steps
+    # ... at its start (its first priced candle opens it) and at its end (the
+    # last one is the final step before the session after it).
+    opens = rows["first"] == p_start
+    closes = rows["last"] + tf >= rows["end"]
+    ok = p_cal.fillna(False).astype(bool) & (rows["whole"] == True) & opens & gap_free & closes  # noqa: E712
+    return ok.astype(float)
+
+
+def _next_start(start: pd.DatetimeIndex, anchor: str) -> pd.Series:
+    """The start of the calendar session after each session start."""
+    if anchor == "month":
+        nxt = [s + pd.DateOffset(months=1) for s in start]
+    else:
+        nxt = start + pd.Timedelta(days=7 if anchor == "week" else 1)
+    return pd.Series(pd.DatetimeIndex(nxt), index=start)
+
+
 @block(
     Entry(
         id="VWAP_SESSION",
@@ -79,12 +190,15 @@ def sessions(df: pd.DataFrame, anchor: str) -> tuple[pd.Series, pd.Series]:
         kind="indicator",
         category="volume",
         params=(anchor(),),
-        outputs=(Output("vwap", "", pane="price"),),
+        outputs=(
+            Output("vwap", "", pane="price"),
+            Output("session_complete", "session_complete", range=(0, 1)),
+        ),
         # The current session, from its start.
         warmup=SessionWarmup(sessions=1),
         source=(
             "Volume-weighted average of the typical price (high + low + close) / 3, "
-            "restarting at each UTC day, week (Monday) or month" + WHOLE
+            "restarting at each UTC day, week (Monday) or month" + WHOLE + COMPLETE_NOW
         ),
     )
 )
@@ -97,7 +211,10 @@ def vwap_session(df: pd.DataFrame, p: dict) -> pd.DataFrame:
     pv = (typical.where(priced, 0.0) * volume).groupby(start).cumsum()
     v = volume.groupby(start).cumsum()
     value = (pv / v.where(v > 0)).where(complete & priced)
-    return pd.DataFrame({"vwap": value.to_numpy(dtype=float)}, index=df.index)
+    return pd.DataFrame(
+        {"vwap": value.to_numpy(dtype=float), "session_complete": session_complete(df, p["anchor"]).to_numpy()},
+        index=df.index,
+    )
 
 
 def previous_session(df: pd.DataFrame, anchor: str) -> tuple[pd.DataFrame, pd.Series]:
@@ -144,6 +261,7 @@ def per_candle(per_session: pd.DataFrame, keys: pd.Series, index) -> pd.DataFram
             Output("s2", "s2", pane="price"),
             Output("r3", "r3", pane="price"),
             Output("s3", "s3", pane="price"),
+            Output("prev_session_complete", "prev_session_complete", range=(0, 1)),
         ),
         # The previous session whole, and the current one begun.
         warmup=SessionWarmup(sessions=2),
@@ -151,7 +269,7 @@ def per_candle(per_session: pd.DataFrame, keys: pd.Series, index) -> pd.DataFram
             "Classic floor-trader pivot points of the previous complete UTC day, week (Monday) or "
             "month: P = (H + L + C) / 3, R1 = 2P - L, S1 = 2P - H, R2 = P + (H - L), "
             "S2 = P - (H - L), R3 = H + 2(P - L), S3 = L - 2(H - P); missing when that session is not in "
-            "the data whole" + WHOLE
+            "the data whole" + WHOLE + COMPLETE_PREV
         ),
     )
 )
@@ -170,7 +288,9 @@ def pivot_session(df: pd.DataFrame, p: dict) -> pd.DataFrame:
             "s3": low - 2 * (h - pp),
         }
     )
-    return per_candle(levels, keys, df.index)
+    out = per_candle(levels, keys, df.index)
+    out["prev_session_complete"] = previous_session_complete(df, p["anchor"]).to_numpy()
+    return out
 
 
 @block(
@@ -187,13 +307,15 @@ def pivot_session(df: pd.DataFrame, p: dict) -> pd.DataFrame:
             Output("prev_high", "prev_high", pane="price"),
             Output("prev_low", "prev_low", pane="price"),
             Output("prev_close", "prev_close", pane="price"),
+            Output("session_complete", "session_complete", range=(0, 1)),
+            Output("prev_session_complete", "prev_session_complete", range=(0, 1)),
         ),
         # The previous session whole, and the current one begun.
         warmup=SessionWarmup(sessions=2),
         source=(
             "Session levels of the UTC day, week (Monday) or month: the current session's open and its high and "
             "low so far (through this candle), and the previous complete session's high, low and close; "
-            "missing for a session the data does not hold from its start" + WHOLE
+            "missing for a session the data does not hold from its start" + WHOLE + COMPLETE_NOW + COMPLETE_PREV
         ),
     )
 )
@@ -211,9 +333,12 @@ def session_levels(df: pd.DataFrame, p: dict) -> pd.DataFrame:
         },
         index=df.index,
     ).where(complete, float("nan"))
-    return pd.concat([current, out], axis=1)[["open", "high", "low", "prev_high", "prev_low", "prev_close"]].astype(
+    levels = pd.concat([current, out], axis=1)[["open", "high", "low", "prev_high", "prev_low", "prev_close"]].astype(
         float
     )
+    levels["session_complete"] = session_complete(df, p["anchor"]).to_numpy()
+    levels["prev_session_complete"] = previous_session_complete(df, p["anchor"]).to_numpy()
+    return levels
 
 
 @block(
@@ -227,11 +352,12 @@ def session_levels(df: pd.DataFrame, p: dict) -> pd.DataFrame:
             Output("vwap", "", pane="price"),
             Output("upper", "upper", pane="price"),
             Output("lower", "lower", pane="price"),
+            Output("session_complete", "session_complete", range=(0, 1)),
         ),
         warmup=SessionWarmup(sessions=1),
         source=(
             "VWAP_SESSION with bands at multiplier volume-weighted standard deviations of the typical price "
-            "from the session start: sigma^2 = sum(v * tp^2) / sum(v) - vwap^2" + WHOLE
+            "from the session start: sigma^2 = sum(v * tp^2) / sum(v) - vwap^2" + WHOLE + COMPLETE_NOW
         ),
     )
 )
@@ -258,6 +384,7 @@ def vwap_bands(df: pd.DataFrame, p: dict) -> pd.DataFrame:
             "vwap": vwap.where(keep).to_numpy(dtype=float),
             "upper": (vwap + band).where(keep).to_numpy(dtype=float),
             "lower": (vwap - band).where(keep).to_numpy(dtype=float),
+            "session_complete": session_complete(df, p["anchor"]).to_numpy(),
         },
         index=df.index,
     )
