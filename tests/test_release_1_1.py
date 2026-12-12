@@ -54,9 +54,16 @@ def test_the_1_1_contract_file_is_the_one_1_1_published():
     )
 
 
+def _assert_the_1_1_contract_covers(doc):
+    # The contract's categories are a subset of the live ones, in the same
+    # order: a later 1.x may add a category (README), never drop one.
+    live = [c["key"] for c in doc["categories"]]
+    assert [k for k in live if k in CONTRACT["categories"]] == list(CONTRACT["categories"])
+
+
 def test_the_1_1_contract_covers_every_category_and_block():
     doc = _doc()
-    assert list(CONTRACT["categories"]) == [c["key"] for c in doc["categories"]]
+    _assert_the_1_1_contract_covers(doc)
     assert len(CONTRACT["ordered"]) == 114
     assert {k: v for k, v in CONTRACT["ordered"].items() if v} == {
         "MACD": [["fast", "slow"]],
@@ -64,6 +71,24 @@ def test_the_1_1_contract_covers_every_category_and_block():
         "ADOSC": [["fast", "slow"]],
         "ULTOSC": [["fast", "medium", "slow"]],
     }
+
+
+def test_a_minor_that_adds_a_category_still_keeps_the_1_1_contract():
+    # volaticloud-indicators#22: README says a 1.x minor may add a category,
+    # so the contract test must still pass once one is added.
+    doc = _doc()
+    doc["categories"].append(
+        {
+            "key": "added_in_a_minor",
+            "order": max(c["order"] for c in doc["categories"]) + 1,
+            "icon": "other",
+            "label": "Added",
+            "description": "A category a later 1.x adds.",
+            "i18n": {"label": "x.label", "description": "x.description"},
+        }
+    )
+    _assert_the_1_1_contract_covers(doc)
+    assert violations_1_1(doc) == []
 
 
 def test_this_release_keeps_the_1_1_contract():
