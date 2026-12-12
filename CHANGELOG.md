@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.1
+
+Tests and documentation: no value, key or catalog field changes.
+
+- `categories` and `ordered` are frozen for the rest of 1.x, as 1.0's fields
+  are. `tests/contract/1.1.json` records them as 1.1.0 published them, its
+  sha256 pinned, and each rule is mutation-checked: no category may go, move,
+  be redrawn or change the keys its texts are at, and no existing block's
+  ordered windows may change. README's public interface lists both.
+- The registry refuses two categories at one palette `order`.
+
 ## 1.1.0
 
 Additive: `schema_version` stays 4, no frozen field changes, and no golden
