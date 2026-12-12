@@ -56,7 +56,14 @@ _pattern("CDL_DOJI", "CDLDOJI", (), 10, "TA-Lib CDLDOJI (Nison)")
 _pattern("CDL_TWO_CROWS", "CDL2CROWS", ("bearish",), 12, "TA-Lib CDL2CROWS")
 _pattern("CDL_THREE_BLACK_CROWS", "CDL3BLACKCROWS", ("bearish",), 13, "TA-Lib CDL3BLACKCROWS")
 _pattern("CDL_THREE_INSIDE", "CDL3INSIDE", ("bullish", "bearish"), 12, "TA-Lib CDL3INSIDE")
-_pattern("CDL_THREE_LINE_STRIKE", "CDL3LINESTRIKE", ("bullish", "bearish"), 8, "TA-Lib CDL3LINESTRIKE")
+_pattern(
+    "CDL_THREE_LINE_STRIKE",
+    "CDL3LINESTRIKE",
+    ("bullish", "bearish"),
+    8,
+    "TA-Lib CDL3LINESTRIKE, in TA-Lib's direction: +1 is three white candles then a black strike, "
+    "-1 is three black candles then a white strike (Bulkowski names these the other way round)",
+)
 _pattern("CDL_THREE_OUTSIDE", "CDL3OUTSIDE", ("bullish", "bearish"), 3, "TA-Lib CDL3OUTSIDE")
 _pattern("CDL_THREE_STARS_IN_SOUTH", "CDL3STARSINSOUTH", ("bullish",), 12, "TA-Lib CDL3STARSINSOUTH")
 _pattern("CDL_THREE_WHITE_SOLDIERS", "CDL3WHITESOLDIERS", ("bullish",), 12, "TA-Lib CDL3WHITESOLDIERS")
